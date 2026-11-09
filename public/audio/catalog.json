@@ -175,6 +175,195 @@
       "voice": "fr-FR-EloiseNeural",
       "rate": "-10%",
       "signature": "7a2c7178388c25222e8a73dbdbd38eb7ae98704a8046645bc2a3b0853158f36d"
+    },
+    "named-bonjour": {
+      "file": "named-bonjour.mp3",
+      "text": "Bonjour Prénom, viens jouer avec moi !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "37aa7483be9c9a278bcf43df284ab30fc2fe776b9e71ac1f2eae8d2136f3c580",
+      "contentHash": "0414f3cbb68f8692c6433a45d7e528746cabde4076043adc99b5bb683e8251a2",
+      "generation": "whole-utterance"
+    },
+    "named-merci": {
+      "file": "named-merci.mp3",
+      "text": "Merci Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "e341c5415deed5855ef84b7158b3f8cf9acaf44c9aa7031bd25f36c40926fb35",
+      "contentHash": "a0abd7fc2707ef1eaadb4257702318d4517e0297d866eb938ca8311e920f2605",
+      "generation": "whole-utterance"
+    },
+    "named-bravo": {
+      "file": "named-bravo.mp3",
+      "text": "Bravo Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "076b246cd261c2229da41663cb7f6cf36f842bd3e2beb2a0110e2c18ec0bf456",
+      "contentHash": "5c453b69657519dbca705dd391fc639f2dd27f7e4931620ba5ce54bb8801f730",
+      "generation": "whole-utterance"
+    },
+    "named-encore": {
+      "file": "named-encore.mp3",
+      "text": "On essaie encore, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "56f7c92a555d7d4256b5a323436978cf2213cadd275b078f89bb95aa20a78011",
+      "contentHash": "b7da3faf5039c999a33b44fda074abe8ce1bbbeafe6ca44b4c91174712c2ea20",
+      "generation": "whole-utterance"
+    },
+    "named-showHint": {
+      "file": "named-showHint.mp3",
+      "text": "Prénom, touche simplement l’image.",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "95301c10d1f1d86d5425a1aa4285d7b6db7108fbfc49ac1d91c2cbccb467f38b",
+      "contentHash": "77693cbf5dabcbab17bd27433fa8669073d5dd870ece87d4fa682be3f741056d",
+      "generation": "whole-utterance"
+    },
+    "named-giveHint": {
+      "file": "named-giveHint.mp3",
+      "text": "Prénom, garde le doigt sur l’image et glisse jusqu’à moi.",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "d0b447200fd51936eec9bb1c8d166cf0ecd8f217d69429ccd2e490df2f8f93bd",
+      "contentHash": "b5eb95b2fb13fd07297a430c81d37cfc3b07f85529d65ebdb189ae598b0bffb1",
+      "generation": "whole-utterance"
+    },
+    "named-fini": {
+      "file": "named-fini.mp3",
+      "text": "Merci pour ton aide Prénom, à bientôt !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "671acb2216648aa1ca5748f818f4ff9bf21391e6f9e3ec360581f7c29d7ec12a",
+      "contentHash": "f692338b22b4e9d56dce57c95df6014b7fe82ae65e2a7b68c0f6d640e1bd0f59",
+      "generation": "whole-utterance"
+    },
+    "named-story-1": {
+      "file": "named-story-1.mp3",
+      "text": "Bonjour Prénom, je cherche ma pomme.",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "8c538ee7d0fa983fe796dc51875c44ff00b4a757a505225315c887d0571469be",
+      "contentHash": "b0a71f788ff378d92c8445c8bbbfb06e1248a4696c8133a9e33483592917a0ea",
+      "generation": "whole-utterance"
+    },
+    "named-story-2": {
+      "file": "named-story-2.mp3",
+      "text": "Sur la table ? Non, c’est de l’eau !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "1026c7922cc8cefb33e6521a88945c710d6a8dc3a237c43c23194832225cb0ca",
+      "contentHash": "7ad6c48b7f4e50421e742dd9d7e30f2f76844873ec2f451b772edfe9509372d9",
+      "generation": "whole-utterance"
+    },
+    "named-story-3": {
+      "file": "named-story-3.mp3",
+      "text": "Sur l’étagère ? Non, c’est une banane !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "920e3e83b9ff64ee12786ad3cefbef28908ef2c7f48b111492a13f92ec7f36f6",
+      "contentHash": "6750dd1960322a7b447d5d6d678f5f2ebe57b3459dfc4f626fb6e0a780583bec",
+      "generation": "whole-utterance"
+    },
+    "named-story-4": {
+      "file": "named-story-4.mp3",
+      "text": "Et dans le panier ? Voyons…",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "fd458e40eb48d23ca6de54799e92d3a1877bc3f21c504063102280bd81574a58",
+      "contentHash": "4c3ce20e0b514361f601f6a8d017830521d0e4733b81d364022c1f1022a75451",
+      "generation": "whole-utterance"
+    },
+    "named-story-5": {
+      "file": "named-story-5.mp3",
+      "text": "Ah, ma pomme ! Merci Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "4e6879b82413297f108b89436f7fc8d5924d0ca975942fabd69d3ae0fc95ef0a",
+      "contentHash": "ee4875698b01af1f9a31331f24b4aaf038113c8ba84b5400c716a6b1ac8bff96",
+      "generation": "whole-utterance"
+    },
+    "named-story-6": {
+      "file": "named-story-6.mp3",
+      "text": "Au revoir Prénom, à bientôt !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "689b8adedf9520e3e10484fa656571f76a73a94d311038e57157b0cdae97327d",
+      "contentHash": "3059c8a359a693a4b0d8d61c579f41ea7faaa109dcb9fbe3d383df752ad33386",
+      "generation": "whole-utterance"
+    },
+    "named-show-apple": {
+      "file": "named-show-apple.mp3",
+      "text": "Montre-moi la pomme, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "fd6fd7e4dfe6cc55e07bf6f1ed5fcef8c02be978d1279859e0042520147428ed",
+      "contentHash": "bacb7b78869e0fc06ae14cdbe2d2b4df83f79e571fafe3882c96de899be6da46",
+      "generation": "whole-utterance"
+    },
+    "named-give-apple": {
+      "file": "named-give-apple.mp3",
+      "text": "Donne-moi la pomme, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "5c4e0581884c8310b298111ebbe3b74e36e96ec0a727e0165475f4d8a19577b3",
+      "contentHash": "f7e3b6df01d9348668002a30b8f7f7dab6f40bd36b23800eea8ac272b5e0a34f",
+      "generation": "whole-utterance"
+    },
+    "named-show-banana": {
+      "file": "named-show-banana.mp3",
+      "text": "Montre-moi la banane, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "f437491011d9581c1789700a6a05e5773e3cb0fad7c94f9534edd581c9d5530e",
+      "contentHash": "29ada8b7827948455503e58f0e3e77f17ded1ad6e7e03f7ac85bbb4d48f0a715",
+      "generation": "whole-utterance"
+    },
+    "named-give-banana": {
+      "file": "named-give-banana.mp3",
+      "text": "Donne-moi la banane, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "1717ec1ce7baef127f94391e5867c9756ae7ddef5a42f251d438b3f83331d63b",
+      "contentHash": "cc853e3ae32d37e601296484a470d1ab9c74fa58d21209477cfc4cd92b71450f",
+      "generation": "whole-utterance"
+    },
+    "named-show-water": {
+      "file": "named-show-water.mp3",
+      "text": "Montre-moi l’eau, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "43951fe8175f20da0d82b74e2caa9cecc09c2c6923746a0ee8f08f9f3b3ada5b",
+      "contentHash": "87a6a38761980e4142508f9e609a934920ffd886ab63491d322247d996ca185e",
+      "generation": "whole-utterance"
+    },
+    "named-give-water": {
+      "file": "named-give-water.mp3",
+      "text": "Donne-moi l’eau, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "1a19329ec801979a6199ab128d4b82efd05a309d46874f6dbf2d3eabf87514e1",
+      "contentHash": "a0329058e73df0acc1e4f288989f8f8d096eb4cd200206aec284a546fd70b074",
+      "generation": "whole-utterance"
+    },
+    "named-show-bread": {
+      "file": "named-show-bread.mp3",
+      "text": "Montre-moi le pain, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "47a9e07972f270a27fd70ea95ff7ba08fac6d1fb321a5864aa55b918acfcd09e",
+      "contentHash": "9e8326e62b9209ab414ccc50085a51b7ffbcfe2c77561d625ac26c71792b7d39",
+      "generation": "whole-utterance"
+    },
+    "named-give-bread": {
+      "file": "named-give-bread.mp3",
+      "text": "Donne-moi le pain, Prénom !",
+      "voice": "fr-FR-EloiseNeural",
+      "rate": "-10%",
+      "signature": "d897ef07748d12d0583bbe98d3d82a901ebaff1dad8e547a5b2ac421e329c496",
+      "contentHash": "70f215d3377e2c300916173f2863b00eb18987bdcf51f7c2351b1b8b29bb1634",
+      "generation": "whole-utterance"
     }
   }
 }
