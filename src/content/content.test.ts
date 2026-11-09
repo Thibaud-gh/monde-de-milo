@@ -22,19 +22,21 @@ describe('prepared French voice content', () => {
     for (const page of alternate.pages) expect(phrases[page.audio]).toBe(page.text);
     expect(story.pages.map(page => page.scene)).toEqual(['search', 'table', 'shelf', 'basket', 'found', 'goodbye']);
   });
-  it('selects one whole-sentence recording for every Prénom prompt and its unnamed alternative', () => {
+  it('uses personal greetings and goodbyes without repeating Prénom on every turn', () => {
     const ids = ['bonjour', 'merci', 'bravo', 'encore', 'showHint', 'giveHint', 'fini',
       ...Array.from({ length: 6 }, (_, index) => `story-${index + 1}`),
       ...Object.keys(foods).flatMap(food => [`show-${food}`, `give-${food}`])];
     for (const id of ids) {
       const named = narrationFor(id, 'Prénom');
       const generic = narrationFor(id, 'Alex');
-      expect(named.audio).toBe(`named-${id}`);
+      expect(named.audio).toBe(['bonjour', 'fini', 'story-1', 'story-6'].includes(id) ? `named-${id}` : generic.audio);
       expect(phrases[named.audio]).toBe(named.text);
       expect(generic.text).not.toMatch(/Prénom|Prénom/);
       expect(phrases[generic.audio]).toBe(generic.text);
     }
-    expect(narrationFor('show-apple', 'Prénom').text).toBe('Montre-moi la pomme, Prénom !');
+    expect(narrationFor('show-apple', 'Prénom').text).toBe('Montre-moi la pomme !');
+    expect(narrationFor('merci', 'Prénom').text).toBe('Merci !');
+    expect(narrationFor('story-5', 'Prénom').text).not.toContain('Prénom');
     expect(hasNamedRecordings('Prénom')).toBe(true);
     expect(hasNamedRecordings('Prénom'.normalize('NFD'))).toBe(true);
     expect(hasNamedRecordings('Prénomn')).toBe(false);
