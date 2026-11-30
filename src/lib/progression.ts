@@ -16,7 +16,9 @@ export function activityKey(chapter: number, activity: ActivityId, kind?: GameKi
   if (chapter === 2) return `chapter-3:${kind ?? 'understanding'}:${activity}`;
   // Revised curriculum has different objectives. Retain old events as history,
   // but do not count the previous food-matching game as have/want learning.
-  return kind === 'understanding' ? `chapter-${chapter + 1}:v3:understanding:${activity}` : `chapter-${chapter + 1}:v2:${activity}`;
+  return kind === 'understanding'
+    ? `chapter-${chapter + 1}:v3:understanding:${activity}`
+    : `chapter-${chapter + 1}:v2:${activity}`;
 }
 export function listeningResetId(events: LearningEvent[], chapter: number) {
   const contentId = activityKey(chapter, 'find', 'understanding');
@@ -24,7 +26,12 @@ export function listeningResetId(events: LearningEvent[], chapter: number) {
   let latestTime = -Infinity;
   for (const event of events) {
     const { payload } = event;
-    if (payload.kind !== 'engagement' || payload.event !== 'activity_reset' || payload.contentId !== contentId) continue;
+    if (
+      payload.kind !== 'engagement' ||
+      payload.event !== 'activity_reset' ||
+      payload.contentId !== contentId
+    )
+      continue;
     const time = Date.parse(event.createdAt);
     if (time > latestTime || (time === latestTime && latest && event.id > latest.id)) {
       latest = event;
@@ -33,11 +40,21 @@ export function listeningResetId(events: LearningEvent[], chapter: number) {
   }
   return latest?.id;
 }
-export function completedActivity(events: LearningEvent[], chapter: number, activity: ActivityId, kind?: GameKind) {
+export function completedActivity(
+  events: LearningEvent[],
+  chapter: number,
+  activity: ActivityId,
+  kind?: GameKind,
+) {
   const contentId = activityKey(chapter, activity, kind);
   const resetId = kind === 'understanding' ? listeningResetId(events, chapter) : undefined;
-  return events.some(({ payload }) => payload.kind === 'engagement' && payload.contentId === contentId &&
-    payload.event === 'activity_complete' && payload.resetId === resetId);
+  return events.some(
+    ({ payload }) =>
+      payload.kind === 'engagement' &&
+      payload.contentId === contentId &&
+      payload.event === 'activity_complete' &&
+      payload.resetId === resetId,
+  );
 }
 export function checkpoint(events: LearningEvent[], chapter: number, activity: ActivityId, kind?: GameKind) {
   return savedTurns(events, chapter, activity, kind, payload => payload.trials);
@@ -46,15 +63,24 @@ export function serviceCheckpoint(events: LearningEvent[], activity: ActivityId)
   return savedTurns(events, 2, activity, 'understanding', payload => payload.serviceTurns);
 }
 function savedTurns<T>(
-  events: LearningEvent[], chapter: number, activity: ActivityId, kind: GameKind | undefined,
+  events: LearningEvent[],
+  chapter: number,
+  activity: ActivityId,
+  kind: GameKind | undefined,
   readTurns: (payload: Engagement) => T[] | undefined,
 ): { trials: T[]; completedTurns: number } | undefined {
   if (activity === 'mission') return undefined;
   const contentId = activityKey(chapter, activity, kind);
   const resetId = kind === 'understanding' ? listeningResetId(events, chapter) : undefined;
   const candidates = events.flatMap(({ payload }) => {
-    if (payload.kind !== 'engagement' || payload.contentId !== contentId || payload.event !== 'activity_checkpoint' ||
-      payload.resetId !== resetId || !Number.isInteger(payload.completedTurns)) return [];
+    if (
+      payload.kind !== 'engagement' ||
+      payload.contentId !== contentId ||
+      payload.event !== 'activity_checkpoint' ||
+      payload.resetId !== resetId ||
+      !Number.isInteger(payload.completedTurns)
+    )
+      return [];
     const trials = readTurns(payload);
     const completedTurns = payload.completedTurns!;
     if (!trials?.length || completedTurns < 0 || completedTurns >= trials.length) return [];
@@ -63,14 +89,28 @@ function savedTurns<T>(
   // A delayed sync from a second device must not rewind an introduction.
   return candidates.sort((a, b) => b.completedTurns - a.completedTurns)[0];
 }
-export function activityState(events: LearningEvent[], chapter: number, activity: ActivityId, kind?: GameKind): ActivityState {
-  if ((chapter === 1 || chapter === 2) && kind === 'speaking') return activity === 'mission' ? 'ready' : 'locked';
+export function activityState(
+  events: LearningEvent[],
+  chapter: number,
+  activity: ActivityId,
+  kind?: GameKind,
+): ActivityState {
+  if ((chapter === 1 || chapter === 2) && kind === 'speaking')
+    return activity === 'mission' ? 'ready' : 'locked';
   if (activity !== 'mission' && completedActivity(events, chapter, activity, kind)) return 'done';
   if (activity !== 'find' && !completedActivity(events, chapter, 'find', kind)) return 'locked';
   if (activity === 'mission' && !completedActivity(events, chapter, 'give', kind)) return 'locked';
-  const saved = chapter === 2 && kind === 'understanding' ? serviceCheckpoint(events, activity) : checkpoint(events, chapter, activity, kind);
+  const saved =
+    chapter === 2 && kind === 'understanding'
+      ? serviceCheckpoint(events, activity)
+      : checkpoint(events, chapter, activity, kind);
   return saved ? 'resume' : 'ready';
 }
-export function canStartActivity(events: LearningEvent[], chapter: number, activity: ActivityId, kind?: GameKind) {
+export function canStartActivity(
+  events: LearningEvent[],
+  chapter: number,
+  activity: ActivityId,
+  kind?: GameKind,
+) {
   return ['ready', 'resume'].includes(activityState(events, chapter, activity, kind));
 }

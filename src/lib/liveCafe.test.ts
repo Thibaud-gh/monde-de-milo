@@ -5,9 +5,22 @@ import { narrationFor } from '../content/narration';
 import { foods, type Food } from '../content/week1';
 import { advanceCafe, isCafeCommand, type CafeAction, type CafeState } from './liveCafe';
 
-const order: CafeState = { id: 'cafe', version: 1, round: 1, phase: 'order', food: null, hints: 0, hintFood: null };
-const command = (state: CafeState, action: CafeAction, food?: Food) =>
-  ({ id: state.id, version: state.version, action, commandId: 'tap', food });
+const order: CafeState = {
+  id: 'cafe',
+  version: 1,
+  round: 1,
+  phase: 'order',
+  food: null,
+  hints: 0,
+  hintFood: null,
+};
+const command = (state: CafeState, action: CafeAction, food?: Food) => ({
+  id: state.id,
+  version: state.version,
+  action,
+  commandId: 'tap',
+  food,
+});
 
 describe('live café turn changes', () => {
   it('serves the parent’s choice even when an earlier hint named another food', () => {
@@ -17,7 +30,11 @@ describe('live café turn changes', () => {
     expect(served).toMatchObject({ food: 'apple', phase: 'have', serving: true, hintFood: null });
     expect(advanceCafe(served, command(served, 'approve'))).toBeUndefined();
     const ready = { ...served, serving: false, version: served.version + 1 };
-    expect(advanceCafe(ready, command(ready, 'approve'))).toMatchObject({ round: 2, phase: 'order', food: null });
+    expect(advanceCafe(ready, command(ready, 'approve'))).toMatchObject({
+      round: 2,
+      phase: 'order',
+      food: null,
+    });
   });
 
   it('rejects a double tap, a stale order and a command for a different visit', () => {

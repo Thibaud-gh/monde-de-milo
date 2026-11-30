@@ -1,0 +1,7 @@
+# Only the app source is formatted. Content JSON, docs and native files keep their bytes.
+/*
+!/src
+!/scripts
+!/*.ts
+!/eslint.config.js
+scripts/*.py

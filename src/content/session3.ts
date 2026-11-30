@@ -15,7 +15,16 @@ export type ServiceRequest = { food: Food; form: Action | 'want' };
 export type ServiceTurn =
   | { id: string; kind: 'need'; scene: Need; foods: Food[] }
   | { id: string; kind: 'scene'; scene: ServiceScene; scenes: ServiceScene[]; bite: Food; sip: Food }
-  | { id: string; kind: 'combined'; scene: ServiceScene; scenes: ServiceScene[]; bite: Food; sip: Food; foods: Food[]; request: ServiceRequest };
+  | {
+      id: string;
+      kind: 'combined';
+      scene: ServiceScene;
+      scenes: ServiceScene[];
+      bite: Food;
+      sip: Food;
+      foods: Food[];
+      request: ServiceRequest;
+    };
 
 export const serviceTitles: Record<ActivityId, string> = {
   find: 'Faim ou soif ?',
@@ -25,13 +34,22 @@ export const serviceTitles: Record<ActivityId, string> = {
 
 const scenes: ServiceScene[] = ['hungry', 'eating', 'thirsty', 'drinking'];
 const contrasts: Record<ServiceScene, ServiceScene> = {
-  hungry: 'eating', eating: 'hungry', thirsty: 'drinking', drinking: 'thirsty',
+  hungry: 'eating',
+  eating: 'hungry',
+  thirsty: 'drinking',
+  drinking: 'thirsty',
 };
 const solids: Food[] = ['apple', 'banana', 'bread', 'cheese'];
 const liquids: Food[] = ['water', 'milk'];
-export function isDrink(food: Food) { return liquids.includes(food); }
-export function matchesNeed(need: Need, food: Food) { return (need === 'thirsty') === isDrink(food); }
-export function serviceOffer(food: Food) { return `Tu veux ${requestFood[food]} ?`; }
+export function isDrink(food: Food) {
+  return liquids.includes(food);
+}
+export function matchesNeed(need: Need, food: Food) {
+  return (need === 'thirsty') === isDrink(food);
+}
+export function serviceOffer(food: Food) {
+  return `Tu veux ${requestFood[food]} ?`;
+}
 export function serviceRequestText({ food, form }: ServiceRequest) {
   return form === 'want' ? request(food) : phrase(form, food);
 }
@@ -47,31 +65,57 @@ function sceneProps(random: () => number) {
 export function makeServiceTurns(activity: ActivityId, random = Math.random): ServiceTurn[] {
   const id = () => crypto.randomUUID();
   if (activity === 'find') {
-    return shuffled<Need>(['hungry', 'thirsty', 'hungry', 'thirsty', 'hungry', 'thirsty'], random)
-      .map(scene => ({ id: id(), kind: 'need', scene, foods: shuffled(cafeFoods, random) }));
+    return shuffled<Need>(['hungry', 'thirsty', 'hungry', 'thirsty', 'hungry', 'thirsty'], random).map(
+      scene => ({ id: id(), kind: 'need', scene, foods: shuffled(cafeFoods, random) }),
+    );
   }
   if (activity === 'give') {
     const [firstDrink, secondDrink] = shuffled(liquids, random);
     const paired = shuffled(scenes, random).map(scene => ({
-      id: id(), kind: 'scene' as const, scene, scenes: sceneOptions(scene, random),
-      ...sceneProps(random), sip: firstDrink,
+      id: id(),
+      kind: 'scene' as const,
+      scene,
+      scenes: sceneOptions(scene, random),
+      ...sceneProps(random),
+      sip: firstDrink,
     }));
     const mixed = shuffled(scenes, random).map(scene => ({
-      id: id(), kind: 'scene' as const, scene, scenes: shuffled(scenes, random),
-      ...sceneProps(random), sip: secondDrink,
+      id: id(),
+      kind: 'scene' as const,
+      scene,
+      scenes: shuffled(scenes, random),
+      ...sceneProps(random),
+      sip: secondDrink,
     }));
     return [...paired, ...mixed];
   }
   // Each request is paired with a need and an action in the same contrast.
   // Across the round, neither the food nor the gesture identifies the scene.
   const requests = (['show', 'give', 'want'] as const).flatMap(form =>
-    shuffled(cafeFoods, random).slice(0, 2).map(food => ({ food, form })));
+    shuffled(cafeFoods, random)
+      .slice(0, 2)
+      .map(food => ({ food, form })),
+  );
   const turns = requests.flatMap((request, index) => {
     const pair: ServiceScene[] = index % 2 === 0 ? ['hungry', 'eating'] : ['thirsty', 'drinking'];
-    const choices = shuffled([request.food, ...shuffled(cafeFoods.filter(food => food !== request.food), random).slice(0, 2)], random);
+    const choices = shuffled(
+      [
+        request.food,
+        ...shuffled(
+          cafeFoods.filter(food => food !== request.food),
+          random,
+        ).slice(0, 2),
+      ],
+      random,
+    );
     return pair.map(scene => ({
-      id: id(), kind: 'combined' as const, scene, scenes: sceneOptions(scene, random),
-      ...sceneProps(random), foods: choices, request,
+      id: id(),
+      kind: 'combined' as const,
+      scene,
+      scenes: sceneOptions(scene, random),
+      ...sceneProps(random),
+      foods: choices,
+      request,
     }));
   });
   return shuffled(turns, random);
@@ -89,6 +133,12 @@ export function assessService(turn: ServiceTurn, answer: ServiceAnswer) {
     return { correct: foodCorrect, foodCorrect };
   }
   const foodCorrect = answer.food === turn.request.food;
-  const actionCorrect = (answer.action === 'tap' ? 'show' : answer.action) === (turn.request.form === 'show' ? 'show' : 'give');
-  return { correct: sceneCorrect === true && foodCorrect && actionCorrect, sceneCorrect, foodCorrect, actionCorrect };
+  const actionCorrect =
+    (answer.action === 'tap' ? 'show' : answer.action) === (turn.request.form === 'show' ? 'show' : 'give');
+  return {
+    correct: sceneCorrect === true && foodCorrect && actionCorrect,
+    sceneCorrect,
+    foodCorrect,
+    actionCorrect,
+  };
 }
