@@ -56,7 +56,11 @@ export const cheeseStory: { id: string; title: string; pages: CheesePage[] } = {
     { scene: 'gone', lines: [mouse('Merci !', 'mouse-merci'), milo('Oh ! Mon fromage !', 's3-story-gone')] },
     {
       scene: 'share',
-      lines: [mouse('Tu veux du fromage ?', 'mouse-offer-cheese'), milo('Oui, s’il te plaît.', 's3-yes')],
+      lines: [
+        mouse('Je partage.', 'mouse-share'),
+        mouse('Tu veux du fromage ?', 'mouse-offer-cheese'),
+        milo('Oui, s’il te plaît.', 's3-yes'),
+      ],
     },
     {
       scene: 'feast',

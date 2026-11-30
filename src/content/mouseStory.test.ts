@@ -60,4 +60,12 @@ describe('the mouse and the cheese', () => {
     const offers = lines.filter(spoken => spoken.text.startsWith('Tu veux'));
     expect(offers.at(-1)).toMatchObject({ speaker: 'La souris', text: 'Tu veux du fromage ?' });
   });
+  it('has the mouse say she is sharing before she offers Milo his half', () => {
+    const share = cheeseStory.pages.find(page => page.scene === 'share')!;
+    expect(share.lines.map(spoken => `${spoken.speaker}: ${spoken.text}`)).toEqual([
+      'La souris: Je partage.',
+      'La souris: Tu veux du fromage ?',
+      'Milo: Oui, s’il te plaît.',
+    ]);
+  });
 });

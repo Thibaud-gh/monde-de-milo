@@ -1983,6 +1983,18 @@
       "sourceWavHash": "3975bd42af70b17a892a42447467a463e4eb3e2ec22e8a88f6bdf89d817ce542",
       "durationSeconds": 0.8,
       "generation": "whole-utterance"
+    },
+    "mouse-share": {
+      "file": "mouse-share.mp3",
+      "text": "Je partage.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "ad58fec7df650797feb9d2e261fd99f70698794dd0146fab73e4f3c65846b573",
+      "contentHash": "79cca30818b696b63b1f6c1a02ef8705d6ca3ff0f846f9aa86c7eec92e04908f",
+      "sourceWavHash": "e684cbba8d93b1968ba46d7c604e866fd509d51e5372e67f0bb2c5a8ca71ec7d",
+      "durationSeconds": 1.12,
+      "generation": "whole-utterance"
     }
   },
   "mouseVoice": {
