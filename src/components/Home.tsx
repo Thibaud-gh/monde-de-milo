@@ -52,15 +52,7 @@ export function Home({ onChapter, onParent }: { onChapter: (index: number) => vo
               <FoodArt food={chapter.food} />
               <span className="chapter-tile-text">
                 <strong>{chapter.title}</strong>
-                <small>
-                  {chapter.available
-                    ? i === 2
-                      ? 'Écouter · Parler'
-                      : i === 1
-                        ? '2 jeux · 1 histoire'
-                        : '1 jeu · 1 histoire'
-                    : 'Bientôt'}
-                </small>
+                <small>{chapter.available ? chapter.summary : 'Bientôt'}</small>
               </span>
               <Icon name="right" size={18} />
             </button>

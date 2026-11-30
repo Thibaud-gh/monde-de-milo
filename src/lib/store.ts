@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
-import type { LearningEvent, Payload, Store } from './model';
-import { mergeEvents } from './model';
+import type { LearningEvent, Payload, Store, UnreadableSave } from './model';
+import { mergeEvents, parseStore, parseUnreadableSaves } from './model';
 const KEY = 'milo-progress-v1';
+const UNREADABLE_KEY = 'milo-progress-v1-unreadable';
 let data: Store = {
   profileId: crypto.randomUUID(),
   profileOwner: null,
@@ -13,28 +14,44 @@ let data: Store = {
 };
 const listeners = new Set<() => void>();
 let persistenceError = '';
+let loadError = '';
+let unreadableSaves: UnreadableSave[] = [];
 let persistence: Promise<void> = Promise.resolve();
+async function read(key: string) {
+  return Capacitor.isNativePlatform() ? (await Preferences.get({ key })).value : localStorage.getItem(key);
+}
+async function write(key: string, value: string) {
+  if (Capacitor.isNativePlatform()) await Preferences.set({ key, value });
+  else localStorage.setItem(key, value);
+}
 export async function initializeStore() {
+  let raw: string | null = null;
+  let copiesChecked = false;
   try {
-    const raw = Capacitor.isNativePlatform()
-      ? (await Preferences.get({ key: KEY })).value
-      : localStorage.getItem(KEY);
-    if (raw) {
-      const candidate = JSON.parse(raw);
-      if (
-        typeof candidate.profileId !== 'string' ||
-        !Array.isArray(candidate.events) ||
-        ![1, 2, 3].includes(candidate.lesson)
-      )
-        throw new Error('Invalid progress file');
-      data = {
-        ...candidate,
-        profileOwner: candidate.profileOwner ?? null,
-        lessonUpdatedAt: candidate.lessonUpdatedAt ?? '1970-01-01T00:00:00Z',
-      };
-    }
+    unreadableSaves = parseUnreadableSaves(await read(UNREADABLE_KEY));
+    copiesChecked = true;
   } catch {
-    persistenceError = 'Saved progress could not be loaded. Export any visible records before reinstalling.';
+    /* Without knowing which earlier copies exist, never write over them. */
+  }
+  try {
+    raw = await read(KEY);
+    if (raw) data = parseStore(raw);
+  } catch {
+    loadError = 'Saved progress could not be loaded. Export any visible records before reinstalling.';
+    // The next recorded event replaces the save, so set the unreadable one aside first,
+    // alongside any earlier copies.
+    if (raw && copiesChecked && !unreadableSaves.some(copy => copy.raw === raw)) {
+      const copies = [...unreadableSaves, { setAsideAt: new Date().toISOString(), raw }];
+      try {
+        await write(UNREADABLE_KEY, JSON.stringify(copies));
+        unreadableSaves = copies;
+      } catch {
+        /* Keep the warning above: the copy could not be set aside. */
+      }
+    }
+    if (unreadableSaves.some(copy => copy.raw === raw))
+      loadError =
+        'Saved progress could not be loaded. An unreadable copy is kept on this device and is included in Export records.';
   }
   if (!Capacitor.isNativePlatform())
     window.addEventListener('storage', event => {
@@ -73,15 +90,14 @@ export function getStore() {
   return data;
 }
 export function getPersistenceError() {
-  return persistenceError;
+  return persistenceError || loadError;
 }
 export function updateStore(change: (current: Store) => Store) {
   data = change(data);
   const json = JSON.stringify(data);
   persistence = persistence.then(async () => {
     try {
-      if (Capacitor.isNativePlatform()) await Preferences.set({ key: KEY, value: json });
-      else localStorage.setItem(KEY, json);
+      await write(KEY, json);
       persistenceError = '';
     } catch {
       persistenceError =
@@ -115,7 +131,8 @@ export function setLesson(lesson: number) {
   window.dispatchEvent(new Event('milo-event'));
 }
 export function exportProgress() {
-  const blob = new Blob([JSON.stringify({ version: 1, ...data }, null, 2)], { type: 'application/json' });
+  const records = { version: 1, ...data, ...(unreadableSaves.length ? { unreadableSaves } : {}) };
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

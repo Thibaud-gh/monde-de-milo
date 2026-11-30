@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 import {
   assessService,
   isDrink,
@@ -15,6 +14,8 @@ import { narrationFor } from '../content/narration';
 import { playAudio, stopAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
 import { activityKey, listeningResetId, serviceCheckpoint } from '../lib/progression';
+import { useActivitySession } from '../lib/useActivitySession';
+import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
@@ -27,19 +28,15 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
   });
   const [turns] = useState(() => saved?.trials ?? makeServiceTurns(activity));
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
-  const [sessionId] = useState(() => crypto.randomUUID());
   const [player] = useState(() => new Audio());
   const [ready, setReady] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [answer, setAnswer] = useState<ServiceAnswer>({});
   const [feedback, setFeedback] = useState<ReturnType<typeof assessService>>();
-  const [drag, setDrag] = useState<{ food: Food; x: number; y: number }>();
-  const [overMilo, setOverMilo] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const response = useRef<ServiceAnswer>({});
   const blocked = useRef(false);
   const assisted = useRef(false);
-  const gesture = useRef<{ food: Food; id: number; x: number; y: number } | null>(null);
   const miloTarget = useRef<HTMLDivElement>(null);
   const contentId = activityKey(2, activity, 'understanding');
   const complete = index >= turns.length;
@@ -69,21 +66,7 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
     );
   }
 
-  useEffect(() => {
-    const started = Date.now();
-    record({ kind: 'engagement', contentId, sessionId, event: 'activity_open' });
-    return () => {
-      stopAudio();
-      clearTimeout(timer.current);
-      record({
-        kind: 'engagement',
-        contentId,
-        sessionId,
-        event: 'activity_close',
-        durationSeconds: Math.round((Date.now() - started) / 1000),
-      });
-    };
-  }, [contentId, sessionId]);
+  const sessionId = useActivitySession(contentId);
 
   useEffect(() => {
     response.current = {};
@@ -101,7 +84,7 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
     return () => {
       stopAudio();
       clearTimeout(timer.current);
-      gesture.current = null;
+      cancel();
     };
     // The round owns its prompt and cancels audio and feedback timers on exit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,9 +97,7 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
     setAnswer(next);
     const result = assessService(turn, next);
     if (!result) return;
-    gesture.current = null;
-    setDrag(undefined);
-    setOverMilo(false);
+    reset();
     blocked.current = true;
     setReady(false);
     setFeedback(result);
@@ -190,28 +171,19 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
       x >= rect.left - 16 && x <= rect.right + 16 && y >= rect.top - 16 && y <= rect.bottom + bottomPadding
     );
   }
-  function startDrag(e: PointerEvent<HTMLButtonElement>, food: Food) {
-    if (!ready || blocked.current || gesture.current || e.button !== 0) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    gesture.current = { food, id: e.pointerId, x: e.clientX, y: e.clientY };
-  }
-  function moveDrag(e: PointerEvent<HTMLButtonElement>) {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId || Math.hypot(e.clientX - g.x, e.clientY - g.y) < 14) return;
-    setDrag({ food: g.food, x: e.clientX, y: e.clientY });
-    setOverMilo(inMilo(e.clientX, e.clientY));
-  }
-  function stopDrag(e: PointerEvent<HTMLButtonElement>, cancelled = false) {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    gesture.current = null;
-    setDrag(undefined);
-    setOverMilo(false);
-    if (cancelled) return;
-    const moved = Math.hypot(e.clientX - g.x, e.clientY - g.y) >= 14;
-    foodAction(g.food, moved ? (inMilo(e.clientX, e.clientY) ? 'give' : 'incomplete') : 'tap');
-  }
+  const {
+    drag,
+    over: overMilo,
+    begin,
+    move,
+    end,
+    cancel,
+    reset,
+  } = useFoodDrag({
+    canStart: () => ready && !blocked.current,
+    inTarget: inMilo,
+    onRelease: foodAction,
+  });
 
   if (complete)
     return (
@@ -260,11 +232,11 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
                 : 'wrong'
               : undefined
           }
-          onPointerDown={e => startDrag(e, food)}
-          onPointerMove={moveDrag}
-          onPointerUp={stopDrag}
-          onPointerCancel={e => stopDrag(e, true)}
-          onLostPointerCapture={e => stopDrag(e, true)}
+          onPointerDown={e => begin(e, food)}
+          onPointerMove={move}
+          onPointerUp={e => end(e)}
+          onPointerCancel={e => end(e, true)}
+          onLostPointerCapture={e => end(e, true)}
           onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'g') {
               e.preventDefault();

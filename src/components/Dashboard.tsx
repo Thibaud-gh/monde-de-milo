@@ -169,7 +169,7 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
         <div className={`sync-banner ${!isConfigured() ? 'local' : ''}`} role="status">
           <span className="status-dot" />
           {cloudStatus()}{' '}
-          {isConfigured() && session() && <button onClick={() => void sync()}>Sync now</button>}
+          {isConfigured() && session() && <button onClick={() => void sync({ full: true })}>Sync now</button>}
         </div>
         {getPersistenceError() && (
           <p className="error-banner" role="alert">
@@ -608,7 +608,7 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
                           Signed in as <strong>{session()?.user.email}</strong>
                         </p>
                         <p>{progress.events.filter(e => !e.synced).length} records waiting to upload.</p>
-                        <button className="secondary" onClick={() => void sync()}>
+                        <button className="secondary" onClick={() => void sync({ full: true })}>
                           <Icon name="refresh" /> Sync now
                         </button>
                         <button

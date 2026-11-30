@@ -159,3 +159,41 @@ export function mergeEvents(local: LearningEvent[], remote: LearningEvent[]): Le
   }
   return [...all.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
+
+// Read a saved store, rejecting anything that is not a progress record.
+export function parseStore(raw: string): Store {
+  const candidate = JSON.parse(raw);
+  if (
+    !candidate ||
+    typeof candidate.profileId !== 'string' ||
+    !Array.isArray(candidate.events) ||
+    ![1, 2, 3].includes(candidate.lesson)
+  )
+    throw new Error('Invalid progress file');
+  return {
+    ...candidate,
+    profileOwner: candidate.profileOwner ?? null,
+    lessonUpdatedAt: candidate.lessonUpdatedAt ?? '1970-01-01T00:00:00Z',
+  };
+}
+
+export type UnreadableSave = { setAsideAt: string; raw: string };
+// Copies of saves that could not be read, kept so that nothing is silently replaced.
+export function parseUnreadableSaves(value: string | null): UnreadableSave[] {
+  if (!value) return [];
+  try {
+    const copies = JSON.parse(value);
+    if (Array.isArray(copies) && copies.every(copy => copy && typeof copy.raw === 'string')) return copies;
+  } catch {
+    /* Fall through: keep whatever is there as a copy of its own. */
+  }
+  return [{ setAsideAt: 'unknown', raw: value }];
+}
+
+// Events are read again from a little before the newest one already seen. The server
+// stamps an event when its upload begins, so one from another device can become
+// visible slightly after a later-stamped one. Merging by ID makes the overlap harmless.
+const pullOverlapMs = 2 * 60 * 1000;
+export function pullFrom(since: string) {
+  return new Date(Date.parse(since) - pullOverlapMs).toISOString();
+}

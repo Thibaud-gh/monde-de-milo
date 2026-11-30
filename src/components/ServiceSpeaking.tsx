@@ -6,6 +6,7 @@ import { narrationFor } from '../content/narration';
 import { playAudio, stopAudio } from '../lib/audio';
 import type { Assessment } from '../lib/model';
 import { activityKey } from '../lib/progression';
+import { useActivitySession } from '../lib/useActivitySession';
 import { record } from '../lib/store';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
@@ -22,7 +23,6 @@ export function ServiceSpeaking({ onHome }: { onHome: () => void }) {
   const [modelled, setModelled] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [ready, setReady] = useState(true);
-  const [sessionId] = useState(() => crypto.randomUUID());
   const [player] = useState(() => new Audio());
   const waiting = useRef(false);
   const complete = round >= needs.length;
@@ -46,20 +46,7 @@ export function ServiceSpeaking({ onHome }: { onHome: () => void }) {
       player,
     );
   }
-  useEffect(() => {
-    const started = Date.now();
-    record({ kind: 'engagement', contentId, sessionId, event: 'activity_open' });
-    return () => {
-      stopAudio();
-      record({
-        kind: 'engagement',
-        contentId,
-        sessionId,
-        event: 'activity_close',
-        durationSeconds: Math.round((Date.now() - started) / 1000),
-      });
-    };
-  }, [sessionId]);
+  const sessionId = useActivitySession(contentId);
   useEffect(() => {
     waiting.current = false;
     if (!complete) say(`s3-${need}`);
