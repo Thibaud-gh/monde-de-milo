@@ -1,6 +1,6 @@
 # Le monde de Milo
 
-A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing its **games and illustrated story**. Chapters 1 and 2 have prepared Milo narration; Chapter 2 also offers parent-led speaking practice; Chapters 3–4 are coming soon.
+A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. Chapters 1–3 are playable with prepared Milo narration; Chapter 4 is coming soon.
 
 React + TypeScript + Vite, packaged for iPad with Capacitor. The English parent dashboard runs in the same project at `#/parent`; the child app never displays accuracy scores. Supabase optionally connects the iPad and web dashboard. Without configuration, each device has its own local records, with no fake sample progress.
 
@@ -12,15 +12,35 @@ React + TypeScript + Vite, packaged for iPad with Capacitor. The English parent 
 
 GitHub Actions builds and deploys `main` automatically. Cloud sharing is configured for this project. Without configuration in a fresh checkout, each device saves its own local records.
 
-## Session 2 · A snack at Milo’s café
+## The chapters
 
-Open **Parents → Session 2 · Lesson plan** for a printable, fully screen-free, approximately 25-minute plan with exact parent/Milo prompts, expected responses and support. The detailed script is in [docs/session-2.md](docs/session-2.md), with a [two-page printable PDF](public/guides/milo-lesson-2-screen-free.pdf) also downloadable from the parent plan.
+| Chapter | Language | Listening game | Speaking game | Story |
+|---|---|---|---|---|
+| 1 · Bonjour, Milo ! | Four foods; *montre-moi* / *donne-moi* | Le panier de Milo | — | Milo cherche sa pomme |
+| 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
+| 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (on the iPad) | — |
+| 4 · Mon petit restaurant | Coming soon | | | |
 
-The lesson uses only the teddy, familiar food props, a glass and a tray; the app games are separate optional activities outside the lesson. The new productive chunk is “Je voudrais…” with the four familiar foods. Milo introduces “J’ai faim / J’ai soif” through actions. Chapter 2 has two game squares: understanding (touch responses only) and speaking with a parent. The speaking game keeps its four-turn stages with fading support: a full model, a sentence starter, then café practice. Milo voices the understanding prompts and story, and supplies models/starters in the parent-led speaking game. There is no microphone or automatic speech assessment.
+**Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
 
-Chapter 1 has two squares (understanding and story); Chapter 2 has three (understanding, speaking with a parent, story). Each game square independently progresses through Stages 1 → 2 → 3. Stages 1/2 complete once and resume if interrupted; Stage 3 remains replayable. Each completed stage earns one star on its card; Stage 3 replays never add duplicate stars. The three cards reuse the original activity-card layout. Existing Chapter 1 progress and Chapter 2 speaking progress are retained. Stories remain independently replayable. Checkpoints and completion events use the existing owner-protected event sync; no database migration is required.
+- **Chapter 1:** Stage 1 only shows (tap), Stage 2 only gives (drag to Milo), Stage 3 mixes both, so the noun alone never gives the answer.
+- **Chapter 2:** Milo says what he has and what he would like. The child taps what Milo has under the cloth and drags him what he asks for. Both foods of a pair appear in both roles and both sentence orders. Stage 2 introduces milk and cheese with the three request forms; Stage 3 uses all six foods.
+- **Chapter 3:** Stage 1 (*Faim ou soif ?*) gives Milo food or a drink to match what he says. Stage 2 (*Que fait Milo ?*) picks the picture that matches. Stage 3 (*Le dernier service*) combines a picture with a show, give or *Je voudrais* request.
 
-**Current voice: Milo - On compte (VoxCPM2).** Both app sessions have prepared clips. The parent-led lesson remains entirely screen-free. Generation, reference and validation notes: [docs/tts-workflow.md](docs/tts-workflow.md).
+**Speaking games** are always played with an adult, who is the only judge of what was said. There is no microphone, recording or automatic speech assessment.
+
+- **Le petit café (Chapter 2)** is played live across two devices. The child sees the café on the iPad; the parent opens **Parents → Live café** on the web dashboard, listens, chooses what Milo serves, and can play a sentence starter or the whole phrase. Each of the three rounds has an order (*Je voudrais…*) and a description (*J’ai…*). It needs cloud sharing, the same parent login on both devices and a connection; see [Connect Supabase](#connect-supabase-free-plan).
+- **À toi de servir ! (Chapter 3)** runs on the iPad alone. The child picks something to offer and asks *Tu veux… ?*; the adult taps **Milo répond**, and Milo accepts or declines. The adult can optionally note how the phrase was said.
+
+Observations from both games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
+
+**Stories** have prepared narration, optional autoplay and replay, and no quiz. Chapter 3 has no story yet.
+
+### Screen-free parent lesson
+
+Open **Parents → Session 2 · Lesson plan** for a printable, fully screen-free, approximately 25-minute plan with exact parent/Milo prompts, expected responses and support. The detailed script is in [docs/session-2.md](docs/session-2.md), with a [two-page printable PDF](public/guides/milo-lesson-2-screen-free.pdf) also downloadable from the parent plan. The lesson uses only the teddy and food props; the app games are separate optional activities. Only Session 2 has a written plan so far.
+
+**Current voice: Milo - On compte (VoxCPM2).** All three chapters have prepared clips. Generation, reference and validation notes: [docs/tts-workflow.md](docs/tts-workflow.md).
 
 ## Run locally
 
@@ -31,7 +51,7 @@ npm ci
 npm run dev
 ```
 
-Open the printed localhost URL. Use **Parents** to enter the parent area; the arithmetic challenge prevents accidental entry and is not a security boundary. When cloud configuration is present, parent records also require Supabase authentication.
+Open the printed localhost URL. Use **Parents** to enter the parent area. On the iPad app an arithmetic challenge prevents accidental entry; it is not a security boundary, and the browser version opens the parent area directly. When cloud configuration is present, parent records also require Supabase authentication.
 
 ```sh
 npm test
@@ -78,6 +98,7 @@ The Supabase **project owner account** and your **app parent login** are separat
 5. Restart Vite. Create your parent account through the app’s Parents screen, supplying a child’s first name, email and password; confirm the email, then sign in on your computer. Rebuild and sync the iOS project, install the new build, and sign in to the **same app parent login** through Parents on the iPad.
 6. The first login associates that device's existing local observations with this parent. This first milestone supports **one learner per parent**, not multiple children or two separate parent accounts sharing one learner. A device already associated with another account will refuse to upload into a different account.
 7. Play an activity on the iPad and press **Sync now** in the web dashboard. The dashboard also refreshes from Supabase every 30 seconds while open. Uploads happen after events, login and reconnect. The latest parent-lesson selection syncs between devices too.
+8. For the Chapter 2 speaking game, also run [`supabase/live-cafe.sql`](supabase/live-cafe.sql) once in the SQL editor. It lets a signed-in parent send and receive on their own private Realtime channel, `milo-cafe:<their user id>`, and nothing else. The iPad and the dashboard exchange the café’s state over that channel; only the resulting speaking notes are stored. Without cloud configuration this one game is unavailable; everything else works locally.
 
 Events receive a stable UUID before upload. Duplicate uploads cannot create duplicates. The app marks an event uploaded only after Supabase confirms the write; failed uploads stay queued. History reads are paginated. No child microphone permission, voice recording, or speech recognition is used.
 
@@ -97,28 +118,36 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 
 ## What's included
 
-- Chapter home with one square per game and one for the story; stages live inside each game square.
-- Tap to show, pointer drag to give, generous drop tolerance.
-- Identical food layout for show/give within an activity; independent random layout and balanced mixed trials.
-- Four foods from Stage 1 onward in the understanding game: Stage 1 only shows, Stage 2 only gives, and Stage 3 mixes both. Each stage has eight turns and one guided opening turn. Objects activate when speech starts, allowing answers before narration ends. Hand demonstrations play once; requested help can replay them.
-- Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
+- Chapter home with one card per game and one for the story; stages and their stars live inside each listening card.
+- Tap to show, pointer drag to give, generous drop tolerance. Unfinished gestures return silently and are never counted as answers.
+- Shuffled layouts and balanced trials in every listening game, so position or the noun alone cannot solve a turn. Objects activate when speech starts, allowing answers before narration ends.
 - Guided opening, audio replay, fading visual help and forgiving retries. Help stays attached to the whole trial so a successful guided retry is never reported as independent.
-- Six coherent apple-search story scenes, Éva’s name in the greeting and farewell, prepared French narration, manual page turns, optional autoplay and replay, with no quiz.
-- Separate object/action/combined ratios, guided attempts, motor slips, story engagement and manual speaking observations.
-- Local progress, optional duplicate-safe cloud sync, parent-lesson setting, JSON export.
-- Locally bundled Delius and Nunito fonts and 68 offline Milo voice MP3s: the complete regenerated Session 1 pack and 22 Session 2 IDs. All use the same approved synthetic Milo reference with VoxCPM2. Playback never falls back to a system voice. See the audio preparation instructions below.
+- Six foods: apple, banana, bread and water from Chapter 1; milk and cheese from Chapter 2.
+- A live speaking café across the iPad and the parent dashboard, and an on-device offering game, both parent-observed.
+- Two narrated stories with manual page turns, optional autoplay and replay, with no quiz. Éva’s name appears only in the greeting and farewell.
+- Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
+- Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
+- Local progress with optional duplicate-safe cloud sync.
+- Locally bundled Delius and Nunito fonts, 153 offline Milo voice MP3s and three synthesized snack sound effects. All voice clips use the same approved synthetic Milo reference with VoxCPM2. Playback never falls back to a system voice. See the audio preparation instructions below.
 
 The web build is currently a browser app, not an offline-installable PWA: native iOS bundles its content for offline use. A service worker and web install manifest can be added separately. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
-See [the original design](01_Le_Monde_de_Milo_Design.md), [Week 1 content](Milo_Week1.md) and [visual direction and references](docs/visual-direction.md).
+## Further reading
+
+- [Original design](01_Le_Monde_de_Milo_Design.md) and [Week 1 content](Milo_Week1.md)
+- [Learning design principles](docs/learning-design.md): how a game is checked so it cannot be solved without the new language
+- [Session 2 parent script](docs/session-2.md)
+- [Visual direction and references](docs/visual-direction.md)
+- [Voice workflow](docs/tts-workflow.md)
+- [Verification log](docs/verification.md): what was checked at each milestone, and what still needs a real device or account
 
 ## Prepare the French voice clips
 
 The current audio uses the parent-selected synthetic **Milo - On compte** voice with VoxCPM2. The supplied `~/bin/milo` helper sends text to the parent’s generation machine and copies a WAV back. No model or GPU is needed on the Mac for generation. Its private connection instructions are saved locally.
 
-The complete refresh generated 63 unique whole utterances for 68 IDs. A separate batch entry point reused the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
+The catalog now holds 153 voice clips across the three chapters, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
 
-`public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. Playback uses hashes in its URLs so existing installations receive refreshed clips. Generic and named packs remain separate whole utterances; routine prompts avoid repeatedly using Éva’s name.
+`public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript. Playback uses hashes in its URLs so existing installations receive refreshed clips. Generic and named packs remain separate whole utterances; routine prompts avoid repeatedly using Éva’s name.
 
 `scripts/generate-milo-audio.py --corpus <texts.json> --output <staging-folder>` stages clips using the installed helper, or a validated WAV cache with `--seed-cache`. Keep the raw WAVs and previous assets, validate the staged MP3s, then promote them and run `npm run ios:sync`. The older `generate-audio.py` uses Edge voices and is retained as a legacy alternative; it is not the current voice pipeline.
 
