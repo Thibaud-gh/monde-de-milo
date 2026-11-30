@@ -3,6 +3,7 @@ import { LessonPlan } from './LessonPlan';
 import { ParentAuth } from './ParentAuth';
 import { useEffect, useMemo, useState } from 'react';
 import { activities, foods, story } from '../content/week1';
+import { cheeseStory } from '../content/mouseStory';
 import { serviceOffer, serviceScenes } from '../content/session3';
 import { metrics } from '../lib/model';
 import type { Assessment, Attempt, Engagement } from '../lib/model';
@@ -94,7 +95,9 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
     )
     .slice(-12)
     .reverse();
-  const stories = engagements.filter(e => [story.id, 'milo-snack', 'milo-cheese-hat'].includes(e.contentId));
+  const stories = engagements.filter(e =>
+    [story.id, 'milo-snack', 'milo-cheese-hat', cheeseStory.id].includes(e.contentId),
+  );
   const storyOpens = stories.filter(e => e.event === 'story_open').length;
   const completions = stories.filter(e => e.event === 'story_complete').length;
   const storyReplays =

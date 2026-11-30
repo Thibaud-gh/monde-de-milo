@@ -18,7 +18,7 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 |---|---|---|---|---|
 | 1 · Bonjour, Milo ! | Four foods; *montre-moi* / *donne-moi* | Le panier de Milo | — | Milo cherche sa pomme |
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
-| 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (on the iPad) | — |
+| 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (on the iPad) | Pas mon fromage ! |
 | 4 · Mon petit restaurant | Coming soon | | | |
 
 **Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
@@ -34,7 +34,7 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 
 Observations from both games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
 
-**Stories** have prepared narration, optional autoplay and replay, and no quiz. Chapter 3 has no story yet.
+**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. The stories for Chapters 2 and 3 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
 
 ### Screen-free parent lesson
 
@@ -124,11 +124,11 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Guided opening, audio replay, fading visual help and forgiving retries. Help stays attached to the whole trial so a successful guided retry is never reported as independent.
 - Six foods: apple, banana, bread and water from Chapter 1; milk and cheese from Chapter 2.
 - A live speaking café across the iPad and the parent dashboard, and an on-device offering game, both parent-observed.
-- Two narrated stories with manual page turns, optional autoplay and replay, with no quiz. Éva’s name appears only in the greeting and farewell.
+- Three narrated stories with manual page turns, optional autoplay and replay, with no quiz. Éva’s name appears only in the greeting and farewell.
 - Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
 - Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
 - Local progress with optional duplicate-safe cloud sync.
-- Locally bundled Delius and Nunito fonts, 153 offline Milo voice MP3s and three synthesized snack sound effects. All voice clips use the same approved synthetic Milo reference with VoxCPM2. Playback never falls back to a system voice. See the audio preparation instructions below.
+- Locally bundled Delius and Nunito fonts, 156 offline Milo voice MP3s, seven lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the mouse has a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
 
 The web build is currently a browser app, not an offline-installable PWA: native iOS bundles its content for offline use. A service worker and web install manifest can be added separately. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
@@ -145,9 +145,11 @@ The web build is currently a browser app, not an offline-installable PWA: native
 
 The current audio uses the parent-selected synthetic **Milo - On compte** voice with VoxCPM2. The supplied `~/bin/milo` helper sends text to the parent’s generation machine and copies a WAV back. No model or GPU is needed on the Mac for generation. Its private connection instructions are saved locally.
 
-The catalog now holds 153 voice clips across the three chapters, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
+The catalog now holds 156 Milo clips across the three chapters, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
 
-`public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript. Playback uses hashes in its URLs so existing installations receive refreshed clips. Generic and named packs remain separate whole utterances; routine prompts avoid repeatedly using Éva’s name.
+`public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript.
+
+The mouse in the Chapter 3 story has her own synthetic voice, **La souris — coquine et pétillante**. It was designed once with VoxCPM2 from a written description, and that one reference recording and its transcript are reused for each of her seven lines, the same way Milo’s lines continue from his reference. Her voice is pinned in `catalog.json` as `mouseVoice`; her transcripts live in the catalog, so `phrases.json` stays Milo’s alone. A second candidate, *douce et maligne*, was recorded at the same time and is kept with the raw audio in case it is preferred. The voice was chosen from pitch measurements, not by ear: it still needs a parent’s listening review. Milo’s three lines for that story were staged from `scripts/mouse-story-corpus.json`. A story line whose clip is not in the catalog yet is shown without sound. Playback uses hashes in its URLs so existing installations receive refreshed clips. Generic and named packs remain separate whole utterances; routine prompts avoid repeatedly using Éva’s name.
 
 `scripts/generate-milo-audio.py --corpus <texts.json> --output <staging-folder>` stages clips using the installed helper, or a validated WAV cache with `--seed-cache`. Keep the raw WAVs and previous assets, validate the staged MP3s, then promote them and run `npm run ios:sync`. The older `generate-audio.py` uses Edge voices and is retained as a legacy alternative; it is not the current voice pipeline.
 

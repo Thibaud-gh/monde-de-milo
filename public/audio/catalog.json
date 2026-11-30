@@ -1863,6 +1863,136 @@
       "sourceWavHash": "a125007c729045e0ff6251cae37715a69a49c2e181523d5a739e914d64dcfca7",
       "durationSeconds": 3.2,
       "generation": "whole-utterance"
+    },
+    "s3-story-mine": {
+      "file": "s3-story-mine.mp3",
+      "text": "Ah non ! C’est mon fromage !",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "9e48f4b7ce8e9cc1c8eb9a3569a785ea70e5bece1255028f3d343e3d2f5b7302",
+      "contentHash": "66107b2e2418fdcd2030271cce785ca7c3cc8e64b665ff91d6713f07c9e2a5db",
+      "sourceWavHash": "1f1b141414c05447c99764f5ef7e8d30b72777a76a056fc55f5fa70957fae2e3",
+      "durationSeconds": 2.4,
+      "generation": "whole-utterance"
+    },
+    "s3-story-which": {
+      "file": "s3-story-which.mp3",
+      "text": "Du fromage ? Quel fromage ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "4467b38e3004cb5b0f3d0e885365f5cced3481e63ce184ceec73d9fe755ea805",
+      "contentHash": "a05165b91361bdc98885f2d7428b9b84112e906012c5899924c32f58f5963769",
+      "sourceWavHash": "bf69cccb429e2c0be5e2f7d8812830cab26603e79726888f318cfcc01fa44f8c",
+      "durationSeconds": 2.4,
+      "generation": "whole-utterance"
+    },
+    "s3-story-gone": {
+      "file": "s3-story-gone.mp3",
+      "text": "Oh ! Mon fromage !",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "0fcc8da431f76eb8f38b603561b1be7486c2d0d5743952f41b9f95d6342e7bb0",
+      "contentHash": "f4729afa9fc2ea4a3ce17f918150b2a30548ef34656e7b689e3bbee449e92585",
+      "sourceWavHash": "a8c183475e76d9093ac3842b30a24314f0a6f5512e37d9bec12de1d53e496cbf",
+      "durationSeconds": 1.76,
+      "generation": "whole-utterance"
+    },
+    "mouse-hungry": {
+      "file": "mouse-hungry.mp3",
+      "text": "J’ai faim.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "bf15780f8feebc71d91f97df71a667ff5776b0f83ac74df94e824a8e601764fe",
+      "contentHash": "7e8d88040f46b3a1e2d755e2bfcdb0ace4791aaf582e6492639da3ab7eca3a9b",
+      "sourceWavHash": "70dfc7472b414efc062ef66f415838481cc1d824ff3b8f9c26426dd0676e1a56",
+      "durationSeconds": 0.8,
+      "generation": "whole-utterance"
+    },
+    "mouse-request-cheese": {
+      "file": "mouse-request-cheese.mp3",
+      "text": "Je voudrais du fromage.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "87ddc292c03a454968e35a52b96208feab020bb0f6710e633a63642acb424e55",
+      "contentHash": "eb5cc791658365167dfd090739428a8402668a1df6bfe7f744cdb4e2561d1038",
+      "sourceWavHash": "2d2b17898b2f726aa291592b1b9505deefdee6c13186b26a5fc2cbd2f1dbbee6",
+      "durationSeconds": 1.44,
+      "generation": "whole-utterance"
+    },
+    "mouse-no": {
+      "file": "mouse-no.mp3",
+      "text": "Non, merci.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "e847cf8e82db5af674471702a66438b6bc44cc7a8e240a234a3896c2c7faf9d7",
+      "contentHash": "a816b2eaddf27d709cad3b93ac15dad362816a1f47e451925d15cb6b51e786e2",
+      "sourceWavHash": "b71329fb9d680dd07fc748a3fa99161829fffc4ba277cc530940ab572d97d80e",
+      "durationSeconds": 0.96,
+      "generation": "whole-utterance"
+    },
+    "mouse-offer-milk": {
+      "file": "mouse-offer-milk.mp3",
+      "text": "Tu veux du lait ?",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "f795889d2c31a7737fb1a7efdef641e9da995ddbecab5bb4103797c8b3237f49",
+      "contentHash": "b354a2f0ba621d8682622a59348fc5c6c4046e0739058f6a22a84677f2e622a1",
+      "sourceWavHash": "b8375d48ebce112a394ce958ddf7ac613072c82dbcd45ded798cd1906ff40a07",
+      "durationSeconds": 0.96,
+      "generation": "whole-utterance"
+    },
+    "mouse-merci": {
+      "file": "mouse-merci.mp3",
+      "text": "Merci !",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "094a23e3af26201daa9dde9b52fa529264e93bf5b20192d31a7159564c5df89e",
+      "contentHash": "ab211d3d2248746419bd7ae56e263182f00e8f729ae249873f715d37b3e8bae4",
+      "sourceWavHash": "6480be8c925d6c8200ee5f64c1e04235705babca7db36ec20e47d1be0261092c",
+      "durationSeconds": 0.8,
+      "generation": "whole-utterance"
+    },
+    "mouse-offer-cheese": {
+      "file": "mouse-offer-cheese.mp3",
+      "text": "Tu veux du fromage ?",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "be006fe6a92245c852136d0c4973e6d02ac6804ae236a1319845b2434f8ff638",
+      "contentHash": "54b5961355ed5b7392738f2e4417a14336fd0cae7983f1624f70d50b1c55c85c",
+      "sourceWavHash": "891ebdb677a7d79e176c75d87608e5f82d025e0ad0e1fe2281b1770ad2ca63cd",
+      "durationSeconds": 1.28,
+      "generation": "whole-utterance"
+    },
+    "mouse-eating": {
+      "file": "mouse-eating.mp3",
+      "text": "Je mange.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "1255f5c3aefe219b5c4d3f93ca736686eec0a6a20fa311347059608178bdc6ae",
+      "contentHash": "f8df152379a8645bef05d2be665419ac721e7b1d5a0fb31b2a1e2c034f9033e7",
+      "sourceWavHash": "3975bd42af70b17a892a42447467a463e4eb3e2ec22e8a88f6bdf89d817ce542",
+      "durationSeconds": 0.8,
+      "generation": "whole-utterance"
     }
+  },
+  "mouseVoice": {
+    "name": "La souris — coquine et pétillante",
+    "model": "openbmb/VoxCPM2",
+    "revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+    "seed": 314,
+    "cfg_value": 2.0,
+    "inference_timesteps": 20,
+    "referenceSha256": "493225671a29e254ae1200b83df3a0e331b63a561058c69d1e8382a28b9efb17",
+    "referenceText": "Coucou ! Moi, c’est la petite souris. J’adore le fromage ! Oh, ça sent bon ici… Tu veux jouer avec moi ?"
   }
 }

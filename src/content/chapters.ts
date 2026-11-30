@@ -49,14 +49,15 @@ export const chapters: ChapterContent[] = [
     subtitle: 'J’ai faim… Tu veux… ?',
     available: true,
     food: 'banana',
-    summary: 'Écouter · Parler',
-    welcome: 'Trois étapes d’écoute et un jeu pour parler',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
     listening: {
       title: 'Le service du café',
       description: 'Écoute Milo, choisis une image et aide-le au café.',
       stageTitles: serviceTitles,
     },
     speaking: { title: 'À toi de servir !', description: 'Propose quelque chose à Milo : « Tu veux… ? »' },
+    story: { title: 'Pas mon fromage !', teaser: 'Une petite souris arrive au café…' },
   },
   {
     id: 'restaurant',

@@ -24,3 +24,6 @@ milo-progress-*.json
 
 # Generated local printable artifacts; published copies live under public/guides
 output/
+
+# Local preview configuration for Claude Code
+.claude/launch.json
