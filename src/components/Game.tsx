@@ -1,26 +1,20 @@
-import { understandingPrompt } from '../content/session2';
 import { narrationFor } from '../content/narration';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { activities, foodLayout, foods, makeTrials } from '../content/week1';
 import type { ActivityId, Food } from '../content/week1';
 import { attemptPayload, assess } from '../lib/model';
 import type { PerformedAction } from '../lib/model';
-import { activityKey, checkpoint, listeningResetId } from '../lib/progression';
+import { activityKey, checkpoint, listeningResetId, stageNumber } from '../lib/progression';
+import { useActivitySession } from '../lib/useActivitySession';
+import { useFoodDrag } from '../lib/useFoodDrag';
 import { record, useProgress } from '../lib/store';
 import { playAudio, stopAudio } from '../lib/audio';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
-type Gesture = { food: Food; pointerId: number; x: number; y: number; moved: boolean };
-export function Game({
-  activity,
-  chapter = 0,
-  onHome,
-}: {
-  activity: ActivityId;
-  chapter?: number;
-  onHome: () => void;
-}) {
+// Chapter 1's listening game. Its records keep the identifiers first stored on devices.
+const chapter = 0;
+export function Game({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
   const contentId = activityKey(chapter, activity, 'understanding');
   const profile = useProgress();
   const [name] = useState(() => profile.learnerName || 'Éva');
@@ -30,7 +24,6 @@ export function Game({
   }));
   const [trials] = useState(() => saved?.trials ?? makeTrials(activity));
   const [layout] = useState(() => foodLayout());
-  const [sessionId] = useState(() => crypto.randomUUID());
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
   const [hint, setHint] = useState(trials[0].guided);
   const [demoVisible, setDemoVisible] = useState(true);
@@ -39,11 +32,8 @@ export function Game({
   const [busy, setBusy] = useState(false);
   const [holding, setHolding] = useState<Food | null>(null);
   const [received, setReceived] = useState<Food | null>(null);
-  const [drag, setDrag] = useState<{ food: Food; x: number; y: number } | null>(null);
-  const [overMilo, setOverMilo] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
-  const gesture = useRef<Gesture | null>(null);
   const dropTarget = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const foodRefs = useRef<Partial<Record<Food, HTMLButtonElement | null>>>({});
@@ -78,13 +68,7 @@ export function Game({
     return () => observer.disconnect();
   }, [index, trial.food, isComplete]);
   function say(id: string, onEnd?: () => void, onError?: () => void, onStart?: () => void) {
-    const clipId =
-      chapter === 1 && /^(show|give)-/.test(id)
-        ? `s2-${id}`
-        : chapter === 1 && id === 'fini'
-          ? 's2-fini'
-          : id;
-    const clip = narrationFor(clipId, name);
+    const clip = narrationFor(id, name);
     playAudio(clip.audio, clip.text, onEnd, onError, onStart);
   }
   function sayThen(id: string, minimumDelay: number, next: () => void) {
@@ -110,9 +94,7 @@ export function Game({
       () => setAudioReady(true),
     );
   }
-  useEffect(() => {
-    const startedAt = Date.now();
-    record({ kind: 'engagement', contentId, sessionId, event: 'activity_open' });
+  const sessionId = useActivitySession(contentId, sessionId => {
     if (activity !== 'mission')
       record({
         kind: 'engagement',
@@ -123,18 +105,11 @@ export function Game({
         completedTurns: index,
         resetId,
       });
-    return () => {
-      stopAudio();
-      timers.current.forEach(clearTimeout);
-      record({
-        kind: 'engagement',
-        contentId,
-        sessionId,
-        event: 'activity_close',
-        durationSeconds: Math.round((Date.now() - startedAt) / 1000),
-      });
-    };
-  }, [contentId, sessionId]);
+  });
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach(clearTimeout);
+  }, []);
   useEffect(() => {
     if (isComplete) {
       say('fini');
@@ -154,9 +129,7 @@ export function Game({
     // Each new prompt owns audio and gesture state.
     return () => {
       stopAudio();
-      if (gesture.current) {
-        gesture.current = null;
-      }
+      cancel();
     };
     // trial is stable within this activity; speak is intentionally scoped to it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -188,11 +161,7 @@ export function Game({
     // unchanged so the child can move the food around and try again freely.
     if (result.outcome === 'motor') return;
     attempt.current++;
-    record({
-      ...attemptPayload(activity, sessionId, current, food, performed, assisted.current, attempt.current),
-      chapter: chapter === 0 ? 'week-1' : 'session-2',
-      ...(chapter === 1 ? { phrase: understandingPrompt(current) } : {}),
-    });
+    record(attemptPayload(activity, sessionId, current, food, performed, assisted.current, attempt.current));
     if (result.combinedCorrect) {
       blocked.current = true;
       setBusy(true);
@@ -229,53 +198,31 @@ export function Game({
       });
     }
   }
-  function begin(event: PointerEvent<HTMLButtonElement>, food: Food) {
-    if (
-      blocked.current ||
-      !audioReady ||
-      gesture.current ||
-      (event.pointerType === 'mouse' && event.button !== 0)
-    )
-      return;
-    event.preventDefault();
-    const element = event.currentTarget;
-    element.setPointerCapture(event.pointerId);
-    const g: Gesture = { food, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    gesture.current = g;
-    setHolding(food);
-    setDemoVisible(false);
-  }
   function inDrop(x: number, y: number) {
     const rect = dropTarget.current?.getBoundingClientRect();
     return (
       !!rect && x >= rect.left - 24 && x <= rect.right + 24 && y >= rect.top - 24 && y <= rect.bottom + 24
     );
   }
-  function move(event: PointerEvent<HTMLButtonElement>) {
-    const g = gesture.current;
-    if (!g || event.pointerId !== g.pointerId) return;
-    if (Math.hypot(event.clientX - g.x, event.clientY - g.y) > 14) {
-      g.moved = true;
-      setHolding(null);
-    }
-    if (g.moved) {
-      setDrag({ food: g.food, x: event.clientX, y: event.clientY });
-      setOverMilo(inDrop(event.clientX, event.clientY));
-    }
-  }
-  function end(event: PointerEvent<HTMLButtonElement>, cancelled = false) {
-    const g = gesture.current;
-    if (!g || event.pointerId !== g.pointerId) return;
-    gesture.current = null;
-    setDrag(null);
-    setOverMilo(false);
-    setHolding(null);
-    if (cancelled) return;
-    // Some touch environments coalesce move events. The release position still
-    // distinguishes a quick drag from a tap when no move callback arrived.
-    const moved = g.moved || Math.hypot(event.clientX - g.x, event.clientY - g.y) > 14;
-    handleAttempt(g.food, moved ? (inDrop(event.clientX, event.clientY) ? 'give' : 'incomplete') : 'tap');
-  }
+  const {
+    drag,
+    over: overMilo,
+    begin,
+    move,
+    end,
+    cancel,
+  } = useFoodDrag({
+    canStart: () => !blocked.current && audioReady,
+    inTarget: inDrop,
+    onRelease: handleAttempt,
+    sticky: true,
+    onStart: food => {
+      setHolding(food);
+      setDemoVisible(false);
+    },
+    onMoved: () => setHolding(null),
+    onEnd: () => setHolding(null),
+  });
   if (isComplete)
     return (
       <main className="completion child-screen">
@@ -302,15 +249,9 @@ export function Game({
         </button>
         <div className="prompt">
           <span className="game-name">
-            {chapter === 1 ? 'Milo commande' : activities.find(a => a.id === activity)?.title} · Étape{' '}
-            {activity === 'find' ? 1 : activity === 'give' ? 2 : 3}
+            {activities.find(a => a.id === activity)?.title} · Étape {stageNumber(activity)}
           </span>
-          <h1>
-            {feedback ||
-              (chapter === 1
-                ? understandingPrompt(trial)
-                : narrationFor(`${trial.action}-${trial.food}`, name).text)}
-          </h1>
+          <h1>{feedback || narrationFor(`${trial.action}-${trial.food}`, name).text}</h1>
         </div>
         <button
           className="round yellow"

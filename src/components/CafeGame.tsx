@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 import { foods, type ActivityId, type Food } from '../content/week1';
 import {
   assessCafe,
@@ -14,7 +13,9 @@ import {
   type CafeTrial,
 } from '../content/cafe';
 import { have } from '../content/session2';
-import { activityKey, checkpoint, listeningResetId } from '../lib/progression';
+import { activityKey, checkpoint, listeningResetId, stageNumber } from '../lib/progression';
+import { useActivitySession } from '../lib/useActivitySession';
+import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
 import { playAudio, stopAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
@@ -34,7 +35,6 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     saved?.trials.every(t => t.cafe) ? (saved.trials as CafeTrial[]) : makeCafeTrials(activity),
   );
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
-  const [sessionId] = useState(() => crypto.randomUUID());
   const [player] = useState(() => new Audio());
   const contentId = activityKey(1, activity, 'understanding');
   const complete = index >= trials.length;
@@ -49,10 +49,7 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
   const [feedback, setFeedback] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [received, setReceived] = useState<Food | null>(null);
-  const [drag, setDrag] = useState<{ food: Food; x: number; y: number } | null>(null);
-  const [over, setOver] = useState(false);
   const target = useRef<HTMLDivElement>(null);
-  const gesture = useRef<{ id: number; food: Food; x: number; y: number } | null>(null);
   const blocked = useRef(false);
   const attempts = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -72,9 +69,8 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
       player,
     );
   }
-  useEffect(() => {
-    const start = Date.now();
-    record({ kind: 'engagement', contentId, sessionId, event: 'activity_open' });
+  // The opening checkpoint is the round as it starts, not a sync-triggered new one.
+  const sessionId = useActivitySession(contentId, sessionId => {
     if (activity !== 'mission')
       record({
         kind: 'engagement',
@@ -85,20 +81,7 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
         completedTurns: index,
         resetId,
       });
-    return () => {
-      stopAudio();
-      clearTimeout(timer.current);
-      record({
-        kind: 'engagement',
-        contentId,
-        sessionId,
-        event: 'activity_close',
-        durationSeconds: Math.round((Date.now() - start) / 1000),
-      });
-    };
-    // This is the mount snapshot, not a sync-triggered new round.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentId, sessionId]);
+  });
   useEffect(() => {
     blocked.current = false;
     attempts.current = 0;
@@ -108,8 +91,7 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     setRevealed(false);
     setReceived(null);
     setFeedback('');
-    setDrag(null);
-    setOver(false);
+    reset();
     if (complete) {
       const clip = narrationFor('s2-fini');
       playAudio(clip.audio, clip.text, undefined, undefined, undefined, player);
@@ -117,7 +99,7 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     return () => {
       stopAudio();
       clearTimeout(timer.current);
-      gesture.current = null;
+      cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
@@ -215,28 +197,11 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     const r = target.current?.getBoundingClientRect();
     return !!r && x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 20 && y <= r.bottom + 20;
   }
-  function begin(e: PointerEvent<HTMLButtonElement>, food: Food) {
-    if (!ready || blocked.current || gesture.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    gesture.current = { id: e.pointerId, food, x: e.clientX, y: e.clientY };
-  }
-  function move(e: PointerEvent<HTMLButtonElement>) {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId || Math.hypot(e.clientX - g.x, e.clientY - g.y) < 14) return;
-    setDrag({ food: g.food, x: e.clientX, y: e.clientY });
-    setOver(inside(e.clientX, e.clientY));
-  }
-  function end(e: PointerEvent<HTMLButtonElement>, cancelled = false) {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    gesture.current = null;
-    setDrag(null);
-    setOver(false);
-    if (cancelled) return;
-    const moved = Math.hypot(e.clientX - g.x, e.clientY - g.y) >= 14;
-    respond(g.food, moved ? (inside(e.clientX, e.clientY) ? 'give' : 'incomplete') : 'tap');
-  }
+  const { drag, over, begin, move, end, cancel, reset } = useFoodDrag({
+    canStart: () => ready && !blocked.current,
+    inTarget: inside,
+    onRelease: respond,
+  });
   function hint() {
     assisted.current = true;
     setHelp(true);
@@ -266,8 +231,7 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
         </button>
         <div className="prompt">
           <span className="game-name">
-            Le goûter de Milo · Étape {activity === 'find' ? 1 : activity === 'give' ? 2 : 3} · {index + 1} /{' '}
-            {trials.length}
+            Le goûter de Milo · Étape {stageNumber(activity)} · {index + 1} / {trials.length}
           </span>
           <h1 aria-live="polite">{feedback || 'Écoute bien Milo.'}</h1>
         </div>

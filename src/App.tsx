@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core';
 import { initializeMenuMusic, setMenuMusicActive } from './lib/menuMusic';
 import { useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
+import { chapters } from './content/chapters';
 import type { ActivityId } from './content/week1';
 import { Home } from './components/Home';
 import { Chapter } from './components/Chapter';
@@ -18,6 +20,21 @@ import { Dashboard } from './components/Dashboard';
 import { ParentGate } from './components/ParentGate';
 import { stopAudio } from './lib/audio';
 type Screen = 'home' | 'chapter' | 'story' | 'parent' | ActivityId;
+type GameScreen = ComponentType<{ onHome: () => void }>;
+// The screens of each playable chapter, by chapter id. A new chapter is an entry here
+// and in content/chapters.ts, plus its stored identifiers in lib/progression.ts.
+const chapterScreens: Record<
+  string,
+  {
+    Listening: ComponentType<{ activity: ActivityId; onHome: () => void }>;
+    Speaking?: GameScreen;
+    Story?: GameScreen;
+  }
+> = {
+  'bonjour-milo': { Listening: Game, Story },
+  'jai-faim': { Listening: CafeGame, Speaking: SpeakingCafe, Story: SessionTwoStory },
+  'je-voudrais': { Listening: ServiceListening, Speaking: ServiceSpeaking },
+};
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     location.hash.startsWith('#/parent') ? 'parent' : 'home',
@@ -78,12 +95,8 @@ export default function App() {
       </>
     );
   if (screen === 'parent') return <Dashboard onHome={goHome} />;
-  if (screen === 'story')
-    return chapterIndex === 1 ? (
-      <SessionTwoStory onHome={() => go('chapter')} />
-    ) : (
-      <Story onHome={() => go('chapter')} />
-    );
+  const { Listening, Speaking, Story: ChapterStory } = chapterScreens[chapters[chapterIndex].id] ?? {};
+  if (screen === 'story' && ChapterStory) return <ChapterStory onHome={() => go('chapter')} />;
   if (screen === 'chapter')
     return (
       <Chapter
@@ -106,18 +119,10 @@ export default function App() {
         }
       />
     );
-  if (screen !== 'home') {
+  if (screen !== 'home' && screen !== 'story' && Listening) {
     const back = () => go('chapter');
-    if (chapterIndex === 2) {
-      return gameKind === 'speaking' ? (
-        <ServiceSpeaking onHome={back} />
-      ) : (
-        <ServiceListening key={screen} activity={screen} onHome={back} />
-      );
-    }
-    if (gameKind === 'speaking') return <SpeakingCafe onHome={back} />;
-    if (chapterIndex === 1) return <CafeGame key={screen} activity={screen} onHome={back} />;
-    return <Game key={screen} chapter={chapterIndex} activity={screen} onHome={back} />;
+    if (gameKind === 'speaking' && Speaking) return <Speaking onHome={back} />;
+    return <Listening key={screen} activity={screen} onHome={back} />;
   }
   return <Home onChapter={openChapter} onParent={openParent} />;
 }

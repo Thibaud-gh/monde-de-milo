@@ -2,6 +2,9 @@ import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
 export type GameKind = 'understanding' | 'speaking';
 export const stageActivities: ActivityId[] = ['find', 'give', 'mission'];
+export function stageNumber(activity: ActivityId) {
+  return stageActivities.indexOf(activity) + 1;
+}
 export function stageCompletions(events: LearningEvent[], chapter: number, kind: GameKind) {
   return stageActivities.map(activity => completedActivity(events, chapter, activity, kind));
 }

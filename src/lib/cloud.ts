@@ -1,13 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 import { getStore, updateStore } from './store';
-import { mergeEvents } from './model';
+import { mergeEvents, pullFrom } from './model';
 import type { LearningEvent } from './model';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null;
 let currentSession: Session | null = null;
 let busy: Promise<void> | null = null;
+// How far this session has read the owner's history. Kept in memory only, so every
+// launch, sign-in and "Sync now" reads the whole history; the syncs between them read
+// only what arrived since.
+let pulled: { owner: string; since: string } | null = null;
 let status = supabase ? 'Sign in to connect this device.' : 'Local progress · cloud not configured';
 export function cloudStatus() {
   return status;
@@ -35,8 +39,9 @@ export async function initializeCloud() {
   window.addEventListener('milo-event', () => void sync());
   if (currentSession) await sync();
 }
-export function sync(): Promise<void> {
-  if (busy) return busy;
+export function sync({ full = false } = {}): Promise<void> {
+  if (full) pulled = null;
+  if (busy) return full ? busy.then(() => sync()) : busy;
   busy = performSync().finally(() => {
     busy = null;
   });
@@ -45,6 +50,8 @@ export function sync(): Promise<void> {
 async function performSync() {
   if (!supabase || !currentSession) return;
   const owner = currentSession.user.id;
+  const before = pulled;
+  const since = before?.owner === owner ? before.since : null;
   const local = getStore();
   if (local.profileOwner && local.profileOwner !== owner) {
     status = 'This device belongs to another parent account. Sign in with the original account.';
@@ -117,15 +124,17 @@ async function performSync() {
     }
     // Paginate; Supabase's default row limit must not silently truncate history.
     const remote: LearningEvent[] = [];
+    let latest = since;
     for (let offset = 0; ; offset += 500) {
-      const { data, error } = await supabase
-        .from('learning_events')
-        .select('*')
-        .eq('profile_id', owner)
-        .order('created_at')
+      let page = supabase.from('learning_events').select('*').eq('profile_id', owner);
+      if (since) page = page.gte('received_at', pullFrom(since));
+      const { data, error } = await page
+        .order('received_at')
         .order('id')
         .range(offset, offset + 499);
       if (error) throw error;
+      for (const e of data)
+        if (!latest || Date.parse(e.received_at) > Date.parse(latest)) latest = e.received_at;
       remote.push(
         ...data.map(
           e =>
@@ -142,7 +151,9 @@ async function performSync() {
       if (data.length < 500) break;
     }
     if (currentSession?.user.id !== owner) return;
-    updateStore(s => ({ ...s, events: mergeEvents(s.events, remote) }));
+    if (remote.length) updateStore(s => ({ ...s, events: mergeEvents(s.events, remote) }));
+    // A whole-history read requested meanwhile must not be replaced by this one's position.
+    if (pulled === before && latest) pulled = { owner, since: latest };
     status = `Synced at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   } catch (error) {
     status = `Not synced · ${error instanceof Error ? error.message : (error as { message?: string })?.message || 'Check your connection and database setup.'}`;

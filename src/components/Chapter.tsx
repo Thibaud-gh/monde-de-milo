@@ -5,7 +5,6 @@ import type { GameKind } from '../lib/progression';
 import type { ActivityId } from '../content/week1';
 import { useProgress } from '../lib/store';
 import { BookArt, FoodArt, Milo } from './Art';
-import { serviceTitles } from '../content/session3';
 import { Icon } from './Icon';
 export function Chapter({
   index,
@@ -22,32 +21,11 @@ export function Chapter({
 }) {
   const chapter = chapters[index];
   const { events } = useProgress();
-  const games: { kind: GameKind; title: string; description: string; food: 'apple' | 'banana' }[] = [
-    {
-      kind: 'understanding',
-      title: chapter.game,
-      description: [
-        'Écoute Milo. Montre ou donne.',
-        'Il a déjà quelque chose… Que voudrait-il ?',
-        'Écoute Milo, choisis une image et aide-le au café.',
-      ][index],
-      food: 'apple',
-    },
+  const games: { kind: GameKind; title: string; description?: string; food: 'apple' | 'banana' }[] = [
+    { kind: 'understanding', ...chapter.listening, food: 'apple' },
   ];
-  if (index === 1)
-    games.push({
-      kind: 'speaking',
-      title: 'Le petit café',
-      description: 'J’ai… Je voudrais… À toi de parler avec Milo.',
-      food: 'banana',
-    });
-  if (index === 2)
-    games.push({
-      kind: 'speaking',
-      title: 'À toi de servir !',
-      description: 'Propose quelque chose à Milo : « Tu veux… ? »',
-      food: 'banana',
-    });
+  if (chapter.speaking) games.push({ kind: 'speaking', ...chapter.speaking, food: 'banana' });
+  const cards = games.length + (chapter.story ? 1 : 0);
   return (
     <main className="chapter child-screen">
       <header className="chapter-header">
@@ -75,18 +53,12 @@ export function Chapter({
       <div className="chapter-welcome">
         <div>
           <h1>{chapter.title}</h1>
-          <p>
-            {index === 2
-              ? 'Trois étapes d’écoute et un jeu pour parler'
-              : index === 0
-                ? 'Un jeu et une histoire'
-                : 'Deux jeux et une histoire'}
-          </p>
+          <p>{chapter.welcome}</p>
         </div>
         <Milo waving />
       </div>
       {chapter.available ? (
-        <div className={`game-choices chapter-card-grid ${index !== 1 ? 'two-cards' : ''}`}>
+        <div className={`game-choices chapter-card-grid ${cards === 2 ? 'two-cards' : ''}`}>
           {games.map((game, i) => {
             const singleGame = game.kind === 'speaking';
             const stage = singleGame ? 3 : gameStage(events, index, game.kind);
@@ -112,7 +84,9 @@ export function Chapter({
                   </span>
                 </div>
                 <strong>{game.title}</strong>
-                <small>{index === 2 && !singleGame ? serviceTitles[activity] : game.description}</small>
+                <small>
+                  {(!singleGame && chapter.listening.stageTitles?.[activity]) || game.description}
+                </small>
                 {!singleGame && (
                   <div
                     className="stage-stars"
@@ -140,7 +114,7 @@ export function Chapter({
             <button
               className="game-choice game-choice-mission story-card"
               onClick={onStory}
-              aria-label={`Histoire : ${chapter.story}`}
+              aria-label={`Histoire : ${chapter.story.title}`}
             >
               <span className="choice-label">L’histoire</span>
               <div className="choice-picture">
@@ -149,10 +123,8 @@ export function Chapter({
                   <Icon name="book" size={30} />
                 </span>
               </div>
-              <strong>{chapter.story}</strong>
-              <small>
-                {index === 1 ? 'Un petit goûter à partager avec Milo.' : 'Une pomme à retrouver au café…'}
-              </small>
+              <strong>{chapter.story.title}</strong>
+              <small>{chapter.story.teaser}</small>
               <span className="choice-start">
                 <Icon name="sound" size={18} />
                 Écouter

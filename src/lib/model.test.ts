@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { foodLayout, makeTrials } from '../content/week1';
 import type { Trial } from '../content/week1';
-import { assess, attemptPayload, mergeEvents, metrics } from './model';
+import { assess, attemptPayload, mergeEvents, metrics, pullFrom } from './model';
 import type { LearningEvent, Payload } from './model';
 const trial: Trial = { id: 'trial', food: 'apple', action: 'show', guided: false };
 const event = (id: string, payload: Payload, synced = false): LearningEvent => ({
@@ -105,5 +105,16 @@ describe('cloud/local event merge', () => {
     expect(result).toHaveLength(3);
     expect(result.find(e => e.id === '1')?.synced).toBe(true);
     expect(result.find(e => e.id === '2')?.synced).toBe(false);
+  });
+});
+describe('reading only new events from the cloud', () => {
+  it('starts a little before the newest event already seen', () => {
+    expect(pullFrom('2026-11-30T10:05:00.123456+00:00')).toBe('2026-11-30T10:03:00.123Z');
+  });
+  it('merging an overlapping read keeps one copy of each event', () => {
+    const attempt = attemptPayload('find', 's', trial, 'apple', 'tap', false, 1);
+    const seen = [event('a', attempt, true), event('b', attempt, true)];
+    const again = [event('b', attempt, true), event('c', attempt, true)];
+    expect(mergeEvents(seen, again).map(e => e.id)).toEqual(['a', 'b', 'c']);
   });
 });
