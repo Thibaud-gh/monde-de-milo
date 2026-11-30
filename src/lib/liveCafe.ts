@@ -24,15 +24,23 @@ export type CafeCommand = {
 };
 
 export function advanceCafe(state: CafeState, command: CafeCommand): CafeState | undefined {
-  if (state.id !== command.id || state.version !== command.version || state.serving || state.praising || state.phase === 'finished') return;
+  if (
+    state.id !== command.id ||
+    state.version !== command.version ||
+    state.serving ||
+    state.praising ||
+    state.phase === 'finished'
+  )
+    return;
   const food = state.phase === 'order' ? command.food : state.food;
   const version = state.version + 1;
   if (command.action === 'hint') {
     if (state.hints >= 2 || (state.hints === 1 && !food)) return;
-    return { ...state, version, hints: state.hints + 1, hintFood: state.hints === 1 ? food ?? null : null };
+    return { ...state, version, hints: state.hints + 1, hintFood: state.hints === 1 ? (food ?? null) : null };
   }
   if (!food) return;
-  if (state.phase === 'order') return { ...state, version, phase: 'have', food, hints: 0, hintFood: null, serving: true };
+  if (state.phase === 'order')
+    return { ...state, version, phase: 'have', food, hints: 0, hintFood: null, serving: true };
   if (state.round === cafeRounds) return { ...state, version, phase: 'finished', hints: 0, hintFood: null };
   return { ...state, version, phase: 'order', round: state.round + 1, food: null, hints: 0, hintFood: null };
 }
@@ -44,22 +52,33 @@ function isFood(value: unknown): value is Food {
 export function isCafeState(value: unknown): value is CafeState {
   if (!value || typeof value !== 'object') return false;
   const state = value as CafeState;
-  return typeof state.id === 'string' && Number.isInteger(state.version) &&
-    Number.isInteger(state.round) && state.round >= 1 && state.round <= cafeRounds &&
+  return (
+    typeof state.id === 'string' &&
+    Number.isInteger(state.version) &&
+    Number.isInteger(state.round) &&
+    state.round >= 1 &&
+    state.round <= cafeRounds &&
     ['order', 'have', 'finished'].includes(state.phase) &&
     (state.food === null || isFood(state.food)) &&
     (state.hintFood === null || isFood(state.hintFood)) &&
-    Number.isInteger(state.hints) && state.hints >= 0 && state.hints <= 2 &&
+    Number.isInteger(state.hints) &&
+    state.hints >= 0 &&
+    state.hints <= 2 &&
     (state.serving === undefined || typeof state.serving === 'boolean') &&
-    (state.praising === undefined || typeof state.praising === 'boolean');
+    (state.praising === undefined || typeof state.praising === 'boolean')
+  );
 }
 
 export function isCafeCommand(value: unknown): value is CafeCommand {
   if (!value || typeof value !== 'object') return false;
   const command = value as CafeCommand;
-  return typeof command.id === 'string' && typeof command.commandId === 'string' &&
-    Number.isInteger(command.version) && ['hint', 'approve', 'helped', 'continue'].includes(command.action) &&
-    (command.food === undefined || isFood(command.food));
+  return (
+    typeof command.id === 'string' &&
+    typeof command.commandId === 'string' &&
+    Number.isInteger(command.version) &&
+    ['hint', 'approve', 'helped', 'continue'].includes(command.action) &&
+    (command.food === undefined || isFood(command.food))
+  );
 }
 
 function subscribeToCloud(update: () => void) {
@@ -85,12 +104,15 @@ export function useCafeChannel(owner: string | null, receive: (event: string, pa
     function connect() {
       if (closed) return;
       // Retry with a fresh channel after authorization or network failures.
-      const next = client.channel('milo-cafe:' + owner, { config: { private: true, broadcast: { ack: true } } });
+      const next = client.channel('milo-cafe:' + owner, {
+        config: { private: true, broadcast: { ack: true } },
+      });
       room = next;
       channel.current = next;
-      next.on('broadcast', { event: '*' }, ({ event, payload }) => {
-        if (channel.current === next) listener.current(event, payload);
-      })
+      next
+        .on('broadcast', { event: '*' }, ({ event, payload }) => {
+          if (channel.current === next) listener.current(event, payload);
+        })
         .subscribe(status => {
           if (closed || channel.current !== next) return;
           if (status === 'SUBSCRIBED') setStatus('connected');

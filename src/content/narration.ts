@@ -10,7 +10,13 @@ const genericAlternatives: Record<string, string> = {
 };
 
 export function hasEvaRecordings(name: string) {
-  return name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr') === 'eva';
+  return (
+    name
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr') === 'eva'
+  );
 }
 
 // Select exactly one prepared, complete utterance. Never splice a name clip
@@ -18,7 +24,7 @@ export function hasEvaRecordings(name: string) {
 export function narrationFor(id: string, name: string = learner.firstName) {
   // Personal greetings are warm; repeating the name on every turn is tiring.
   const personal = ['bonjour', 'fini', 'story-1', 'story-6'].includes(id);
-  const audio = personal && hasEvaRecordings(name) ? `eva-${id}` : genericAlternatives[id] ?? id;
+  const audio = personal && hasEvaRecordings(name) ? `eva-${id}` : (genericAlternatives[id] ?? id);
   const text = transcripts[audio];
   if (!text) throw new Error(`Missing narration: ${audio}`);
   return { audio, text };

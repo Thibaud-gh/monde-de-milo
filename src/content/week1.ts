@@ -12,20 +12,63 @@ export type Food = keyof typeof foods;
 export const weekOneFoods: Food[] = ['apple', 'banana', 'water', 'bread'];
 export type Action = 'show' | 'give';
 export type ActivityId = 'find' | 'give' | 'mission';
-export type Trial = { id: string; food: Food; action: Action; guided: boolean; cafe?: { kind: 'word' | 'contrast' | 'instruction'; form?: 'want' | 'give' | 'show'; held: Food; requestFirst: boolean; choices: Food[] }; frame?: 'have' | 'want' };
+export type Trial = {
+  id: string;
+  food: Food;
+  action: Action;
+  guided: boolean;
+  cafe?: {
+    kind: 'word' | 'contrast' | 'instruction';
+    form?: 'want' | 'give' | 'show';
+    held: Food;
+    requestFirst: boolean;
+    choices: Food[];
+  };
+  frame?: 'have' | 'want';
+};
 export const activities: {
-  id: ActivityId; title: string; description: string; lesson: number;
-  icon: 'hand' | 'basket' | 'flag'; food: Food; instruction: string;
+  id: ActivityId;
+  title: string;
+  description: string;
+  lesson: number;
+  icon: 'hand' | 'basket' | 'flag';
+  food: Food;
+  instruction: string;
 }[] = [
-  { id: 'find', title: 'Trouve !', description: 'Montre les aliments à Milo.', lesson: 1, icon: 'hand', food: 'apple', instruction: 'Touche l’image.' },
-  { id: 'give', title: 'Donne à Milo !', description: 'Remplis le panier avec Milo.', lesson: 2, icon: 'basket', food: 'banana', instruction: 'Glisse l’aliment vers Milo.' },
-  { id: 'mission', title: 'La mission de Milo', description: 'Écoute : montre ou donne !', lesson: 3, icon: 'flag', food: 'bread', instruction: 'Touche ou glisse : écoute Milo.' },
+  {
+    id: 'find',
+    title: 'Trouve !',
+    description: 'Montre les aliments à Milo.',
+    lesson: 1,
+    icon: 'hand',
+    food: 'apple',
+    instruction: 'Touche l’image.',
+  },
+  {
+    id: 'give',
+    title: 'Donne à Milo !',
+    description: 'Remplis le panier avec Milo.',
+    lesson: 2,
+    icon: 'basket',
+    food: 'banana',
+    instruction: 'Glisse l’aliment vers Milo.',
+  },
+  {
+    id: 'mission',
+    title: 'La mission de Milo',
+    description: 'Écoute : montre ou donne !',
+    lesson: 3,
+    icon: 'flag',
+    food: 'bread',
+    instruction: 'Touche ou glisse : écoute Milo.',
+  },
 ];
 export type StorySceneId = 'search' | 'table' | 'shelf' | 'basket' | 'found' | 'goodbye';
 const storyScenes: StorySceneId[] = ['search', 'table', 'shelf', 'basket', 'found', 'goodbye'];
 export function storyForLearner(name: string) {
   return {
-    id: 'milo-apple', title: 'Milo cherche sa pomme',
+    id: 'milo-apple',
+    title: 'Milo cherche sa pomme',
     pages: storyScenes.map((scene, index) => ({ ...narrationFor(`story-${index + 1}`, name), scene })),
   };
 }
@@ -46,9 +89,16 @@ export function makeTrials(id: ActivityId, random = Math.random): Trial[] {
   let pairs: { food: Food; action: Action }[];
   if (id === 'mission') {
     const mixed = foodIds.flatMap(food => [
-      { food, action: 'show' as const }, { food, action: 'give' as const },
+      { food, action: 'show' as const },
+      { food, action: 'give' as const },
     ]);
-    pairs = [{ food: 'apple', action: 'show' }, ...shuffled(mixed.filter(p => !(p.action === 'show' && p.food === 'apple')), random)];
+    pairs = [
+      { food: 'apple', action: 'show' },
+      ...shuffled(
+        mixed.filter(p => !(p.action === 'show' && p.food === 'apple')),
+        random,
+      ),
+    ];
   } else {
     const action: Action = id === 'find' ? 'show' : 'give';
     const remaining: Food[] = ['banana', 'water', 'bread', 'apple', 'banana', 'water', 'bread'];

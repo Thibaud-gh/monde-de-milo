@@ -9,9 +9,10 @@ const audio = new URL('../../public/audio/', import.meta.url);
 const phrases = JSON.parse(readFileSync(new URL('phrases.json', audio), 'utf8'));
 describe('prepared French voice content', () => {
   it('covers both instructions for every food, with the same transcript as the game', () => {
-    for (const food of weekOneFoods) for (const action of ['show', 'give'] as const) {
-      expect(phrases[`${action}-${food}`]).toBe(phrase(action, food));
-    }
+    for (const food of weekOneFoods)
+      for (const action of ['show', 'give'] as const) {
+        expect(phrases[`${action}-${food}`]).toBe(phrase(action, food));
+      }
   });
   it('covers all six story captions without imposing a quiz', () => {
     expect(story.pages).toHaveLength(6);
@@ -21,16 +22,33 @@ describe('prepared French voice content', () => {
     const alternate = storyForLearner('Alex');
     expect(alternate.pages.at(-1)?.text).not.toContain('Éva');
     for (const page of alternate.pages) expect(phrases[page.audio]).toBe(page.text);
-    expect(story.pages.map(page => page.scene)).toEqual(['search', 'table', 'shelf', 'basket', 'found', 'goodbye']);
+    expect(story.pages.map(page => page.scene)).toEqual([
+      'search',
+      'table',
+      'shelf',
+      'basket',
+      'found',
+      'goodbye',
+    ]);
   });
   it('uses personal greetings and goodbyes without repeating Éva on every turn', () => {
-    const ids = ['bonjour', 'merci', 'bravo', 'encore', 'showHint', 'giveHint', 'fini',
+    const ids = [
+      'bonjour',
+      'merci',
+      'bravo',
+      'encore',
+      'showHint',
+      'giveHint',
+      'fini',
       ...Array.from({ length: 6 }, (_, index) => `story-${index + 1}`),
-      ...weekOneFoods.flatMap(food => [`show-${food}`, `give-${food}`])];
+      ...weekOneFoods.flatMap(food => [`show-${food}`, `give-${food}`]),
+    ];
     for (const id of ids) {
       const named = narrationFor(id, 'Éva');
       const generic = narrationFor(id, 'Alex');
-      expect(named.audio).toBe(['bonjour', 'fini', 'story-1', 'story-6'].includes(id) ? `eva-${id}` : generic.audio);
+      expect(named.audio).toBe(
+        ['bonjour', 'fini', 'story-1', 'story-6'].includes(id) ? `eva-${id}` : generic.audio,
+      );
       expect(phrases[named.audio]).toBe(named.text);
       expect(generic.text).not.toMatch(/Éva|Eva/);
       expect(phrases[generic.audio]).toBe(generic.text);
@@ -77,13 +95,19 @@ describe('approved Milo recordings for both sessions', () => {
   it('versions all clips with their actual bytes and keeps one pinned voice and transcript', () => {
     const catalog = JSON.parse(readFileSync(new URL('catalog.json', audio), 'utf8'));
     expect(catalog.provider).toBe('voxcpm2');
-    expect(catalog.voice.referenceSha256).toBe('4a32b269d96766276246d3240917f59f916602ceaa9f4146da7ba5cd552e6e3e');
+    expect(catalog.voice.referenceSha256).toBe(
+      '4a32b269d96766276246d3240917f59f916602ceaa9f4146da7ba5cd552e6e3e',
+    );
     for (const [id, text] of Object.entries(phrases)) {
       const clip = catalog.clips[id];
       expect(clip.text, id).toBe(text);
       expect(clip.voice, id).toBe(catalog.voice.name);
       expect(clip.generation, id).toBe('whole-utterance');
-      expect(clip.contentHash, id).toBe(createHash('sha256').update(readFileSync(new URL(clip.file, audio))).digest('hex'));
+      expect(clip.contentHash, id).toBe(
+        createHash('sha256')
+          .update(readFileSync(new URL(clip.file, audio)))
+          .digest('hex'),
+      );
     }
   });
 });

@@ -1,9 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { mergeEvents, type Engagement, type LearningEvent } from './model';
 import type { Trial } from '../content/week1';
-import { activityKey, activityState, canStartActivity, checkpoint, gameStage, stageCompletions } from './progression';
-const event = (contentId: string, name: Engagement['event'], extra: Partial<Engagement> = {}): LearningEvent => ({ id: crypto.randomUUID(), profileId: 'p', ownerId: null, synced: false, createdAt: new Date().toISOString(), payload: { kind: 'engagement', contentId, sessionId: 's', event: name, ...extra } });
-const plan: Trial[] = ['apple', 'banana', 'water', 'bread'].map((food, i) => ({ id: `t${i}`, food: food as Trial['food'], action: 'show', guided: i === 0 }));
+import {
+  activityKey,
+  activityState,
+  canStartActivity,
+  checkpoint,
+  gameStage,
+  stageCompletions,
+} from './progression';
+const event = (
+  contentId: string,
+  name: Engagement['event'],
+  extra: Partial<Engagement> = {},
+): LearningEvent => ({
+  id: crypto.randomUUID(),
+  profileId: 'p',
+  ownerId: null,
+  synced: false,
+  createdAt: new Date().toISOString(),
+  payload: { kind: 'engagement', contentId, sessionId: 's', event: name, ...extra },
+});
+const plan: Trial[] = ['apple', 'banana', 'water', 'bread'].map((food, i) => ({
+  id: `t${i}`,
+  food: food as Trial['food'],
+  action: 'show',
+  guided: i === 0,
+}));
 describe('one-time introductions and repeatable practice', () => {
   it('opens only the first game for a new learner', () => {
     expect(activityState([], 1, 'find')).toBe('ready');
@@ -18,12 +41,18 @@ describe('one-time introductions and repeatable practice', () => {
     expect(canStartActivity([first], 1, 'give')).toBe(true);
     expect(canStartActivity([first], 1, 'mission')).toBe(false);
     expect(canStartActivity([first, second], 1, 'mission')).toBe(true);
-    expect(canStartActivity([first, second, event('chapter-2:v2:mission', 'activity_complete')], 1, 'mission')).toBe(true);
+    expect(
+      canStartActivity([first, second, event('chapter-2:v2:mission', 'activity_complete')], 1, 'mission'),
+    ).toBe(true);
     expect(canStartActivity([first, second], 1, 'find')).toBe(false);
     expect(canStartActivity([first, second], 1, 'give')).toBe(false);
   });
   it('retains old session-two history without treating it as the revised curriculum', () => {
-    const old = [event('chapter-2:v2:understanding:find', 'activity_complete'), event('chapter-2:find', 'activity_complete'), event('chapter-2:understanding:find', 'activity_complete')];
+    const old = [
+      event('chapter-2:v2:understanding:find', 'activity_complete'),
+      event('chapter-2:find', 'activity_complete'),
+      event('chapter-2:understanding:find', 'activity_complete'),
+    ];
     expect(gameStage(old, 1, 'understanding')).toBe(1);
     expect(gameStage(old, 1, 'speaking')).toBe(1);
   });
@@ -35,27 +64,48 @@ describe('one-time introductions and repeatable practice', () => {
     expect(activityState(events, 1, 'find')).toBe('ready');
   });
   it('resumes the saved trial order and next turn, even after an older cloud checkpoint arrives late', () => {
-    const events = [event('chapter-2:v2:find', 'activity_checkpoint', { trials: plan, completedTurns: 2 }), event('chapter-2:v2:find', 'activity_checkpoint', { trials: plan, completedTurns: 0 })];
+    const events = [
+      event('chapter-2:v2:find', 'activity_checkpoint', { trials: plan, completedTurns: 2 }),
+      event('chapter-2:v2:find', 'activity_checkpoint', { trials: plan, completedTurns: 0 }),
+    ];
     expect(checkpoint(events, 1, 'find')).toEqual({ trials: plan, completedTurns: 2 });
     expect(activityState(events, 1, 'find')).toBe('resume');
     expect(checkpoint(events, 0, 'find')).toBeUndefined();
-    expect(activityState([...events, event('chapter-2:v2:find', 'activity_complete')], 1, 'find')).toBe('done');
+    expect(activityState([...events, event('chapter-2:v2:find', 'activity_complete')], 1, 'find')).toBe(
+      'done',
+    );
   });
   it('ignores invalid checkpoints and starts practice with a fresh round', () => {
-    expect(checkpoint([event('find', 'activity_checkpoint', { trials: plan, completedTurns: 99 })], 0, 'find')).toBeUndefined();
-    expect(checkpoint([event('mission', 'activity_checkpoint', { trials: plan, completedTurns: 2 })], 0, 'mission')).toBeUndefined();
+    expect(
+      checkpoint([event('find', 'activity_checkpoint', { trials: plan, completedTurns: 99 })], 0, 'find'),
+    ).toBeUndefined();
+    expect(
+      checkpoint(
+        [event('mission', 'activity_checkpoint', { trials: plan, completedTurns: 2 })],
+        0,
+        'mission',
+      ),
+    ).toBeUndefined();
   });
 });
 
 describe('independent game squares', () => {
   it('advances each game square through its own stages and holds at three', () => {
-    const speaking = [event('chapter-2:v2:find', 'activity_complete'), event('chapter-2:v2:give', 'activity_complete')];
+    const speaking = [
+      event('chapter-2:v2:find', 'activity_complete'),
+      event('chapter-2:v2:give', 'activity_complete'),
+    ];
     const understanding = [event('chapter-2:v3:understanding:find', 'activity_complete')];
     expect(gameStage([], 1, 'understanding')).toBe(1);
     expect(gameStage(speaking, 1, 'speaking')).toBe(3);
     expect(gameStage(speaking, 1, 'understanding')).toBe(1);
     expect(gameStage([...speaking, ...understanding], 1, 'understanding')).toBe(2);
-    const all = [...speaking, ...understanding, event('chapter-2:v3:understanding:give', 'activity_complete'), event('chapter-2:v3:understanding:mission', 'activity_complete')];
+    const all = [
+      ...speaking,
+      ...understanding,
+      event('chapter-2:v3:understanding:give', 'activity_complete'),
+      event('chapter-2:v3:understanding:mission', 'activity_complete'),
+    ];
     expect(gameStage(all, 1, 'understanding')).toBe(3);
     expect(gameStage(all, 1, 'speaking')).toBe(3);
     expect(canStartActivity(all, 1, 'mission', 'understanding')).toBe(true);
@@ -65,17 +115,25 @@ describe('independent game squares', () => {
     expect(checkpoint(saved, 1, 'find', 'speaking')?.completedTurns).toBe(2);
     expect(checkpoint(saved, 1, 'find', 'understanding')).toBeUndefined();
     expect(gameStage([event('find', 'activity_complete')], 0, 'understanding')).toBe(2);
-    expect(gameStage([event('find', 'activity_complete'), event('give', 'activity_complete')], 0, 'understanding')).toBe(3);
+    expect(
+      gameStage([event('find', 'activity_complete'), event('give', 'activity_complete')], 0, 'understanding'),
+    ).toBe(3);
   });
 });
 
 describe('stage stars', () => {
   it('awards exactly one star per completed stage, including Stage 3, without adding stars for replays', () => {
-    const events = [event('chapter-2:v2:find', 'activity_complete'), event('chapter-2:v2:give', 'activity_complete')];
+    const events = [
+      event('chapter-2:v2:find', 'activity_complete'),
+      event('chapter-2:v2:give', 'activity_complete'),
+    ];
     expect(stageCompletions([], 1, 'speaking')).toEqual([false, false, false]);
     expect(stageCompletions(events.slice(0, 1), 1, 'speaking')).toEqual([true, false, false]);
     expect(stageCompletions(events, 1, 'speaking')).toEqual([true, true, false]);
-    events.push(event('chapter-2:v2:mission', 'activity_complete'), event('chapter-2:v2:mission', 'activity_complete'));
+    events.push(
+      event('chapter-2:v2:mission', 'activity_complete'),
+      event('chapter-2:v2:mission', 'activity_complete'),
+    );
     expect(stageCompletions(events, 1, 'speaking')).toEqual([true, true, true]);
     expect(stageCompletions(events, 1, 'understanding')).toEqual([false, false, false]);
     expect(gameStage(events, 1, 'speaking')).toBe(3);
@@ -89,14 +147,22 @@ describe('lasting café reset', () => {
 
   it('starts at stage 1 after reopening and resumes progress made after the reset', () => {
     const previous = ['find', 'give', 'mission'].map(activity =>
-      event(cafeKey(activity as TrialActivity), 'activity_complete'));
+      event(cafeKey(activity as TrialActivity), 'activity_complete'),
+    );
     const restart = reset('2026-11-13T08:00:00.000Z');
     const saved = JSON.parse(JSON.stringify([...previous, restart])) as LearningEvent[];
     expect(gameStage(saved, 1, 'understanding')).toBe(1);
     expect(stageCompletions(saved, 1, 'understanding')).toEqual([false, false, false]);
     expect(canStartActivity(saved, 1, 'give', 'understanding')).toBe(false);
-    const turn = event(cafeKey('find'), 'activity_checkpoint', { resetId: restart.id, trials: plan, completedTurns: 2 });
-    expect(checkpoint([...saved, turn], 1, 'find', 'understanding')).toEqual({ trials: plan, completedTurns: 2 });
+    const turn = event(cafeKey('find'), 'activity_checkpoint', {
+      resetId: restart.id,
+      trials: plan,
+      completedTurns: 2,
+    });
+    expect(checkpoint([...saved, turn], 1, 'find', 'understanding')).toEqual({
+      trials: plan,
+      completedTurns: 2,
+    });
     const finish = event(cafeKey('find'), 'activity_complete', { resetId: restart.id });
     expect(gameStage([...saved, turn, finish], 1, 'understanding')).toBe(2);
   });
@@ -104,7 +170,11 @@ describe('lasting café reset', () => {
   it('discards older café rounds from progress after another reset or a late sync', () => {
     const first = reset('2026-11-13T08:00:00.000Z');
     const latest = reset('2026-11-13T09:00:00.000Z');
-    const staleRound = event(cafeKey('find'), 'activity_checkpoint', { resetId: first.id, trials: plan, completedTurns: 3 });
+    const staleRound = event(cafeKey('find'), 'activity_checkpoint', {
+      resetId: first.id,
+      trials: plan,
+      completedTurns: 3,
+    });
     const lateFinish = event(cafeKey('find'), 'activity_complete', { resetId: first.id });
     const speaking = event(activityKey(1, 'find', 'speaking'), 'activity_complete');
     const chapterOne = event(activityKey(0, 'find', 'understanding'), 'activity_complete');

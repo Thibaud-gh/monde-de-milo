@@ -7,9 +7,22 @@ let generation = 0;
 export function stopAudio() {
   generation++;
   setMusicNarrating(false);
-  if (current) { current.pause(); current.onended = null; current.onerror = null; current.onplaying = null; current = null; }
+  if (current) {
+    current.pause();
+    current.onended = null;
+    current.onerror = null;
+    current.onplaying = null;
+    current = null;
+  }
 }
-export function playAudio(id: string, caption: string, onEnd?: () => void, onError?: () => void, onStart?: () => void, player?: HTMLAudioElement) {
+export function playAudio(
+  id: string,
+  caption: string,
+  onEnd?: () => void,
+  onError?: () => void,
+  onStart?: () => void,
+  player?: HTMLAudioElement,
+) {
   stopAudio();
   const token = generation;
   const clip = clips[id];
@@ -17,17 +30,29 @@ export function playAudio(id: string, caption: string, onEnd?: () => void, onErr
   audio.src = `${import.meta.env.BASE_URL}audio/${clip?.file ?? `${id}.mp3`}?v=${(clip?.contentHash ?? clip?.signature)?.slice(0, 12) ?? 'missing'}`;
   current = audio;
   setMusicNarrating(true);
-  audio.onended = () => { if (token === generation) { current = null; setMusicNarrating(false); onEnd?.(); } };
+  audio.onended = () => {
+    if (token === generation) {
+      current = null;
+      setMusicNarrating(false);
+      onEnd?.();
+    }
+  };
   let failed = false;
   let started = false;
   const reportStarted = () => {
     if (token !== generation || failed || started) return;
-    started = true; onStart?.();
+    started = true;
+    onStart?.();
   };
   audio.onplaying = reportStarted;
   const reportError = () => {
     if (token !== generation || failed) return;
-    failed = true; audio.onended = null; audio.onplaying = null; audio.pause(); current = null; setMusicNarrating(false);
+    failed = true;
+    audio.onended = null;
+    audio.onplaying = null;
+    audio.pause();
+    current = null;
+    setMusicNarrating(false);
     console.warn(`Audio could not play: ${caption}`);
     onError?.();
   };
