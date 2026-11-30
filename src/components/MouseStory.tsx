@@ -127,9 +127,10 @@ function CheeseStoryScene({ scene, line, speaker }: { scene: CheeseScene; line: 
     banana: { x: 444, y: 306, size: 66 },
   };
   const onHead = scene === 'hidden' || scene === 'milk';
+  // Milo says yes to his half once the mouse has offered it.
+  const accepting = scene === 'share' && speaker === 'Milo';
   const pleased = (scene === 'plate' && line === 1) || scene === 'hidden' || (line === 1 && scene === 'milk');
-  const reaching =
-    scene === 'bread' || scene === 'pile' || (line === 1 && (scene === 'milk' || scene === 'share'));
+  const reaching = scene === 'bread' || scene === 'pile' || (line === 1 && scene === 'milk') || accepting;
   const mouseArms: MouseArms = refusing
     ? 'crossed'
     : scene === 'arrival'
@@ -169,7 +170,7 @@ function CheeseStoryScene({ scene, line, speaker }: { scene: CheeseScene; line: 
           ) : (
             <svg {...miloBox}>
               <Milo
-                happy={pleased || (scene === 'share' && line === 1)}
+                happy={pleased || accepting}
                 waving={reaching}
                 serving={scene === 'gone'}
                 expression={scene === 'mine' ? 'hungry' : undefined}
