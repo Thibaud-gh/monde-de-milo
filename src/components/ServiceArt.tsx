@@ -3,14 +3,23 @@ import type { Food } from '../content/week1';
 import type { ServiceScene } from '../content/session3';
 import { FoodArt, Milo } from './Art';
 
+// `bare` leaves out the backdrop, counter and table items, so that Milo and his pose
+// can be placed inside a larger picture with `x`, `y`, `width` and `height`.
 export function ServiceArt({
   scene,
   food,
   className,
+  bare = false,
+  ...box
 }: {
   scene?: ServiceScene;
   food?: Food;
   className?: string;
+  bare?: boolean;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }) {
   const biteMask = useId();
   const eating = scene === 'eating';
@@ -20,20 +29,26 @@ export function ServiceArt({
   const milk = food === 'milk';
 
   return (
-    <svg className={className} viewBox="0 0 300 252" aria-hidden="true">
-      <rect
-        x="12"
-        y="10"
-        width="276"
-        height="225"
-        rx="24"
-        fill={drinking || thirsty ? '#dbeaf1' : scene ? '#f5e9c7' : '#dce9e3'}
-      />
+    <svg className={className} viewBox="0 0 300 252" aria-hidden="true" {...box}>
+      {!bare && (
+        <rect
+          x="12"
+          y="10"
+          width="276"
+          height="225"
+          rx="24"
+          fill={drinking || thirsty ? '#dbeaf1' : scene ? '#f5e9c7' : '#dce9e3'}
+        />
+      )}
       <svg x="48" y="0" width="184" height="201">
         <Milo expression={scene} serving={!scene} />
       </svg>
-      <path d="M28 190h244v30H28Z" fill="#d4ac7e" />
-      <path d="M28 190h244" stroke="#a97d59" strokeWidth="5" strokeLinecap="round" />
+      {!bare && (
+        <>
+          <path d="M28 190h244v30H28Z" fill="#d4ac7e" />
+          <path d="M28 190h244" stroke="#a97d59" strokeWidth="5" strokeLinecap="round" />
+        </>
+      )}
 
       {hungry && (
         <>
@@ -51,8 +66,12 @@ export function ServiceArt({
             strokeWidth="4"
             strokeLinecap="round"
           />
-          <ellipse cx="212" cy="196" rx="49" ry="14" fill="#fff9ed" stroke="#6d929d" strokeWidth="3" />
-          <ellipse cx="212" cy="196" rx="29" ry="7" fill="none" stroke="#9db2c1" strokeWidth="2" />
+          {!bare && (
+            <>
+              <ellipse cx="212" cy="196" rx="49" ry="14" fill="#fff9ed" stroke="#6d929d" strokeWidth="3" />
+              <ellipse cx="212" cy="196" rx="29" ry="7" fill="none" stroke="#9db2c1" strokeWidth="2" />
+            </>
+          )}
         </>
       )}
 
@@ -112,7 +131,7 @@ export function ServiceArt({
             <path d="m147 115 3 27" stroke="white" strokeWidth="3" strokeLinecap="round" />
           </g>
           <path d="m209 73 9-8m-4 19 13-3" stroke="#527c92" strokeWidth="3" strokeLinecap="round" />
-          {milk && (
+          {milk && !bare && (
             <svg x="217" y="142" width="65" height="65">
               <FoodArt food="milk" />
             </svg>

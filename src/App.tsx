@@ -10,6 +10,7 @@ import type { GameKind } from './lib/progression';
 import { activityKey, canStartActivity } from './lib/progression';
 import { getStore, record } from './lib/store';
 import { SessionTwoStory } from './components/SessionTwo';
+import { MouseStory } from './components/MouseStory';
 import { SpeakingCafe } from './components/SpeakingCafe';
 import { CafeGame } from './components/CafeGame';
 import { Game } from './components/Game';
@@ -33,7 +34,7 @@ const chapterScreens: Record<
 > = {
   'bonjour-milo': { Listening: Game, Story },
   'jai-faim': { Listening: CafeGame, Speaking: SpeakingCafe, Story: SessionTwoStory },
-  'je-voudrais': { Listening: ServiceListening, Speaking: ServiceSpeaking },
+  'je-voudrais': { Listening: ServiceListening, Speaking: ServiceSpeaking, Story: MouseStory },
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
