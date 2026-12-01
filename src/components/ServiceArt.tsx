@@ -10,12 +10,15 @@ export function ServiceArt({
   food,
   className,
   bare = false,
+  customer = false,
   ...box
 }: {
   scene?: ServiceScene;
   food?: Food;
   className?: string;
   bare?: boolean;
+  // Milo is being served: a napkin instead of his waiter's apron.
+  customer?: boolean;
   x?: number;
   y?: number;
   width?: number;
@@ -41,7 +44,7 @@ export function ServiceArt({
         />
       )}
       <svg x="48" y="0" width="184" height="201">
-        <Milo expression={scene} serving={!scene} />
+        <Milo expression={scene} serving={!scene} outfit={customer ? 'napkin' : 'apron'} />
       </svg>
       {!bare && (
         <>

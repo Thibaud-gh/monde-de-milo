@@ -1907,9 +1907,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "bf15780f8feebc71d91f97df71a667ff5776b0f83ac74df94e824a8e601764fe",
-      "contentHash": "7e8d88040f46b3a1e2d755e2bfcdb0ace4791aaf582e6492639da3ab7eca3a9b",
+      "contentHash": "b932c9ca69ce5f2841b7a18f787a70c76d956e1bf2390f6901c1f3cce878a981",
       "sourceWavHash": "70dfc7472b414efc062ef66f415838481cc1d824ff3b8f9c26426dd0676e1a56",
-      "durationSeconds": 0.8,
+      "durationSeconds": 0.714,
       "generation": "whole-utterance"
     },
     "mouse-request-cheese": {
@@ -1919,9 +1919,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "87ddc292c03a454968e35a52b96208feab020bb0f6710e633a63642acb424e55",
-      "contentHash": "eb5cc791658365167dfd090739428a8402668a1df6bfe7f744cdb4e2561d1038",
+      "contentHash": "60b4b632cf2f6614f9d2b5c416d8b6057b86ecb7b2206c170f45aacd57c3902f",
       "sourceWavHash": "2d2b17898b2f726aa291592b1b9505deefdee6c13186b26a5fc2cbd2f1dbbee6",
-      "durationSeconds": 1.44,
+      "durationSeconds": 1.311,
       "generation": "whole-utterance"
     },
     "mouse-no": {
@@ -1931,9 +1931,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "e847cf8e82db5af674471702a66438b6bc44cc7a8e240a234a3896c2c7faf9d7",
-      "contentHash": "a816b2eaddf27d709cad3b93ac15dad362816a1f47e451925d15cb6b51e786e2",
+      "contentHash": "02efb18eb7b1b8188f5b21e45b3da9ae04741c5ecff08b6ca97993af2580f0e0",
       "sourceWavHash": "b71329fb9d680dd07fc748a3fa99161829fffc4ba277cc530940ab572d97d80e",
-      "durationSeconds": 0.96,
+      "durationSeconds": 0.862,
       "generation": "whole-utterance"
     },
     "mouse-offer-milk": {
@@ -1943,9 +1943,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "f795889d2c31a7737fb1a7efdef641e9da995ddbecab5bb4103797c8b3237f49",
-      "contentHash": "b354a2f0ba621d8682622a59348fc5c6c4046e0739058f6a22a84677f2e622a1",
+      "contentHash": "2fdb1bbb054d952a5c07e19790ece3336cce9908c439d6951dcbfdb815aa7d43",
       "sourceWavHash": "b8375d48ebce112a394ce958ddf7ac613072c82dbcd45ded798cd1906ff40a07",
-      "durationSeconds": 0.96,
+      "durationSeconds": 0.862,
       "generation": "whole-utterance"
     },
     "mouse-merci": {
@@ -1955,9 +1955,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "094a23e3af26201daa9dde9b52fa529264e93bf5b20192d31a7159564c5df89e",
-      "contentHash": "ab211d3d2248746419bd7ae56e263182f00e8f729ae249873f715d37b3e8bae4",
+      "contentHash": "ace2092bb76c3d80ebbba55c38fa1fb8f7dea886ff166426cba86ed3e601dcdf",
       "sourceWavHash": "6480be8c925d6c8200ee5f64c1e04235705babca7db36ec20e47d1be0261092c",
-      "durationSeconds": 0.8,
+      "durationSeconds": 0.714,
       "generation": "whole-utterance"
     },
     "mouse-offer-cheese": {
@@ -1967,9 +1967,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "be006fe6a92245c852136d0c4973e6d02ac6804ae236a1319845b2434f8ff638",
-      "contentHash": "54b5961355ed5b7392738f2e4417a14336fd0cae7983f1624f70d50b1c55c85c",
+      "contentHash": "0ad154fa1a48575c6d691d2c4c4e9becc3e53a756d06ace5be83c7d6c09f6ef9",
       "sourceWavHash": "891ebdb677a7d79e176c75d87608e5f82d025e0ad0e1fe2281b1770ad2ca63cd",
-      "durationSeconds": 1.28,
+      "durationSeconds": 1.159,
       "generation": "whole-utterance"
     },
     "mouse-eating": {
@@ -1979,9 +1979,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "1255f5c3aefe219b5c4d3f93ca736686eec0a6a20fa311347059608178bdc6ae",
-      "contentHash": "f8df152379a8645bef05d2be665419ac721e7b1d5a0fb31b2a1e2c034f9033e7",
+      "contentHash": "78e987927c734e3b5a284505ad4636ad289ffed5ff7e55da5bcc4b0f96a4b489",
       "sourceWavHash": "3975bd42af70b17a892a42447467a463e4eb3e2ec22e8a88f6bdf89d817ce542",
-      "durationSeconds": 0.8,
+      "durationSeconds": 0.724,
       "generation": "whole-utterance"
     },
     "mouse-share": {
@@ -1991,9 +1991,9 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "ad58fec7df650797feb9d2e261fd99f70698794dd0146fab73e4f3c65846b573",
-      "contentHash": "79cca30818b696b63b1f6c1a02ef8705d6ca3ff0f846f9aa86c7eec92e04908f",
+      "contentHash": "d687c1f56c358148af9cf3105323d778483f5f4ae02e55b4514aae107f3717e5",
       "sourceWavHash": "e684cbba8d93b1968ba46d7c604e866fd509d51e5372e67f0bb2c5a8ca71ec7d",
-      "durationSeconds": 1.12,
+      "durationSeconds": 1.011,
       "generation": "whole-utterance"
     },
     "s3-offer-starter": {
@@ -2087,9 +2087,21 @@
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
       "signature": "ca9c6a22fc9fbf7114613b8911cfd0a086dc977645423679e7ccb26486f573e8",
-      "contentHash": "24321e8fad7c574732adad15fcfbb854ac816a1d945ec3f7ff1c3adc4b0821f6",
+      "contentHash": "549a37c5123b95bdb988924d13c5e97734b66d991df04fab2f7707f833c3821e",
       "sourceWavHash": "136b41762e638d967d99bc4e56f1764540ab5b10a4e5e223e22ceb09f08665da",
-      "durationSeconds": 1.12,
+      "durationSeconds": 1.011,
+      "generation": "whole-utterance"
+    },
+    "s3-serve-turn": {
+      "file": "s3-serve-turn.mp3",
+      "text": "À toi de servir !",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "52e384e50a28bca538c91a33168877c86f012d40a2ffab58f9327510007321a0",
+      "contentHash": "5589dfced102e32e8562cdf87f4448b63c13a925a5f72f2c2c1500a98279e58e",
+      "sourceWavHash": "a7b4010dd6a6213f676762b79eec0cdac4473135310925125d07246ef7878dce",
+      "durationSeconds": 1.6,
       "generation": "whole-utterance"
     }
   },
@@ -2101,6 +2113,12 @@
     "cfg_value": 2.0,
     "inference_timesteps": 20,
     "referenceSha256": "493225671a29e254ae1200b83df3a0e331b63a561058c69d1e8382a28b9efb17",
-    "referenceText": "Coucou ! Moi, c’est la petite souris. J’adore le fromage ! Oh, ça sent bon ici… Tu veux jouer avec moi ?"
+    "referenceText": "Coucou ! Moi, c’est la petite souris. J’adore le fromage ! Oh, ça sent bon ici… Tu veux jouer avec moi ?",
+    "effect": {
+      "script": "scripts/mouse-voice.py",
+      "semitones": 4,
+      "tempo": 1.08,
+      "loudnessLufs": -16.0
+    }
   }
 }

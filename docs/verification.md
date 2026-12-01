@@ -96,3 +96,5 @@ Simulator and local browser observations from development review are preserved; 
 - Not checked: the real Supabase channel between an iPad and the dashboard, touch on a real iPad, and the eight new recordings by ear.
 
 - The dashboard tab that runs both games was still called “Live café”, and the parent could not tell where to connect for Chapter 3. It is now **Live games**, lists both games and names the one open on the iPad. Checked in the same two-tab setup with *À toi de servir !* open.
+- Part one restaged after the parent mistook it for the first game (1 December 2026): Milo hands over his apron, sits behind his plate with a napkin, and her tray of foods is at the bottom of the screen. Checked in the two-tab setup at 800×600 and 820×1180: the handover with its new line, a refusal, an acceptance, the mouse, the apron going back at the swap, and the start of part two. No console errors. Not checked on the iPad itself.
+- The mouse’s nine clips were re-made higher, faster and louder. Checked by measurement only (about −16.5 LUFS against Milo’s −19); not yet heard in the app.

@@ -43,3 +43,10 @@ The rebuilt speaking game, *À toi de servir !*, has Milo ask a question before 
 - Both runs used the CPU with two threads and did not stop the live assistant. Raw output and reference hashes were verified before the MP3s were promoted.
 - These eight clips were checked by hash and duration only. The parent has not yet listened to them.
 
+
+## The mouse made squeakier, and « À toi de servir ! » — 1 December 2026
+
+- After playing the story, the parent found the mouse’s voice too close to Milo’s. Both of her designs describe a young child, as Milo’s does. Three new designs were recorded for comparison (an old-lady mouse, a cartoon squeak and a whisper), together with the current voice raised four semitones and played 8% faster. **The parent chose the raised version by ear**, and asked for more volume: it sounded faint.
+- `scripts/mouse-voice.py` now makes every mouse clip from its raw recording: pitch and formants up four semitones, tempo ×1.08, then loudness. Her clips already measured the same as Milo’s (about −19 LUFS) and were still heard as faint, so they are set to −16 LUFS, with a limiter at the usual peak. All nine clips were re-made; the catalog records the effect under `mouseVoice.effect`. Her reference and raw recordings are unchanged. The three unused designs are kept with the raw audio.
+- One new Milo line, “À toi de servir !”, said as he hands the child his apron. It was recorded on CPU with his approved reference and added to `scripts/service-speaking-corpus.json`; `phrases.json` now has 164 clip IDs.
+- The parent has heard the chosen mouse sample but not the re-made clips at their new volume, nor the new Milo line.

@@ -4812,10 +4812,104 @@ tbody tr:last-child td {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: clamp(24px, 9vh, 90px) 20px;
+  padding: clamp(16px, 5vh, 60px) 20px;
 }
 .service-swap > svg {
-  width: min(44vw, 250px);
+  width: min(44vw, 36dvh, 250px);
+  overflow: visible;
+}
+/* Whoever wears the apron serves: it leaves Milo for her, and comes back at the swap. */
+.service-apron-given,
+.service-apron-back {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.service-apron-given {
+  animation: service-apron-moves 1.5s ease-in-out 0.7s both;
+}
+.service-apron-back {
+  animation: service-apron-moves 1.3s ease-in-out 0.5s both reverse;
+}
+
+/* Part one: the customer sits behind his plate; her tray is in front of her. */
+.service-guest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 28dvh, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 20px);
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  padding: 4px clamp(12px, 3vw, 24px) 0;
+}
+.service-guest > .service-figure {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  /* His feet are under the table, and he sits behind the plate, which is left of the tray. */
+  margin-bottom: -13%;
+  translate: calc(min(100vw - 32px, 58dvh, 640px) * -0.11);
+}
+.service-guest > .service-mouse {
+  width: 72%;
+  justify-self: center;
+  margin-bottom: -7%;
+}
+.service-guest > .speech-paper {
+  grid-column: 3;
+  justify-self: start;
+  translate: calc(min(100vw - 32px, 58dvh, 640px) * -0.11);
+  width: fit-content;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 16px;
+}
+.service-guest > .speech-paper p {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 32px);
+}
+.service-serving .cafe-speaking-place {
+  position: relative;
+  /* His plate stays just in front of him, also on a tall screen. */
+  align-content: start;
+  min-height: 0;
+  gap: 4px;
+  padding: 8px 16px;
+}
+.service-serving .cafe-snack-plate {
+  width: min(100%, 58dvh, 640px);
+}
+.service-serving .cafe-snack-served {
+  animation-name: service-brought;
+}
+.service-station {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 22px);
+  padding: 10px clamp(10px, 2vw, 24px) max(12px, env(safe-area-inset-bottom));
+  background: #ddbd91;
+  border-top: 5px solid #a97d59;
+}
+.service-apron {
+  flex: none;
+  width: clamp(48px, 8vw, 84px);
+  height: auto;
+}
+.service-station .cafe-vocabulary {
+  flex-wrap: nowrap;
+  gap: clamp(5px, 1vw, 10px);
+  min-width: 0;
+  padding: 0;
+}
+.service-station .cafe-vocabulary button {
+  position: relative;
+  width: clamp(48px, 9vw, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 8px 12px 14px;
+}
+.service-station .cafe-speaking-turn {
+  flex: none;
 }
 .service-swap h2 {
   display: flex;
@@ -4872,8 +4966,22 @@ tbody tr:last-child td {
 }
 @keyframes service-taken {
   to {
-    transform: translate(-40px, -170px) scale(0.45);
+    transform: translateY(-190px) scale(0.45);
     opacity: 0;
+  }
+}
+@keyframes service-brought {
+  from {
+    transform: translateY(150px) scale(0.7);
+    opacity: 0.3;
+  }
+}
+@keyframes service-apron-moves {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(165px) rotate(-5deg) scale(1.5);
   }
 }
 @keyframes service-refused {
@@ -4889,7 +4997,7 @@ tbody tr:last-child td {
     opacity: 1;
   }
   100% {
-    transform: translate(-75px, -30px) scale(0.8);
+    transform: translateY(150px) scale(0.7);
     opacity: 0;
   }
 }
@@ -4915,6 +5023,8 @@ tbody tr:last-child td {
 @media (prefers-reduced-motion: reduce) {
   .service-refusing,
   .service-offer,
+  .service-apron-given,
+  .service-apron-back,
   .service-swap h2 svg {
     animation: none;
   }

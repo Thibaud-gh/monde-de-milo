@@ -20,6 +20,7 @@ import {
   customerOf,
   isServiceCommand,
   newService,
+  openService,
   serviceRounds,
   settleService,
   type Customer,
@@ -28,7 +29,7 @@ import {
 } from '../lib/liveService';
 import { activityKey } from '../lib/progression';
 import { record } from '../lib/store';
-import { FoodArt, Milo } from './Art';
+import { FoodArt, Milo, MiloApron } from './Art';
 import { CafeHeader, CafeSignIn, CafeWaiting } from './CafeShell';
 import { CafeSnackPlate } from './CafeSnackPlate';
 import { Icon } from './Icon';
@@ -110,13 +111,40 @@ function Figure({ cafe, eating }: { cafe: ServiceState; eating: boolean }) {
     );
   if (eating && cafe.food && !isOddity(cafe.food))
     return frame(
-      <ServiceArt bare scene={actionOf(cafe.food)} food={cafe.food} x={0} y={0} width={300} height={252} />,
+      <ServiceArt
+        bare
+        customer
+        scene={actionOf(cafe.food)}
+        food={cafe.food}
+        x={0}
+        y={0}
+        width={300}
+        height={252}
+      />,
       'cafe-finale-cheer',
     );
-  if (busy === 'accepting') return milo(<Milo happy waving />);
+  if (busy === 'accepting') return milo(<Milo happy waving outfit="napkin" />);
   return frame(
-    <ServiceArt bare scene={customer.need} x={0} y={0} width={300} height={252} />,
+    <ServiceArt bare customer scene={customer.need} x={0} y={0} width={300} height={252} />,
     refusing ? 'service-refusing' : '',
+  );
+}
+
+// Whoever wears the apron serves. Milo hands it to her at the start and takes it back
+// when the roles swap.
+function Handover({ title, giving }: { title: string; giving: boolean }) {
+  return (
+    <div className="service-swap" role="status">
+      <h2>
+        {!giving && <Icon name="refresh" size={44} />} {title}
+      </h2>
+      <svg viewBox="0 0 320 350" aria-hidden="true">
+        <Milo happy waving outfit="none" className="cafe-finale-cheer" />
+        <g className={giving ? 'service-apron-given' : 'service-apron-back'}>
+          <MiloApron />
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -216,6 +244,13 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
 
     if (state.part === 1) {
       const { who } = customerOf(state);
+      if (state.busy === 'opening') {
+        await Promise.all([speak('s3-serve-turn', heard), pause(2600)]);
+        if (!alive()) return;
+        const next = settle();
+        if (next) say(voice(customerOf(next).who, next.need!));
+        return;
+      }
       if (state.busy === 'refusing') {
         await Promise.all([speak(voice(who, 'no'), heard), pause(1100)]);
         if (!alive()) return;
@@ -286,8 +321,7 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
     if (startedAt.current !== undefined) return;
     startedAt.current = Date.now();
     record({ kind: 'engagement', contentId, sessionId: latest.current.id, event: 'activity_open' });
-    const state = latest.current;
-    say(voice(customerOf(state).who, state.need!));
+    void react(openService(latest.current));
   }
 
   function closeVisit() {
@@ -395,16 +429,11 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
   if (status !== 'connected' || !parentPresent)
     return <CafeWaiting title={title} unavailable={status === 'unavailable'} onBack={leave} />;
 
-  if (busy === 'swapping')
+  if (busy === 'opening' || busy === 'swapping')
     return (
       <main className="speaking-game live-cafe child-screen">
         <CafeHeader title={title} onBack={leave} />
-        <div className="service-swap" role="status">
-          <Milo happy waving className="cafe-finale-cheer" />
-          <h2>
-            <Icon name="refresh" size={44} /> On échange !
-          </h2>
-        </div>
+        <Handover title={busy === 'opening' ? titles[1] : 'On échange !'} giving={busy === 'opening'} />
       </main>
     );
 
@@ -436,8 +465,8 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
       : 'L’assiette de Milo'
     : 'Mon assiette';
 
-  return (
-    <main className="speaking-game live-cafe live-service child-screen">
+  const header = (
+    <>
       <CafeHeader title={title} onBack={leave}>
         <button
           className="round yellow"
@@ -453,38 +482,78 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
           Touche ici pour réécouter.
         </button>
       )}
+    </>
+  );
+  const bubble = speech && (
+    <div className="speech-paper" aria-live="polite">
+      <p>{speech}</p>
+    </div>
+  );
+  const plate = (
+    <CafeSnackPlate
+      food={onPlate}
+      served={leftovers}
+      collecting={eating && (busy === 'accepting' || busy === 'praising')}
+      exit={exit}
+    />
+  );
+  const turn = (
+    <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
+      <Icon name="speak" size={52} /> À toi de parler !
+    </p>
+  );
+
+  // Part one: the customer sits at the table behind his plate, and her tray of
+  // things to offer is in front of her, next to the apron Milo gave her.
+  if (partOne)
+    return (
+      <main className="speaking-game live-cafe live-service service-serving child-screen">
+        {header}
+        <div className="service-guest">
+          <Figure cafe={cafe} eating={eating} />
+          {bubble}
+        </div>
+        <div className="cafe-speaking-place">
+          {plate}
+          <div className="cafe-speaking-caption">
+            <span aria-live="polite">{onPlate ? labelOf(onPlate) : plateOwner}</span>
+          </div>
+        </div>
+        <div className="service-station">
+          <svg className="service-apron" viewBox="92 176 136 150" role="img" aria-label="Ton tablier">
+            <MiloApron />
+          </svg>
+          <div
+            className="speaking-foods six-foods cafe-vocabulary"
+            role="group"
+            aria-label="Ton plateau : touche un aliment pour entendre son nom"
+          >
+            {cafeFoods.map(food => (
+              <button
+                key={food}
+                className={cafe.declined.includes(food) ? 'service-declined' : undefined}
+                aria-label={`Écouter : ${foods[food].label}`}
+                disabled={!!busy}
+                onClick={() => hear(`cafe-menu-${food}`)}
+              >
+                <FoodArt food={food} />
+                <Icon name="sound" size={18} />
+              </button>
+            ))}
+          </div>
+          {turn}
+        </div>
+      </main>
+    );
+
+  return (
+    <main className="speaking-game live-cafe live-service child-screen">
+      {header}
       <div className="cafe-speaking-table">
         <Figure cafe={cafe} eating={eating} />
         <div className="cafe-speaking-menu">
-          {speech && (
-            <div className="speech-paper" aria-live="polite">
-              <p>{speech}</p>
-            </div>
-          )}
-          {partOne && (
-            <>
-              <p className="speaking-invitation">Touche un aliment pour entendre son nom.</p>
-              <div
-                className="speaking-foods six-foods cafe-vocabulary"
-                role="group"
-                aria-label="Écouter les mots du menu"
-              >
-                {cafeFoods.map(food => (
-                  <button
-                    key={food}
-                    className={cafe.declined.includes(food) ? 'service-declined' : undefined}
-                    aria-label={`Écouter : ${foods[food].label}`}
-                    disabled={!!busy}
-                    onClick={() => hear(`cafe-menu-${food}`)}
-                  >
-                    <FoodArt food={food} />
-                    <Icon name="sound" size={18} />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {!partOne && cafe.phase === 'need' && (
+          {bubble}
+          {cafe.phase === 'need' && (
             <div className="service-needs" role="group" aria-label="Écouter : j’ai faim, j’ai soif">
               {(['hungry', 'thirsty'] as Need[]).map(need => (
                 <button
@@ -512,12 +581,7 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
         </div>
       </div>
       <div className="cafe-speaking-place">
-        <CafeSnackPlate
-          food={onPlate}
-          served={leftovers}
-          collecting={eating && (busy === 'accepting' || busy === 'praising')}
-          exit={exit}
-        />
+        {plate}
         <div className="cafe-speaking-caption">
           {!busy && (
             <p className="cafe-speaking-turn">
