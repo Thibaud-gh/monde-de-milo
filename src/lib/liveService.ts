@@ -29,6 +29,8 @@ export type ServiceAnswer = 'yes' | 'no';
 export type ServicePhase = 'offer' | 'need' | 'answer' | 'action' | 'finished';
 // While a reaction plays on the iPad, the parent's buttons wait.
 export type ServiceBusy =
+  // Milo hands her his apron: « À toi de servir ! »
+  | 'opening'
   | 'refusing'
   | 'accepting'
   | 'swapping'
@@ -77,6 +79,11 @@ export function newService(id: string): ServiceState {
     hints: 0,
     model: null,
   };
+}
+
+// The visit begins once the parent is there: Milo hands over his apron first.
+export function openService(state: ServiceState): ServiceState {
+  return { ...state, version: state.version + 1, busy: 'opening' };
 }
 
 export function customerOf(state: ServiceState) {
@@ -167,6 +174,7 @@ export function settleService(state: ServiceState): ServiceState | undefined {
   const next = { ...state, version: state.version + 1, busy: undefined };
   const fresh = { food: null, declined: [], hints: 0, model: null };
   if (state.part === 1) {
+    if (state.busy === 'opening') return next;
     if (state.busy === 'refusing') return { ...next, food: null };
     if (state.busy === 'accepting')
       return state.round < serviceRounds
@@ -192,6 +200,7 @@ function isNeed(value: unknown): value is Need {
 const phases: unknown[] = ['offer', 'need', 'answer', 'action', 'finished'];
 const reactions: unknown[] = [
   undefined,
+  'opening',
   'refusing',
   'accepting',
   'swapping',

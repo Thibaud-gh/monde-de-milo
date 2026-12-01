@@ -31,3 +31,5 @@ Chapter 2’s live café worked with the child; the first chapter 3 speaking gam
 - Nothing she says is wrong. A refusal has a reason she can see (a drink for a hungry customer, anything but cheese for the mouse) and plays as a joke. In part 2 Milo always brings the right kind, so a *yes* or a *no* is only her preference.
 - The odd offers (a shoe, sock juice) are a joke with a cost-free outcome: tasted, *Berk !*, thrown away, not counted.
 - Each phrase is saved as a speaking note: independent, prompted (after a starter, a whole model or the parent’s help) or not yet.
+
+The first version of part one was still read as “Milo serves us again”: he wore his apron and stood beside the menu, as in Chapter 2. Roles now have to be visible without words. Whoever wears the apron serves: Milo hands it to her at the start (« À toi de servir ! ») and takes it back at « On échange ! ». The customer sits behind the table with a napkin and his plate in front of him, and the things she can offer lie on a tray on her side of the screen, next to the apron.

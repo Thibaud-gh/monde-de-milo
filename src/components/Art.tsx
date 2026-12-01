@@ -144,17 +144,60 @@ export function FoodArt({ food, className = '' }: { food: Food; className?: stri
     </svg>
   );
 }
+// Milo's waiter's apron, in his own coordinates, so that it can be handed over.
+export function MiloApron() {
+  return (
+    <>
+      <path d="m110 183 12 46h77l13-46 12 9-12 46 14 73c-35 13-97 14-132 0l14-73-12-46Z" fill="#365878" />
+      <path d="M136 266h50v30c-15 8-35 8-50 0Z" fill="#F8D767" />
+      <path d="m142 272 11 9 11-9 11 9 6-9" fill="none" stroke="#E8BB43" strokeWidth="2" />
+      <path
+        d="M100 300q27 10 60 10t61-9m-83-28 1 21q21 7 44 0v-22"
+        fill="none"
+        stroke="#9DB6B9"
+        strokeWidth="2.2"
+        strokeDasharray="4 5"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+// The napkin a customer tucks under his chin.
+function MiloNapkin() {
+  return (
+    <>
+      <path
+        d="M112 196q48 22 97 0l-10 62q-38 30-77 0Z"
+        fill="#FFFDF6"
+        stroke="#D8B8A0"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M118 222q43 16 85 0M121 244q40 17 79 0M138 207l4 62M161 211v68M184 207l-4 62"
+        fill="none"
+        stroke="#D9534F"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+    </>
+  );
+}
 export function Milo({
   waving = false,
   happy = false,
   serving = false,
   expression,
+  outfit = 'apron',
   className = '',
 }: {
   waving?: boolean;
   happy?: boolean;
   serving?: boolean;
   expression?: 'hungry' | 'thirsty' | 'eating' | 'drinking';
+  // He wears the apron when he serves and a napkin when he is the customer.
+  outfit?: 'apron' | 'napkin' | 'none';
   className?: string;
 }) {
   const needsSomething = expression === 'hungry' || expression === 'thirsty';
@@ -185,17 +228,8 @@ export function Milo({
         fill="#C18B58"
       />
       <path d="M88 199c5-23 29-43 72-43s68 20 73 43l16 99c-36 32-140 32-177 0Z" fill="#C18B58" />
-      <path d="m110 183 12 46h77l13-46 12 9-12 46 14 73c-35 13-97 14-132 0l14-73-12-46Z" fill="#365878" />
-      <path d="M136 266h50v30c-15 8-35 8-50 0Z" fill="#F8D767" />
-      <path d="m142 272 11 9 11-9 11 9 6-9" fill="none" stroke="#E8BB43" strokeWidth="2" />
-      <path
-        d="M100 300q27 10 60 10t61-9m-83-28 1 21q21 7 44 0v-22"
-        fill="none"
-        stroke="#9DB6B9"
-        strokeWidth="2.2"
-        strokeDasharray="4 5"
-        strokeLinecap="round"
-      />
+      {outfit === 'apron' && <MiloApron />}
+      {outfit === 'napkin' && <MiloNapkin />}
       <circle cx="75" cy="60" r="35" fill="#B47D4F" />
       <circle cx="246" cy="60" r="35" fill="#B47D4F" />
       <circle cx="76" cy="61" r="20" fill="#DEB78B" />

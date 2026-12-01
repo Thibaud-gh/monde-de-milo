@@ -21,6 +21,7 @@ import {
   isServiceState,
   newService,
   oddChance,
+  openService,
   pickOffer,
   settleService,
   type ServiceAnswer,
@@ -52,6 +53,15 @@ function partTwo(need: Need | null = null): ServiceState {
 }
 
 describe('part one: the child serves', () => {
+  it('opens with Milo handing over his apron before the first customer', () => {
+    const opening = openService(newService('visit'));
+    expect(opening).toMatchObject({ busy: 'opening', version: 1, round: 1 });
+    expect(isServiceState(opening)).toBe(true);
+    expect(tap(opening, 'approve', { food: 'bread' })).toBeUndefined();
+    expect(settleService(opening)).toMatchObject({ phase: 'offer', need: 'hungry', version: 2 });
+    expect(settleService(opening)!.busy).toBeUndefined();
+  });
+
   it('has Milo refuse the wrong kind and accept the right one', () => {
     const start = newService('visit');
     expect(tap(start, 'approve')).toBeUndefined();
@@ -201,6 +211,7 @@ describe('recorded lines', () => {
 
   it('has Milo ask each question, model each answer and offer each food and odd thing', () => {
     expect(narrationFor('s3-offer-starter').text).toBe('Tu veux… ?');
+    expect(narrationFor('s3-serve-turn').text).toBe('À toi de servir !');
     expect(narrationFor('s3-swap').text).toBe('On échange !');
     expect(narrationFor('s3-ask-need').text).toBe('Tu as faim ou tu as soif ?');
     expect(narrationFor('s3-ask-doing').text).toBe('Que fais-tu ?');
