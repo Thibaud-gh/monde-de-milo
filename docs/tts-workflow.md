@@ -33,3 +33,13 @@ The Chapter 3 story, *Pas mon fromage !*, has a second speaker. The parent asked
 - Her lines are whole utterances continued from that reference: seven in the first batch, and an eighth, “Je partage.”, added the same day at the parent’s request. A second design, *douce et maligne* (seed 7), was recorded with the same lines and kept with the raw audio. Its lines measured only about three semitones above Milo’s and drifted below its own reference; the chosen voice measured about six and a half semitones above Milo and matched its reference. That was a pitch measurement, not a listening review. **The parent then listened to both and approved this voice on 30 November 2026.**
 - The batch also recorded Milo’s three new story lines with his approved reference. It ran on CPU with two threads in one model load, and did not stop the live assistant. Milo’s helper, reference and the listening page were not changed.
 - `catalog.json` pins her voice as `mouseVoice`. Her clips are catalogued with her voice name and are not in `phrases.json`, which remains the transcript source for Milo alone: 156 clip IDs.
+
+## Chapter 3 speaking game — 1 December 2026
+
+The rebuilt speaking game, *À toi de servir !*, has Milo ask a question before each of the child’s lines, and adds a joke offer.
+
+- Seven new Milo lines, listed in `scripts/service-speaking-corpus.json`: the starter “Tu veux… ?”, “On échange !”, “Tu as faim ou tu as soif ?”, “Que fais-tu ?”, “Berk !”, “Tu veux une chaussure ?” and “Tu veux du jus de chaussette ?”. They continue from his approved reference with the usual settings. `phrases.json` now has 163 clip IDs.
+- One new mouse line, “Oui, s’il te plaît.”, continued from her pinned reference; she now has nine.
+- Both runs used the CPU with two threads and did not stop the live assistant. Raw output and reference hashes were verified before the MP3s were promoted.
+- These eight clips were checked by hash and duration only. The parent has not yet listened to them.
+

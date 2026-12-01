@@ -9,6 +9,7 @@ import { metrics } from '../lib/model';
 import type { Assessment, Attempt, Engagement } from '../lib/model';
 import { exportProgress, getPersistenceError, record, setLesson, useProgress } from '../lib/store';
 import { cloudStatus, isConfigured, session, supabase, sync } from '../lib/cloud';
+import { cafeOwner } from '../lib/liveCafe';
 import { Icon } from './Icon';
 import { Milo } from './Art';
 const terms = [
@@ -30,6 +31,8 @@ const terms = [
   'J’ai soif.',
   'Je mange.',
   'Je bois.',
+  'Oui, s’il te plaît.',
+  'Non, merci.',
   ...Object.keys(foods).map(food => serviceOffer(food as keyof typeof foods)),
   'Une pomme',
   'Une banane',
@@ -184,8 +187,8 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
         ) : (
           <>
             {tab === 'cafe' &&
-              (session() ? (
-                <LiveCafeControls key={session()!.user.id} owner={session()!.user.id} />
+              (cafeOwner() ? (
+                <LiveCafeControls key={cafeOwner()!} owner={cafeOwner()!} />
               ) : (
                 <section className="dashboard-section">
                   <h2>Live café</h2>

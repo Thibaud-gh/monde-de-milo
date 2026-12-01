@@ -3,6 +3,16 @@ import { phrase, shuffled, type ActivityId, type Food, type Trial } from './week
 import { request, have, requestFood } from './session2';
 export const cafeFoods: Food[] = ['apple', 'banana', 'bread', 'water', 'milk', 'cheese'];
 export const smallCafeFoods: Food[] = ['apple', 'banana', 'milk', 'cheese'];
+// The live games: a sound for each snack, and Milo's cheer after the first, second and third.
+export const snackSounds: Record<Food, string> = {
+  apple: 'cafe-snack-crunch',
+  banana: 'cafe-snack-peel',
+  bread: 'cafe-snack-crunch',
+  water: 'cafe-snack-sip',
+  milk: 'cafe-snack-sip',
+  cheese: 'cafe-snack-peel',
+};
+export const cheers = ['bravo', 'cafe-cheer-two', 'cafe-cheer-three'] as const;
 export const contrastPairs: [Food, Food][] = [
   ['apple', 'banana'],
   ['bread', 'water'],

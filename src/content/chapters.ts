@@ -56,7 +56,10 @@ export const chapters: ChapterContent[] = [
       description: 'Écoute Milo, choisis une image et aide-le au café.',
       stageTitles: serviceTitles,
     },
-    speaking: { title: 'À toi de servir !', description: 'Propose quelque chose à Milo : « Tu veux… ? »' },
+    speaking: {
+      title: 'À toi de servir !',
+      description: 'Sers Milo et la souris : « Tu veux… ? » Puis on échange !',
+    },
     story: { title: 'Pas mon fromage !', teaser: 'Une petite souris arrive au café…' },
   },
   {

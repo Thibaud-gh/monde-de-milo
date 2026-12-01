@@ -85,18 +85,37 @@ function subscribeToCloud(update: () => void) {
   window.addEventListener('milo-cloud', update);
   return () => window.removeEventListener('milo-cloud', update);
 }
+// In development without the cloud, tabs on this machine play together over a
+// BroadcastChannel, so the live games can be tried without an account.
+const localOwner = import.meta.env.DEV && !supabase ? 'local' : null;
+export function cafeOwner() {
+  return session()?.user.id ?? localOwner;
+}
 export function useCafeAccount() {
-  return useSyncExternalStore(subscribeToCloud, () => session()?.user.id ?? null);
+  return useSyncExternalStore(subscribeToCloud, cafeOwner);
 }
 
 export function useCafeChannel(owner: string | null, receive: (event: string, payload: unknown) => void) {
   const listener = useRef(receive);
   listener.current = receive;
   const channel = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null);
-  const [status, setStatus] = useState<'connecting' | 'connected' | 'unavailable'>('connecting');
+  const local = useRef<BroadcastChannel | null>(null);
+  const [status, setStatus] = useState<'connecting' | 'connected' | 'unavailable'>(
+    owner && owner === localOwner ? 'connected' : 'connecting',
+  );
 
   useEffect(() => {
-    if (!owner || !supabase) return;
+    if (!owner) return;
+    if (!supabase) {
+      if (owner !== localOwner) return;
+      const tabs = new BroadcastChannel('milo-cafe:' + owner);
+      tabs.onmessage = ({ data }) => listener.current(data.event, data.payload);
+      local.current = tabs;
+      return () => {
+        local.current = null;
+        tabs.close();
+      };
+    }
     const client = supabase;
     let closed = false;
     let room: ReturnType<typeof client.channel> | undefined;
@@ -137,6 +156,10 @@ export function useCafeChannel(owner: string | null, receive: (event: string, pa
   }, [owner]);
 
   function send(event: string, payload: object) {
+    if (local.current) {
+      local.current.postMessage({ event, payload });
+      return Promise.resolve('ok' as const);
+    }
     const room = channel.current;
     if (room?.state === 'joined') return room.send({ type: 'broadcast', event, payload });
   }

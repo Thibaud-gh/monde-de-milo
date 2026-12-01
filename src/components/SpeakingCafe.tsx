@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { cafeFoods } from '../content/cafe';
+import { useEffect, useRef, useState } from 'react';
+import { cafeFoods, cheers, snackSounds } from '../content/cafe';
 import { narrationFor } from '../content/narration';
 import { have, request } from '../content/session2';
 import { foods, type Food } from '../content/week1';
 import { playAudio, stopAudio } from '../lib/audio';
-import { isConfigured } from '../lib/cloud';
 import {
   advanceCafe,
   cafeRounds,
@@ -17,20 +16,12 @@ import {
 import { activityKey } from '../lib/progression';
 import { record } from '../lib/store';
 import { FoodArt, Milo } from './Art';
+import { CafeHeader, CafeSignIn, CafeWaiting } from './CafeShell';
 import { CafeSnackPlate } from './CafeSnackPlate';
-import { ParentAuth } from './ParentAuth';
 import { Icon } from './Icon';
 
 const contentId = activityKey(1, 'mission', 'speaking');
-const cheers = ['bravo', 'cafe-cheer-two', 'cafe-cheer-three'] as const;
-const snackSounds: Record<Food, string> = {
-  apple: 'cafe-snack-crunch',
-  banana: 'cafe-snack-peel',
-  bread: 'cafe-snack-crunch',
-  water: 'cafe-snack-sip',
-  milk: 'cafe-snack-sip',
-  cheese: 'cafe-snack-peel',
-};
+const title = 'Le petit café';
 
 function newVisit(): CafeState {
   return {
@@ -47,32 +38,7 @@ function newVisit(): CafeState {
 export function SpeakingCafe({ onHome }: { onHome: () => void }) {
   const owner = useCafeAccount();
   if (owner) return <ConnectedCafe key={owner} owner={owner} onHome={onHome} />;
-  return (
-    <main className="speaking-game live-cafe child-screen">
-      <CafeHeader onBack={onHome} />
-      {isConfigured() ? (
-        <div className="cafe-sign-in">
-          <ParentAuth forCafe />
-        </div>
-      ) : (
-        <p className="speaking-invitation">La connexion au site des parents est indisponible.</p>
-      )}
-    </main>
-  );
-}
-
-function CafeHeader({ onBack, children }: { onBack: () => void; children?: ReactNode }) {
-  return (
-    <header className="game-header">
-      <button className="round" aria-label="Retour au chapitre" onClick={onBack}>
-        <Icon name="left" />
-      </button>
-      <div className="prompt">
-        <h1>Le petit café</h1>
-      </div>
-      {children}
-    </header>
-  );
+  return <CafeSignIn title={title} onBack={onHome} />;
 }
 
 function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void }) {
@@ -82,7 +48,6 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
   const [player] = useState(() => new Audio());
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const parentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const startedAt = useRef<number | undefined>(undefined);
   const playbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -93,7 +58,6 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
     if (event === 'request-state') {
       clearTimeout(parentTimer.current);
       startVisit();
-      setHelpOpen(false);
       setParentPresent(true);
       parentTimer.current = setTimeout(() => setParentPresent(false), 8500);
       publish();
@@ -302,7 +266,7 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
   if (cafe.phase === 'finished')
     return (
       <main className="speaking-game live-cafe child-screen">
-        <CafeHeader onBack={leave} />
+        <CafeHeader title={title} onBack={leave} />
         <div className="cafe-snack-finale">
           <Milo happy waving />
           <div>
@@ -319,47 +283,11 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
     );
 
   if (status !== 'connected' || !parentPresent)
-    return (
-      <main className="speaking-game live-cafe child-screen">
-        <CafeHeader onBack={leave} />
-        <div className="cafe-waiting">
-          <Milo waving />
-          <div className="cafe-waiting-message">
-            <h2 role="status">En attendant que ton parent se connecte…</h2>
-            <button
-              className="round"
-              aria-label="Aide pour les parents"
-              aria-expanded={helpOpen}
-              aria-controls="cafe-parent-help"
-              onClick={() => setHelpOpen(!helpOpen)}
-            >
-              <Icon name="help" />
-            </button>
-          </div>
-          {status === 'unavailable' && <p>La connexion a été interrompue. Nouvel essai en cours…</p>}
-          {helpOpen && (
-            <div id="cafe-parent-help" lang="en" className="speech-paper cafe-parent-help">
-              <p>
-                On your computer, open the parent dashboard, sign in with the same account as this iPad, then
-                select <strong>Live café</strong>. The game will start here when you connect.
-              </p>
-              <a
-                href="https://thibaud-gh.github.io/monde-de-milo/#/parent"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the parent dashboard"
-              >
-                thibaud-gh.github.io/monde-de-milo/#/parent
-              </a>
-            </div>
-          )}
-        </div>
-      </main>
-    );
+    return <CafeWaiting title={title} unavailable={status === 'unavailable'} onBack={leave} />;
 
   return (
     <main className="speaking-game live-cafe child-screen">
-      <CafeHeader onBack={leave}>
+      <CafeHeader title={title} onBack={leave}>
         <button
           className="round yellow"
           aria-label="Réécouter Milo"

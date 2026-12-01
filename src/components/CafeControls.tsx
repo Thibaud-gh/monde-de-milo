@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { cafeFoods } from '../content/cafe';
 import { have, request } from '../content/session2';
+import { isOddity, serviceOffer, serviceScenes, type Need } from '../content/session3';
 import { foods, type Food } from '../content/week1';
 import { isCafeState, useCafeChannel, type CafeAction, type CafeState } from '../lib/liveCafe';
+import {
+  actionOf,
+  customerAccepts,
+  customerOf,
+  isServiceState,
+  serviceRounds,
+  type ServiceAnswer,
+  type ServiceState,
+} from '../lib/liveService';
 import { FoodArt } from './Art';
 import { Icon } from './Icon';
+import { ServingArt } from './OddArt';
+
+// What the parent heard: the food, the need or the answer, depending on the turn.
+type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer };
 
 function CafeControls({
   cafe,
@@ -12,13 +26,13 @@ function CafeControls({
   disabled = false,
 }: {
   cafe: CafeState;
-  onAction: (action: CafeAction, food?: Food) => void;
+  onAction: (action: CafeAction, heard?: Heard) => void;
   disabled?: boolean;
 }) {
   const [selected, setSelected] = useState<Food | null>(cafe.hintFood);
   const ordering = cafe.phase === 'order';
   const food = ordering ? selected : cafe.food;
-  const act = (action: CafeAction) => onAction(action, ordering ? (food ?? undefined) : undefined);
+  const act = (action: CafeAction) => onAction(action, { food: ordering ? (food ?? undefined) : undefined });
   return (
     <>
       {ordering && (
@@ -73,21 +87,173 @@ function CafeControls({
   );
 }
 
+const answers: Record<ServiceAnswer, string> = { yes: 'Oui, s’il te plaît.', no: 'Non, merci.' };
+
+// Chapter 3: she serves three customers, then orders three snacks herself.
+function ServiceControls({
+  cafe,
+  onAction,
+  disabled,
+}: {
+  cafe: ServiceState;
+  onAction: (action: CafeAction, heard?: Heard) => void;
+  disabled: boolean;
+}) {
+  const [heard, setHeard] = useState<Heard>({});
+  const { phase, food, hints } = cafe;
+  const customer = customerOf(cafe);
+  const name = customer.who === 'mouse' ? 'The mouse' : 'Milo';
+  const chosen =
+    phase === 'offer' ? heard.food : phase === 'need' ? heard.need : phase === 'answer' ? heard.answer : true;
+  const starter = phase === 'offer' || phase === 'need';
+  return (
+    <>
+      <p>
+        <strong>
+          {cafe.part === 1
+            ? `Part 1 · She is the waiter · customer ${cafe.round} of ${serviceRounds}`
+            : `Part 2 · She is the customer · snack ${cafe.round} of ${serviceRounds}`}
+        </strong>
+      </p>
+      {phase === 'offer' && (
+        <>
+          <p>
+            {name} says <span lang="fr">« {serviceScenes[customer.need].text} »</span>
+            {customer.who === 'mouse' && ' and only wants cheese.'} Listen to her offer, then choose what she
+            offered.
+          </p>
+          <div className="cafe-parent-menu" role="group" aria-label="Choose what she offered">
+            {cafeFoods.map(item => (
+              <button
+                key={item}
+                disabled={disabled}
+                lang="fr"
+                aria-pressed={heard.food === item}
+                onClick={() => setHeard({ food: item })}
+              >
+                <FoodArt food={item} />
+                <span>{foods[item].label}</span>
+              </button>
+            ))}
+          </div>
+          {heard.food && (
+            <div className="cafe-order-ticket">
+              <FoodArt food={heard.food} />
+              <div>
+                <span>
+                  {customerAccepts(customer, heard.food)
+                    ? `${name} will say yes and ${customer.need === 'thirsty' ? 'drink' : 'eat'} it`
+                    : `${name} will say no, and she can offer something else`}
+                </span>
+                <strong lang="fr">{serviceOffer(heard.food)}</strong>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {phase === 'need' && (
+        <>
+          <p>
+            Milo asks <span lang="fr">« Tu as faim ou tu as soif ? »</span> Choose what she says.
+          </p>
+          <div className="cafe-parent-menu" role="group" aria-label="Choose what she says">
+            {(['hungry', 'thirsty'] as const).map(need => (
+              <button
+                key={need}
+                disabled={disabled}
+                lang="fr"
+                aria-pressed={heard.need === need}
+                onClick={() => setHeard({ need })}
+              >
+                <strong>{serviceScenes[need].text}</strong>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {(phase === 'answer' || phase === 'action') && food && (
+        <div className="cafe-order-ticket">
+          <ServingArt item={food} />
+          <div>
+            <span>
+              {phase === 'action'
+                ? 'On her plate. Milo asks « Que fais-tu ? » and she says'
+                : isOddity(food)
+                  ? 'Milo’s joke: if she says yes, she tastes it, « Berk ! », and he brings something else'
+                  : 'Milo offers'}
+            </span>
+            <strong lang="fr">
+              {phase === 'action' ? serviceScenes[actionOf(food)].text : serviceOffer(food)}
+            </strong>
+          </div>
+        </div>
+      )}
+      {phase === 'answer' && (
+        <div className="cafe-parent-menu" role="group" aria-label="Choose her answer">
+          {(['yes', 'no'] as const).map(answer => (
+            <button
+              key={answer}
+              disabled={disabled}
+              lang="fr"
+              aria-pressed={heard.answer === answer}
+              onClick={() => setHeard({ answer })}
+            >
+              <strong>{answers[answer]}</strong>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="cafe-parent-actions">
+        <button className="primary" disabled={disabled || !chosen} onClick={() => onAction('approve', heard)}>
+          <Icon name="check" size={20} />
+          She said it
+        </button>
+        <button
+          className="secondary"
+          disabled={disabled || (starter ? hints === 2 || (hints === 1 && !chosen) : !chosen || hints === 2)}
+          onClick={() => onAction('hint', heard)}
+        >
+          <Icon name="sound" size={20} />
+          {starter && hints === 0 ? 'Give a starter' : 'Play the whole phrase'}
+        </button>
+        <button
+          className="secondary"
+          disabled={disabled || !chosen}
+          onClick={() => onAction('helped', heard)}
+        >
+          Said with help
+        </button>
+        <button
+          className="text-button"
+          disabled={disabled || !chosen}
+          onClick={() => onAction('continue', heard)}
+        >
+          Not yet · move on
+        </button>
+      </div>
+    </>
+  );
+}
+
 type ResponseTimes = { screen?: number; sound?: number };
+type LiveGame = CafeState | ServiceState;
+function reacting(game: LiveGame) {
+  return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
+}
 
 export function LiveCafeControls({ owner }: { owner: string }) {
-  const [cafe, setCafe] = useState<CafeState>();
+  const [cafe, setCafe] = useState<LiveGame>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [times, setTimes] = useState<ResponseTimes>({});
   const lastSeen = useRef(0);
-  const activeCafe = useRef<CafeState | undefined>(undefined);
+  const activeCafe = useRef<LiveGame | undefined>(undefined);
   const lastCommand = useRef<{ id: string; started: number } | undefined>(undefined);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const { status, send } = useCafeChannel(owner, (event, payload) => {
     if (event === 'cafe-open') void send('request-state', {});
-    if (event === 'state' && isCafeState(payload)) {
+    if (event === 'state' && (isCafeState(payload) || isServiceState(payload))) {
       const previous = activeCafe.current;
       if (previous?.id === payload.id && payload.version < previous.version) return;
       activeCafe.current = payload;
@@ -143,8 +309,8 @@ export function LiveCafeControls({ owner }: { owner: string }) {
   }, [status]);
   useEffect(() => () => clearTimeout(timeout.current), []);
 
-  function act(action: CafeAction, food?: Food) {
-    if (status !== 'connected' || pending || !cafe || cafe.serving || cafe.praising) return;
+  function act(action: CafeAction, heard: Heard = {}) {
+    if (status !== 'connected' || pending || !cafe || reacting(cafe)) return;
     const commandId = crypto.randomUUID();
     lastCommand.current = { id: commandId, started: performance.now() };
     setTimes({});
@@ -163,7 +329,7 @@ export function LiveCafeControls({ owner }: { owner: string }) {
       void send('request-state', {});
     };
     timeout.current = setTimeout(fail, 2500);
-    const sent = send('command', { id: cafe.id, version: cafe.version, action, commandId, food });
+    const sent = send('command', { id: cafe.id, version: cafe.version, action, commandId, ...heard });
     if (!sent) return fail();
     void sent
       .then(result => {
@@ -176,8 +342,8 @@ export function LiveCafeControls({ owner }: { owner: string }) {
     <section className="dashboard-section live-cafe-controls">
       <h2>Live café</h2>
       <p>
-        Open <strong lang="fr">Le petit café</strong> on the iPad and sign in with the same parent account.
-        Keep this page open while you play.
+        Open <strong lang="fr">Le petit café</strong> or <strong lang="fr">À toi de servir !</strong> on the
+        iPad and sign in with the same parent account. Keep this page open while you play.
       </p>
       <div className="cafe-connection" role="status">
         <span className={status === 'connected' && cafe ? 'status-dot' : 'status-dot waiting'} />
@@ -194,12 +360,23 @@ export function LiveCafeControls({ owner }: { owner: string }) {
         (cafe.phase === 'finished' ? (
           <p>The café visit is complete.</p>
         ) : (
-          <CafeControls
-            key={`${cafe.id}:${cafe.round}`}
-            cafe={cafe}
-            onAction={act}
-            disabled={pending || cafe.serving || cafe.praising}
-          />
+          <>
+            {'game' in cafe ? (
+              <ServiceControls
+                key={`${cafe.id}:${cafe.part}:${cafe.round}:${cafe.phase}:${cafe.declined.length}`}
+                cafe={cafe}
+                onAction={act}
+                disabled={pending || reacting(cafe)}
+              />
+            ) : (
+              <CafeControls
+                key={`${cafe.id}:${cafe.round}`}
+                cafe={cafe}
+                onAction={act}
+                disabled={pending || reacting(cafe)}
+              />
+            )}
+          </>
         ))}
       {error && <p role="alert">{error}</p>}
       {(times.screen !== undefined || times.sound !== undefined) && (
