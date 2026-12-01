@@ -241,6 +241,14 @@ function reacting(game: LiveGame) {
   return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
 }
 
+const liveGames = [
+  { title: 'Le petit café', where: 'Chapter 2 · she orders and says what she has' },
+  { title: 'À toi de servir !', where: 'Chapter 3 · she serves, then you swap' },
+];
+function playing(game: LiveGame) {
+  return liveGames['game' in game ? 1 : 0];
+}
+
 export function LiveCafeControls({ owner }: { owner: string }) {
   const [cafe, setCafe] = useState<LiveGame>();
   const [pending, setPending] = useState(false);
@@ -325,7 +333,7 @@ export function LiveCafeControls({ owner }: { owner: string }) {
         return;
       clearTimeout(timeout.current);
       setPending(false);
-      setError('Waiting for the iPad. Check that the café game is open.');
+      setError('Waiting for the iPad. Check that the game is still open there.');
       void send('request-state', {});
     };
     timeout.current = setTimeout(fail, 2500);
@@ -340,11 +348,18 @@ export function LiveCafeControls({ owner }: { owner: string }) {
 
   return (
     <section className="dashboard-section live-cafe-controls">
-      <h2>Live café</h2>
+      <h2>Live speaking games</h2>
       <p>
-        Open <strong lang="fr">Le petit café</strong> or <strong lang="fr">À toi de servir !</strong> on the
-        iPad and sign in with the same parent account. Keep this page open while you play.
+        Both speaking games are run from here. Open one on the iPad, signed in with the same parent account,
+        and its controls appear below. Keep this page open while you play.
       </p>
+      <ul className="live-games">
+        {liveGames.map(game => (
+          <li key={game.title} className={cafe && playing(cafe) === game ? 'playing' : undefined}>
+            <strong lang="fr">{game.title}</strong> {game.where}
+          </li>
+        ))}
+      </ul>
       <div className="cafe-connection" role="status">
         <span className={status === 'connected' && cafe ? 'status-dot' : 'status-dot waiting'} />
         {status === 'unavailable'
@@ -352,13 +367,13 @@ export function LiveCafeControls({ owner }: { owner: string }) {
           : status === 'connecting'
             ? 'Connecting…'
             : cafe
-              ? 'iPad connected'
-              : 'Waiting for the iPad…'}
+              ? `iPad connected · ${playing(cafe).title}`
+              : 'Waiting for the iPad… Open either game there.'}
       </div>
       {status === 'connected' &&
         cafe &&
         (cafe.phase === 'finished' ? (
-          <p>The café visit is complete.</p>
+          <p>The game is complete.</p>
         ) : (
           <>
             {'game' in cafe ? (

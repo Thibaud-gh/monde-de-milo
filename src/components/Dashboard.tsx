@@ -139,7 +139,7 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
         </button>
         <nav aria-label="Parent dashboard">
           <button className={tab === 'cafe' ? 'active' : ''} onClick={() => setTab('cafe')}>
-            <Icon name="basket" /> Live café
+            <Icon name="basket" /> Live games
           </button>
           <button className={tab === 'plan' ? 'active' : ''} onClick={() => setTab('plan')}>
             <Icon name="book" /> Session 2 · Lesson plan
@@ -191,8 +191,8 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
                 <LiveCafeControls key={cafeOwner()!} owner={cafeOwner()!} />
               ) : (
                 <section className="dashboard-section">
-                  <h2>Live café</h2>
-                  <p>Play together on the iPad using its parent controls.</p>
+                  <h2>Live games</h2>
+                  <p>The two live speaking games need cloud sharing, which is not set up here.</p>
                 </section>
               ))}
             {tab === 'plan' && <LessonPlan />}

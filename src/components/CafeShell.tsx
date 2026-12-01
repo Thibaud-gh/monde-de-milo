@@ -75,7 +75,7 @@ export function CafeWaiting({
           <div id="cafe-parent-help" lang="en" className="speech-paper cafe-parent-help">
             <p>
               On your computer, open the parent dashboard, sign in with the same account as this iPad, then
-              select <strong>Live café</strong>. The game will start here when you connect.
+              select <strong>Live games</strong>. The game will start here when you connect.
             </p>
             <a
               href="https://thibaud-gh.github.io/monde-de-milo/#/parent"

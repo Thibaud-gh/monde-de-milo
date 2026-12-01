@@ -95,3 +95,4 @@ Simulator and local browser observations from development review are preserved; 
 - Chapter 2’s *Le petit café* was replayed the same way after its screens were moved: the waiting screen and its help, a starter, an order, a description and the first leftover.
 - Not checked: the real Supabase channel between an iPad and the dashboard, touch on a real iPad, and the eight new recordings by ear.
 
+- The dashboard tab that runs both games was still called “Live café”, and the parent could not tell where to connect for Chapter 3. It is now **Live games**, lists both games and names the one open on the iPad. Checked in the same two-tab setup with *À toi de servir !* open.
