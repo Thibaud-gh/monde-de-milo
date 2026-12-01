@@ -4078,34 +4078,8 @@ tbody tr:last-child td {
 .service-counter button.service-dragging {
   opacity: 0.35;
 }
-.service-speaking .speaking-scene > svg {
-  width: min(310px, 45vw);
-  height: auto;
-}
-.service-speaking .adult-response > .primary {
-  margin-top: 8px;
-}
-.service-speaking .adult-response details {
-  margin-top: 12px;
-}
-.service-speaking .adult-response details > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.service-speaking-action {
-  display: flex;
-  justify-content: center;
-  padding: 16px;
-}
-.service-speaking-action .primary > svg:first-child {
-  width: 32px;
-  height: 32px;
-}
 @media (max-width: 600px) {
-  .service-game .game-header,
-  .service-speaking .game-header {
+  .service-game .game-header {
     padding-inline: 12px;
     gap: 8px;
   }
@@ -4754,5 +4728,181 @@ tbody tr:last-child td {
   .mouse-refuses,
   .cheese-slide {
     animation: none;
+  }
+}
+
+/* Chapter 3's live game: the child serves, then orders. */
+.live-service .cafe-speaking-table {
+  grid-template-columns: clamp(120px, 24vw, 250px) minmax(0, 1fr);
+}
+.live-service .cafe-speaking-table > .service-figure {
+  max-width: 250px;
+}
+.live-service .cafe-speaking-table > .service-mouse {
+  max-width: 170px;
+}
+.service-refusing {
+  animation: service-refuses 0.28s ease-in-out 4 alternate;
+}
+.service-declined {
+  opacity: 0.4;
+}
+.service-needs {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 10px;
+}
+.service-needs button {
+  position: relative;
+  width: clamp(92px, 17vw, 168px);
+  padding: 4px;
+  background: #fff9ed;
+  border: 2px solid #d8b8a0;
+  border-radius: 18px;
+}
+.service-needs button > svg:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.service-needs button > svg:last-child {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+}
+.service-offer {
+  width: clamp(96px, 17vw, 168px);
+  margin-top: 10px;
+  padding: 6px 14px 12px;
+  background: #ddbd91;
+  border: 3px solid #a97d59;
+  border-radius: 50%;
+  animation: service-offer-in 420ms ease-out both;
+}
+.service-offer.leaving {
+  animation: service-offer-out 700ms ease-in both;
+}
+.service-offer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.service-swap {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(24px, 9vh, 90px) 20px;
+}
+.service-swap > svg {
+  width: min(44vw, 250px);
+}
+.service-swap h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font:
+    clamp(32px, 6vw, 54px) Delius,
+    cursive;
+}
+.service-swap h2 svg {
+  animation: service-turn 1.2s ease-in-out both;
+}
+/* The customer takes the food from the plate. */
+.cafe-snack-taken {
+  animation: service-taken 520ms ease-in both;
+}
+/* The customer does not want it: it goes back where it came from. */
+.cafe-snack-refused {
+  animation: service-refused 1000ms ease-in-out both;
+}
+/* One taste, then it is thrown away. */
+.cafe-snack-spat {
+  animation: service-spat 1500ms ease-in both;
+}
+@keyframes service-refuses {
+  from {
+    transform: translateX(-7px) rotate(-2deg);
+  }
+  to {
+    transform: translateX(7px) rotate(2deg);
+  }
+}
+@keyframes service-offer-in {
+  from {
+    transform: translateX(-60px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes service-offer-out {
+  30% {
+    transform: translateY(-8px) rotate(-6deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-140px) rotate(-18deg) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes service-turn {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes service-taken {
+  to {
+    transform: translate(-40px, -170px) scale(0.45);
+    opacity: 0;
+  }
+}
+@keyframes service-refused {
+  0%,
+  30%,
+  60% {
+    transform: none;
+    opacity: 1;
+  }
+  15%,
+  45% {
+    transform: translateX(-9px) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-75px, -30px) scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes service-spat {
+  0%,
+  24% {
+    transform: none;
+    opacity: 1;
+  }
+  12% {
+    transform: translateY(-16px) rotate(-8deg) scale(0.92);
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(6px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(520px, -260px) rotate(540deg) scale(0.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-refusing,
+  .service-offer,
+  .service-swap h2 svg {
+    animation: none;
+  }
+  .service-offer.leaving,
+  .cafe-snack-taken,
+  .cafe-snack-refused,
+  .cafe-snack-spat {
+    animation: none;
+    visibility: hidden;
   }
 }

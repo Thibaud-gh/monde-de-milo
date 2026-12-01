@@ -19,11 +19,11 @@ const sceneLabels: Record<CheeseScene, string> = {
   feast: 'Milo et la souris mangent le fromage ensemble',
 };
 
-type MouseArms = 'down' | 'hello' | 'up' | 'crossed' | 'forward';
-type MouseEyes = 'open' | 'shut' | 'happy';
+export type MouseArms = 'down' | 'hello' | 'up' | 'crossed' | 'forward';
+export type MouseEyes = 'open' | 'shut' | 'happy';
 
 // A small mouse facing left, drawn in a 140 × 150 box.
-function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEyes; sniffing?: boolean }) {
+export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEyes; sniffing?: boolean }) {
   const armPaths: Record<MouseArms, string> = {
     down: 'M54 96q-8 10-6 20M93 98q8 10 5 20',
     hello: 'M54 94q-16-4-21-24M93 98q8 10 5 20',

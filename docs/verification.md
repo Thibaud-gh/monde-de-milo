@@ -85,3 +85,13 @@ Simulator and local browser observations from development review are preserved; 
 - Reviewed the six story pages, correct cheese-hat continuity and ending, and the six-food counter at 1024×768 and 768×1024. The portrait page has no horizontal overflow; food buttons remain at least 92×140 CSS pixels. Test tab closed and viewport override reset.
 - Added 30 complete recordings with the approved voice. The CPU batch used two threads and did not stop the live assistant. Raw output and reference hashes verified before MP3 promotion; original audio retained.
 - Updated the screen-free parent plan and visually checked both pages of its PDF. Saved the game-success and story-twist design principles for future lessons.
+
+## Chapter 3 speaking rebuilt as a live game — 1 December 2026
+
+- *À toi de servir !* now plays over the same live channel as *Le petit café*, in two parts. Part 1: the child serves Milo (hungry), Milo (thirsty) and the mouse (cheese only). Part 2 starts by itself after « On échange ! »: Milo asks *Tu as faim ou tu as soif ?*, brings something of the right kind, and asks *Que fais-tu ?* once it is on her plate. About one offer in ten is a shoe or sock juice: tasted, « Berk ! », thrown away, not counted. Three leftovers on the tray end each part.
+- The turn logic is in `src/lib/liveService.ts`; the header, sign-in and waiting screens shared with Chapter 2 moved to `CafeShell.tsx`, and Chapter 2’s game was otherwise left as it was. The old on-device version of the Chapter 3 game is gone.
+- 93 tests pass (14 new: both parts’ turns, the mouse, hints, the odd offer and its 10% threshold, stale and malformed messages, and every recorded line the game plays). Lint has no errors; the production build passes.
+- Played in a browser at 1024×768 with cloud sharing off, the game in one tab and the dashboard in another, linked by the development-only local channel. Part 1: a refused drink, an accepted food, the starter and whole-phrase hints, two refusals by the mouse followed by her « Je voudrais du fromage. », then cheese and the swap. Part 2: all three snacks, a refused offer, a shoe and a sock juice each accepted and thrown away, and the finale. No console errors and no audio failures; the speaking notes were saved with the expected phrase and level. The part 2 layout was also checked at 768×1024.
+- Chapter 2’s *Le petit café* was replayed the same way after its screens were moved: the waiting screen and its help, a starter, an order, a description and the first leftover.
+- Not checked: the real Supabase channel between an iPad and the dashboard, touch on a real iPad, and the eight new recordings by ear.
+

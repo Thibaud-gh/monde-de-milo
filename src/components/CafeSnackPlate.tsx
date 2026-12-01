@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from 'react';
+import { isOddity, servingNeed, type Serving } from '../content/session3';
 import type { Food } from '../content/week1';
-import { FoodArt } from './Art';
+import { ServingArt } from './OddArt';
 
 const leftoverNames: Record<Food, string> = {
   apple: 'Un trognon de pomme',
@@ -97,18 +98,24 @@ function Leftover({ food }: { food: Food }) {
   );
 }
 
+// `exit` replaces the bites on the plate: the customer takes the food ('taken', its
+// leftover still goes to the tray), it is sent back ('refused'), or it is tasted and
+// thrown away ('spat').
 export function CafeSnackPlate({
   food,
   served,
   collecting,
+  exit,
 }: {
-  food: Food | null;
+  food: Serving | null;
   served: Food[];
   collecting: boolean;
+  exit?: 'taken' | 'refused' | 'spat';
 }) {
   const biteMask = useId();
-  const moving = collecting && food && slots[served.length] !== undefined;
-  const drink = food === 'water' || food === 'milk';
+  const leftover = collecting && food && !isOddity(food) && slots[served.length] !== undefined ? food : null;
+  const moving = leftover && !exit;
+  const drink = food !== null && servingNeed(food) === 'thirsty';
 
   return (
     <svg
@@ -170,11 +177,13 @@ export function CafeSnackPlate({
             </defs>
           )}
           <g
-            className={moving ? `cafe-snack-eating ${food}` : 'cafe-snack-served'}
+            className={
+              exit ? `cafe-snack-${exit}` : moving ? `cafe-snack-eating ${food}` : 'cafe-snack-served'
+            }
             mask={moving && !drink ? `url(#${biteMask})` : undefined}
           >
             <svg x="-95" y="-95" width="190" height="190">
-              <FoodArt food={food} />
+              <ServingArt item={food} />
             </svg>
           </g>
           {moving && food === 'bread' && (
@@ -184,12 +193,12 @@ export function CafeSnackPlate({
               <path d="m31-36 4-4 4 2-3 5Z" fill="#E7B578" />
             </g>
           )}
-          {moving && (
+          {leftover && (
             <g
               className="cafe-snack-to-tray"
               style={{ '--snack-slot-y': `${slots[served.length] - 141}px` } as CSSProperties}
             >
-              <Leftover food={food} />
+              <Leftover food={leftover} />
             </g>
           )}
         </g>

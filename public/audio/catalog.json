@@ -1995,6 +1995,102 @@
       "sourceWavHash": "e684cbba8d93b1968ba46d7c604e866fd509d51e5372e67f0bb2c5a8ca71ec7d",
       "durationSeconds": 1.12,
       "generation": "whole-utterance"
+    },
+    "s3-offer-starter": {
+      "file": "s3-offer-starter.mp3",
+      "text": "Tu veux… ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "635078e6d1fec8a03fe14a168f2ead2fb755ab50a011bfe8baf847477c720cf1",
+      "contentHash": "0e5d5979bdccb5e62a5d5b98213c04798bdc314cf4a6df67f610eb8a3adbfaad",
+      "sourceWavHash": "1cc8e3c9c3a8d60174f18bb111fbbd1c4ca178e02f1bce0f8e8ef9bf93646558",
+      "durationSeconds": 1.6,
+      "generation": "whole-utterance"
+    },
+    "s3-swap": {
+      "file": "s3-swap.mp3",
+      "text": "On échange !",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "66b962f857bfb3de58e0c4d973981dd7c7259ee02675b59fccc8bc125fcc1910",
+      "contentHash": "7a680f828058073b41c981ad676ce4935c4eaa8c3d6ce657d2cc5f2c9545c35e",
+      "sourceWavHash": "52dabdc8266a0f09217a70a74b58caa5a60ce2ad3342a9ed15b76e3933d4b72c",
+      "durationSeconds": 1.12,
+      "generation": "whole-utterance"
+    },
+    "s3-ask-need": {
+      "file": "s3-ask-need.mp3",
+      "text": "Tu as faim ou tu as soif ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "d3e0a270e39abf76c60400e34329bdc5e73337002c59b1095730377243bedfb1",
+      "contentHash": "571af17eb84f0f7241bb7eabeb807010e9f5e2292e238817a217c4207ad73a5e",
+      "sourceWavHash": "73014ece8cdf83a1de0d0451dfcd95351df2407d29507e2d3cef93545024c374",
+      "durationSeconds": 2.08,
+      "generation": "whole-utterance"
+    },
+    "s3-ask-doing": {
+      "file": "s3-ask-doing.mp3",
+      "text": "Que fais-tu ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "6b8ce0b7c216c44e34bfc69922c68c0958029f53d5e88a261724d2c97cd8a881",
+      "contentHash": "c418d01f307e0b79cf9e65a44c67c960d7f944b737881805297b00dfbf888865",
+      "sourceWavHash": "70a8dfda518fcb0a613753cc3c735f3275b351e8fb772b94cfc5c057b20dacad",
+      "durationSeconds": 1.12,
+      "generation": "whole-utterance"
+    },
+    "s3-berk": {
+      "file": "s3-berk.mp3",
+      "text": "Berk !",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "4fb6ca46cd9af820b351be809dde598931ac4415b324b2bfe1f4be665b53e7c4",
+      "contentHash": "8ca6b3aba4e00a71594091723f0e132e67f0ab55a590a24bc287c19b1a566de3",
+      "sourceWavHash": "6a2c93e0a4d9caf015b79a957d6c896d6084a338cdee6d5bb7444acf392f3222",
+      "durationSeconds": 1.28,
+      "generation": "whole-utterance"
+    },
+    "s3-offer-shoe": {
+      "file": "s3-offer-shoe.mp3",
+      "text": "Tu veux une chaussure ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "a52f2e8adb0e8d91fd4208fd137dbdaa7d5634ee4179ee26e7dd1a4cd86b6604",
+      "contentHash": "2ab7e4bcabe8f731b40c4a6552ed501b06f2b238a26f014b4b310937b8ccfce6",
+      "sourceWavHash": "ec1e026955cf42d649c9f9a31d6f6c0dd369938f947e012c54590819a7d68565",
+      "durationSeconds": 1.6,
+      "generation": "whole-utterance"
+    },
+    "s3-offer-sock-juice": {
+      "file": "s3-offer-sock-juice.mp3",
+      "text": "Tu veux du jus de chaussette ?",
+      "voice": "Milo — On compte",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "a842b3c25eaed04b141e814c9fa6a81a71619aac65189b68bfcb0dcac3552e33",
+      "contentHash": "8abe5cecb234935e80b90e5871174242810fa55e227897fcef13b8cac64b6804",
+      "sourceWavHash": "2255132dcb377d77e1f92a98aad7ea80c79e69803f6a6122b96137c907942813",
+      "durationSeconds": 1.92,
+      "generation": "whole-utterance"
+    },
+    "mouse-yes": {
+      "file": "mouse-yes.mp3",
+      "text": "Oui, s’il te plaît.",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "ca9c6a22fc9fbf7114613b8911cfd0a086dc977645423679e7ccb26486f573e8",
+      "contentHash": "24321e8fad7c574732adad15fcfbb854ac816a1d945ec3f7ff1c3adc4b0821f6",
+      "sourceWavHash": "136b41762e638d967d99bc4e56f1764540ab5b10a4e5e223e22ceb09f08665da",
+      "durationSeconds": 1.12,
+      "generation": "whole-utterance"
     }
   },
   "mouseVoice": {

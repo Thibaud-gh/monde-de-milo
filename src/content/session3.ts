@@ -47,8 +47,22 @@ export function isDrink(food: Food) {
 export function matchesNeed(need: Need, food: Food) {
   return (need === 'thirsty') === isDrink(food);
 }
-export function serviceOffer(food: Food) {
-  return `Tu veux ${requestFood[food]} ?`;
+// Now and then Milo the waiter brings something nobody would want. It is never one
+// of the three snacks: a taste, « Berk ! », and it is thrown away.
+export const oddities = {
+  shoe: { label: 'Une chaussure', offered: 'une chaussure', need: 'hungry' },
+  'sock-juice': { label: 'Du jus de chaussette', offered: 'du jus de chaussette', need: 'thirsty' },
+} as const;
+export type Oddity = keyof typeof oddities;
+export type Serving = Food | Oddity;
+export function isOddity(item: Serving): item is Oddity {
+  return Object.hasOwn(oddities, item);
+}
+export function servingNeed(item: Serving): Need {
+  return isOddity(item) ? oddities[item].need : isDrink(item) ? 'thirsty' : 'hungry';
+}
+export function serviceOffer(item: Serving) {
+  return `Tu veux ${isOddity(item) ? oddities[item].offered : requestFood[item]} ?`;
 }
 export function serviceRequestText({ food, form }: ServiceRequest) {
   return form === 'want' ? request(food) : phrase(form, food);
