@@ -33,3 +33,14 @@ Chapter 2’s live café worked with the child; the first chapter 3 speaking gam
 - Each phrase is saved as a speaking note: independent, prompted (after a starter, a whole model or the parent’s help) or not yet.
 
 The first version of part one was still read as “Milo serves us again”: he wore his apron and stood beside the menu, as in Chapter 2. Roles now have to be visible without words. Whoever wears the apron serves: Milo hands it to her at the start (« À toi de servir ! ») and takes it back at « On échange ! ». The customer sits behind the table with a napkin and his plate in front of him, and the things she can offer lie on a tray on her side of the screen, next to the apron.
+
+## The garden, chapter 1: moving
+
+The garden is the second theme. It stays on one topic for several chapters and adds about one word family per chapter, which the next chapter combines: the moves here, body parts in chapter 2, both together in « Jacques a dit » in chapter 3, and everything with the café language in chapter 4.
+
+Chapter 1 teaches five moves, *saute, danse, tourne, cours, dors*, in three forms: the order (« Saute ! »), what someone is doing (« Milo saute. ») and what Milo says of himself (« Je saute ! »). For all five, the third person sounds like the order, so saying « Milo saute » costs her nothing new to pronounce.
+
+- **A narrator.** A third voice, an adult woman, talks to the child: she gives the orders, asks « Que fait Milo ? » and models the child's lines. Milo and the mouse only speak as themselves. The café speaking games now take their hints from her too: when Milo the waiter said her line for her (« Je voudrais du pain »), it was unclear who was speaking to whom.
+- **Listening.** Stage 1, « Fais bouger Milo », is the order with two pictures of Milo. Stage 2, « Qui fait quoi ? », shows Milo and the mouse each doing the same two moves, so only the whole sentence, who and what, picks the picture. Stage 3 mixes both with more pictures. The one who moved then says what they are doing.
+- **Speaking, « Que fait Milo ? ».** Milo does a move on the iPad, the narrator asks the question, she answers, and the parent taps the move she said. On another move Milo shows his again (« Regarde ! Je saute ! »), a recast rather than a « no ». Three moves are the goal. The first hint is « Milo… », then the whole sentence.
+- **Story, « Dors, petite souris ! ».** Milo wants to sleep and the mouse keeps him awake with all five moves, until a glass of milk (« J'ai soif », « Tu veux du lait ? ») sends them both to sleep. The narrator tells it in the third person, so the story repeats the speaking game's sentence.

@@ -1,3 +1,4 @@
+import type { Move } from '../content/garden';
 import { useId } from 'react';
 import type { Food, StorySceneId } from '../content/week1';
 export function FoodArt({ food, className = '' }: { food: Food; className?: string }) {
@@ -190,6 +191,7 @@ export function Milo({
   serving = false,
   expression,
   outfit = 'apron',
+  move,
   className = '',
 }: {
   waving?: boolean;
@@ -198,33 +200,35 @@ export function Milo({
   expression?: 'hungry' | 'thirsty' | 'eating' | 'drinking';
   // He wears the apron when he serves and a napkin when he is the customer.
   outfit?: 'apron' | 'napkin' | 'none';
+  // The garden's moves set his arms and eyes; GardenArt animates the rest.
+  move?: Move;
   className?: string;
 }) {
   const needsSomething = expression === 'hungry' || expression === 'thirsty';
-  const content = happy || expression === 'eating' || expression === 'drinking';
+  const content =
+    happy || expression === 'eating' || expression === 'drinking' || (!!move && move !== 'sleep');
+  const armsUp = move === 'jump' || move === 'dance';
+  const armsOut = serving || move === 'turn';
+  const leftArm = armsOut
+    ? 'M93 184C65 180 54 205 33 201C10 196 10 220 32 225C69 239 96 227 114 229'
+    : armsUp
+      ? 'M95 190c-26-6-39-45-61-30-23 17 12 65 46 67'
+      : 'M93 184c-38 24-44 76-27 83 24 10 42-23 48-38';
+  const rightArm = armsOut
+    ? 'M225 184C255 180 266 205 287 201C310 196 310 220 288 225C251 239 224 227 206 229'
+    : armsUp || waving || move === 'run'
+      ? 'M225 190c26-6 39-45 61-30 23 17-12 65-46 67'
+      : 'M225 184c38 24 44 76 27 83-24 10-42-23-48-38';
   return (
     <svg className={className} viewBox="0 0 320 350" aria-hidden="true">
       <g fill="#B47D4F">
         <ellipse cx="105" cy="321" rx="43" ry="24" />
         <ellipse cx="218" cy="321" rx="43" ry="24" />
       </g>
+      <path className={move ? 'milo-left-arm' : undefined} d={leftArm} fill="#C18B58" />
       <path
-        d={
-          serving
-            ? 'M93 184C65 180 54 205 33 201C10 196 10 220 32 225C69 239 96 227 114 229'
-            : 'M93 184c-38 24-44 76-27 83 24 10 42-23 48-38'
-        }
-        fill="#C18B58"
-      />
-      <path
-        className={waving && !serving ? 'milo-raised-paw' : undefined}
-        d={
-          serving
-            ? 'M225 184C255 180 266 205 287 201C310 196 310 220 288 225C251 239 224 227 206 229'
-            : waving
-              ? 'M225 190c26-6 39-45 61-30 23 17-12 65-46 67'
-              : 'M225 184c38 24 44 76 27 83-24 10-42-23-48-38'
-        }
+        className={move ? 'milo-right-arm' : waving && !serving ? 'milo-raised-paw' : undefined}
+        d={rightArm}
         fill="#C18B58"
       />
       <path d="M88 199c5-23 29-43 72-43s68 20 73 43l16 99c-36 32-140 32-177 0Z" fill="#C18B58" />
@@ -236,7 +240,11 @@ export function Milo({
       <circle cx="246" cy="61" r="20" fill="#DEB78B" />
       <path d="M56 113c0-58 47-89 104-89s105 32 105 89c0 62-43 97-105 97S56 175 56 113" fill="#C18B58" />
       <path d="M100 146c0-26 29-43 61-43s60 17 60 43-27 47-60 47-61-21-61-47" fill="#E8C7A0" />
-      {content ? (
+      {move === 'sleep' ? (
+        <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
+          <path d="M97 104q10 9 20 0M205 104q10 9 20 0" />
+        </g>
+      ) : content ? (
         <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
           <path d="M97 108q10-12 20 0M205 108q10-12 20 0" />
         </g>

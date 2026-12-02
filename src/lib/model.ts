@@ -1,6 +1,7 @@
 import type { Action, ActivityId, Food, Trial } from '../content/week1';
 import { phrase } from '../content/week1';
 import type { ServiceAnswer, ServiceScene, ServiceTurn } from '../content/session3';
+import type { Mime, MoveTurn } from '../content/garden';
 export type PerformedAction = Action | 'tap' | 'incomplete';
 export type Attempt = {
   kind: 'attempt';
@@ -50,6 +51,9 @@ export type Engagement = {
   resetId?: string;
   trials?: Trial[];
   serviceTurns?: ServiceTurn[];
+  moveTurns?: MoveTurn[];
+  // Garden chapter 1's listening game: what she heard and which figure she chose.
+  moveResponse?: { phrase: string; target: Mime; answer: Mime; correct: boolean; assisted: boolean };
   listening?: {
     phrase: string;
     targetScene: ServiceScene;

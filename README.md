@@ -1,6 +1,6 @@
 # Le monde de Milo
 
-A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. Chapters 1–3, the café theme, are playable with prepared Milo narration.
+A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. The three café chapters and the garden's first chapter are playable, with prepared voices for Milo, a narrator and the mouse.
 
 React + TypeScript + Vite, packaged for iPad with Capacitor. The English parent dashboard runs in the same project at `#/parent`; the child app never displays accuracy scores. Supabase optionally connects the iPad and web dashboard. Without configuration, each device has its own local records, with no fake sample progress.
 
@@ -20,11 +20,11 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
 | 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (live, with the parent’s dashboard) | Pas mon fromage ! |
 
-The home screen has two places, each with its own scene and chapters, side by side: she slides from one to the other, or taps a place's name. The three chapters above are **the café**. **The garden** is the second theme, about moving and the body; its four chapters are shown grey, marked *Bientôt*, and cannot be opened until each one is built:
+The home screen has two places, each with its own scene and chapters, side by side: she slides from one to the other, or taps a place's name. The three chapters above are **the café**. **The garden** is the second theme, about moving and the body. Chapter 1 is playable; the others are shown grey, marked *Bientôt*, and cannot be opened until each one is built:
 
-| Garden chapter | Planned language | Game with the parent |
+| Garden chapter | Language | Game with the parent |
 |---|---|---|
-| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors* | Speaking: Milo moves, a narrator asks *Que fait Milo ?*, she answers *Milo danse.* |
+| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors*; *Milo saute*, *Je saute* | *Que fait Milo ?* (live): Milo moves, the narrator asks, she answers *Milo danse.* Story: *Dors, petite souris !* |
 | 2 · De la tête aux pieds | *La tête, le nez, la main, le pied, le ventre* | Speaking, still to be designed |
 | 3 · Touche ton nez ! | The moves and the body together: *Jacques a dit : touche ton nez !* | Jacques a dit, the iPad put down |
 | 4 · Le pique-nique | Nothing new: the garden and café language together | — |
@@ -36,6 +36,7 @@ Numbers are left for a later theme.
 - **Chapter 1:** Stage 1 only shows (tap), Stage 2 only gives (drag to Milo), Stage 3 mixes both, so the noun alone never gives the answer.
 - **Chapter 2:** Milo says what he has and what he would like. The child taps what Milo has under the cloth and drags him what he asks for. Both foods of a pair appear in both roles and both sentence orders. Stage 2 introduces milk and cheese with the three request forms; Stage 3 uses all six foods.
 - **Chapter 3:** Stage 1 (*Faim ou soif ?*) gives Milo food or a drink to match what he says. Stage 2 (*Que fait Milo ?*) picks the picture that matches. Stage 3 (*Le dernier service*) combines a picture with a show, give or *Je voudrais* request.
+- **Garden chapter 1 (*La danse de Milo*):** Stage 1 (*Fais bouger Milo*) is an order from the narrator (*Saute !*) and two pictures of Milo. Stage 2 (*Qui fait quoi ?*) is a sentence (*La souris danse.*) and four pictures: Milo and the mouse each doing the same two moves, so only who and what together give the answer. Stage 3 (*La grande danse*) mixes both. The one who moved then says it (*Oui ! Je saute !*).
 
 **Speaking games** are always played with an adult, who is the only judge of what was said. There is no microphone, recording or automatic speech assessment.
 
@@ -44,15 +45,19 @@ Numbers are left for a later theme.
   - *Part 1, she is the waiter.* Three customers arrive: Milo hungry, Milo thirsty, then the mouse from the story. Each says *J’ai faim* or *J’ai soif*; the child offers something (*Tu veux du pain ?*) and the parent taps what she offered. A customer who is offered the wrong kind says *Non, merci* and she tries again; the mouse refuses everything except cheese. On *Oui, s’il te plaît* the customer eats or drinks and the leftover goes to the tray.
   - *Part 2, « On échange ! »* The game switches by itself and Milo becomes the waiter. He asks *Tu as faim ou tu as soif ?*, brings something of the right kind (*Tu veux… ?*), and once it is on her plate asks *Que fais-tu ?* She answers each question: *J’ai faim / J’ai soif*, *Oui, s’il te plaît / Non, merci*, *Je mange / Je bois*. About one offer in seven (15%) is a joke: a shoe when she is hungry, a glass of sock juice when she is thirsty. If she accepts it she tastes it, Milo says *Berk !*, it is thrown away, and it does not count as one of her three snacks.
 
-Observations from both games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
+- **Que fait Milo ? (Garden chapter 1)** is played live the same way. Milo does one of the five moves on the iPad, the narrator asks *Que fait Milo ?*, and she answers *Milo saute.* The parent taps the move she said; the move Milo is doing has a tick. If she names another move, Milo does his again and says it (*Regarde ! Je saute !*) and she tries again. Three moves end the game.
 
-**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. The stories for Chapters 2 and 3 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
+**Hints come from a narrator**, a third voice who talks to the child from off-stage; her words appear in a dashed box rather than a character's bubble. In every speaking game, *Give a starter* plays her starter (*Je voudrais…*, *J’ai…*, *Tu veux… ?*, *Milo…*) and *Play the whole phrase* her whole model of the child's line. Milo and the mouse only speak as themselves.
+
+Observations from all three games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
+
+**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *Dors, petite souris !*, Milo wants to sleep and the mouse keeps him awake by dancing, jumping, spinning and running, until a glass of milk sends them both to sleep; the narrator tells it. The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
 
 ### Screen-free parent lesson
 
 Open **Parents → Session 2 · Lesson plan** for a printable, fully screen-free, approximately 25-minute plan with exact parent/Milo prompts, expected responses and support. The detailed script is in [docs/session-2.md](docs/session-2.md), with a [two-page printable PDF](public/guides/milo-lesson-2-screen-free.pdf) also downloadable from the parent plan. The lesson uses only the teddy and food props; the app games are separate optional activities. Only Session 2 has a written plan so far.
 
-**Current voice: Milo - On compte (VoxCPM2).** All three chapters have prepared clips. Generation, reference and validation notes: [docs/tts-workflow.md](docs/tts-workflow.md).
+**Voices: Milo - On compte, La maîtresse enjouée (the narrator) and the mouse, all VoxCPM2.** Every playable chapter has prepared clips. Generation, reference and validation notes: [docs/tts-workflow.md](docs/tts-workflow.md).
 
 ## Run locally
 
@@ -135,12 +140,12 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Shuffled layouts and balanced trials in every listening game, so position or the noun alone cannot solve a turn. Objects activate when speech starts, allowing answers before narration ends.
 - Guided opening, audio replay, fading visual help and forgiving retries. Help stays attached to the whole trial so a successful guided retry is never reported as independent.
 - Six foods: apple, banana, bread and water from Chapter 1; milk and cheese from Chapter 2.
-- Two live speaking games across the iPad and the parent dashboard, both parent-observed.
-- Three narrated stories with manual page turns, optional autoplay and replay, with no quiz. Éva’s name appears only in the greeting and farewell.
+- Three live speaking games across the iPad and the parent dashboard, all parent-observed.
+- Four narrated stories with manual page turns, optional autoplay and replay, with no quiz. Éva’s name appears only in the greeting and farewell.
 - Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
 - Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
 - Local progress with optional duplicate-safe cloud sync.
-- Locally bundled Delius and Nunito fonts, 164 offline Milo voice MP3s, nine lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the mouse has a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
+- Locally bundled Delius and Nunito fonts, 179 offline Milo voice MP3s, 47 narrator lines, 17 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
 
 The web build is currently a browser app, not an offline-installable PWA: native iOS bundles its content for offline use. A service worker and web install manifest can be added separately. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
@@ -157,11 +162,13 @@ The web build is currently a browser app, not an offline-installable PWA: native
 
 The current audio uses the parent-selected synthetic **Milo - On compte** voice with VoxCPM2. The supplied `~/bin/milo` helper sends text to the parent’s generation machine and copies a WAV back. No model or GPU is needed on the Mac for generation. Its private connection instructions are saved locally.
 
-The catalog now holds 164 Milo clips across the three chapters, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
+The catalog now holds 179 Milo clips, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
 
 `public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript.
 
 The mouse in the Chapter 3 story has her own synthetic voice, **La souris — coquine et pétillante**. It was designed once with VoxCPM2 from a written description, and that one reference recording and its transcript are reused for each of her nine lines, the same way Milo’s lines continue from his reference. Her voice is pinned in `catalog.json` as `mouseVoice`; her transcripts live in the catalog, so `phrases.json` stays Milo’s alone. A second candidate, *douce et maligne*, was recorded at the same time and is kept with the raw audio in case it is preferred. The voice was first picked from pitch measurements; the parent then listened to both and approved it on 30 November 2026. Milo’s three lines for that story were staged from `scripts/mouse-story-corpus.json`, and his eight lines for the Chapter 3 speaking game from `scripts/service-speaking-corpus.json`. Heard next to Milo, her designed voice was too close to his, so each of her recordings is passed through `scripts/mouse-voice.py`: four semitones higher, 8% faster and about 3 dB louder than Milo. Use that script for any new mouse line. A story line whose clip is not in the catalog yet is shown without sound. Playback uses hashes in its URLs so existing installations receive refreshed clips. Generic and named packs remain separate whole utterances; routine prompts avoid repeatedly using Éva’s name.
+
+The narrator, **La maîtresse enjouée**, was designed the same way on 2 December 2026 (a bright, encouraging primary-school teacher) and chosen by the parent by ear from three candidates. Her voice is pinned in `catalog.json` as `narratorVoice`, her transcripts are in the catalog, and her lines are listed in `scripts/narrator-corpus.json`. Garden chapter 1's Milo and mouse lines are in `scripts/garden-corpus.json` and `scripts/garden-mouse-corpus.json`.
 
 `scripts/generate-milo-audio.py --corpus <texts.json> --output <staging-folder>` stages clips using the installed helper, or a validated WAV cache with `--seed-cache`. Keep the raw WAVs and previous assets, validate the staged MP3s, then promote them and run `npm run ios:sync`. The older `generate-audio.py` uses Edge voices and is retained as a legacy alternative; it is not the current voice pipeline.
 
