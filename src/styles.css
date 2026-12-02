@@ -2155,7 +2155,8 @@ tbody tr:last-child td {
   .chapter-journey {
     margin-top: 55px;
   }
-  .chapter-list {
+  .chapter-list,
+  .chapter-list.chapters-4 {
     grid-template-columns: 1fr 1fr;
     gap: 23px 13px;
   }
@@ -2523,9 +2524,53 @@ tbody tr:last-child td {
   margin: 0 0 0 auto;
   white-space: nowrap;
 }
-.chapter-tile:disabled {
+.chapter-tile.upcoming {
+  opacity: 0.78;
+}
+/* The places of Milo's world, above the scene of the one being shown. */
+.place-switch {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 18px;
+}
+.place-switch button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 20px 6px 10px;
+  background: #e2f0ed;
+  border: 2px solid #6d929d;
+  border-radius: 26px;
+  font:
+    19px Delius,
+    cursive;
+}
+.place-switch button svg {
+  width: 38px;
+  height: 38px;
+}
+.place-switch button[aria-selected='true'] {
+  background: var(--yellow);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 #6d929d70;
+}
+.chapter-list.chapters-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.chapter-list.chapters-4 .chapter-tile {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+/* A chapter that is still being made: its cards say what is coming. */
+.upcoming-cards .game-choice {
+  opacity: 0.72;
   cursor: default;
-  opacity: 0.68;
+}
+.upcoming-cards .choice-start {
+  background: #eaf2ec;
+  color: var(--ink);
 }
 .gesture-demo.show {
   animation: tap-at-food 2.5s infinite;

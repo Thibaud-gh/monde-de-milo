@@ -1,11 +1,12 @@
 import { MusicButton } from './MusicButton';
-import { chapters } from '../content/chapters';
+import { chapterNumber, chapters } from '../content/chapters';
 import { activityState, gameStage, stageActivities, stageCompletions } from '../lib/progression';
 import type { GameKind } from '../lib/progression';
 import type { ActivityId } from '../content/week1';
 import { useProgress } from '../lib/store';
 import { BookArt, FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
+import { ChapterArt } from './ThemeArt';
 export function Chapter({
   index,
   onHome,
@@ -32,7 +33,7 @@ export function Chapter({
         <button className="round" onClick={onHome} aria-label="Tous les chapitres">
           <Icon name="left" />
         </button>
-        <span>Chapitre {index + 1}</span>
+        <span>Chapitre {chapterNumber(index)}</span>
         <div className="chapter-header-actions">
           <MusicButton />
           {chapter.available && (
@@ -133,12 +134,51 @@ export function Chapter({
           )}
         </div>
       ) : (
-        <p className="coming-soon">Milo prépare de nouvelles aventures. À bientôt !</p>
+        <>
+          <p className="coming-soon">Milo prépare ce chapitre. À bientôt !</p>
+          <div className={`game-choices chapter-card-grid upcoming-cards ${cards === 2 ? 'two-cards' : ''}`}>
+            {[
+              ...games.map(game => ({
+                label: game.kind === 'speaking' ? 'Avec un adulte' : 'Comprendre',
+                title: game.title,
+                text: game.description,
+                style: game.kind === 'speaking' ? 'give' : 'find',
+                icon: game.kind === 'speaking' ? ('parent' as const) : ('hand' as const),
+              })),
+              ...(chapter.story
+                ? [
+                    {
+                      label: 'L’histoire',
+                      title: chapter.story.title,
+                      text: chapter.story.teaser,
+                      style: 'mission story-card',
+                      icon: 'book' as const,
+                    },
+                  ]
+                : []),
+            ].map(card => (
+              <div key={card.title} className={`game-choice game-choice-${card.style}`} aria-disabled="true">
+                <span className="choice-label">{card.label}</span>
+                <div className="choice-picture">
+                  <ChapterArt picture={chapter.picture} />
+                  <span>
+                    <Icon name={card.icon} size={30} />
+                  </span>
+                </div>
+                <strong>{card.title}</strong>
+                <small>{card.text}</small>
+                <span className="choice-start">Bientôt</span>
+              </div>
+            ))}
+          </div>
+        </>
       )}
-      <footer className="home-footer">
-        <span className="little-dash" /> À l’étape 3, le jeu d’écoute se rejoue à volonté.{' '}
-        <span className="little-dash" />
-      </footer>
+      {chapter.available && (
+        <footer className="home-footer">
+          <span className="little-dash" /> À l’étape 3, le jeu d’écoute se rejoue à volonté.{' '}
+          <span className="little-dash" />
+        </footer>
+      )}
     </main>
   );
 }
