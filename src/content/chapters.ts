@@ -7,16 +7,16 @@ import type { ActivityId, Food } from './week1';
 export type ThemeId = 'cafe' | 'garden';
 export const themes: { id: ThemeId; place: string; tagline: string }[] = [
   { id: 'cafe', place: 'Le café', tagline: 'Un petit café, de grandes découvertes.' },
-  { id: 'garden', place: 'Le jardin', tagline: 'On saute, on danse, on compte !' },
+  { id: 'garden', place: 'Le jardin', tagline: 'On saute, on danse, on joue !' },
 ];
-export type ChapterPicture = Food | 'ball' | 'bear' | 'numbers' | 'picnic';
+export type ChapterPicture = Food | 'ball' | 'bear' | 'bubble' | 'picnic';
 
 export type ChapterContent = {
   id: string;
   theme: ThemeId;
   title: string;
   subtitle: string;
-  // An unavailable chapter can be opened to see what is coming, but not played.
+  // An unavailable chapter is shown grey on the home screen and cannot be opened.
   available: boolean;
   picture: ChapterPicture;
   // Shown on the home tile and at the top of the chapter.
@@ -75,7 +75,7 @@ export const chapters: ChapterContent[] = [
     },
     story: { title: 'Pas mon fromage !', teaser: 'Une petite souris arrive au café…' },
   },
-  // The garden: moving, the body and counting. Its chapters are still being made.
+  // The garden: moving and the body. Its chapters are still being made.
   {
     id: 'bouge',
     theme: 'garden',
@@ -86,7 +86,7 @@ export const chapters: ChapterContent[] = [
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
     listening: { title: 'La danse de Milo', description: 'Écoute, puis fais bouger Milo.' },
-    speaking: { title: 'Saute, Milo !', description: 'Bouge avec Milo. Puis c’est toi qui commandes !' },
+    speaking: { title: 'Bouge comme Milo !', description: 'Pose la tablette, lève-toi et bouge avec Milo !' },
     story: { title: 'Dors, petite souris !', teaser: 'Milo veut dormir, mais la souris danse…' },
   },
   {
@@ -106,16 +106,16 @@ export const chapters: ChapterContent[] = [
     story: { title: 'Cache-cache au café', teaser: 'Un pied, une main… Qui se cache ?' },
   },
   {
-    id: 'compte',
+    id: 'jacques',
     theme: 'garden',
-    title: 'Un, deux, trois !',
-    subtitle: 'Saute trois fois !',
+    title: 'Jacques a dit !',
+    subtitle: 'Saute ! Touche ton nez !',
     available: false,
-    picture: 'numbers',
+    picture: 'bubble',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
-    listening: { title: 'Compte avec Milo', description: 'Écoute et compte : un, deux, trois…' },
-    speaking: { title: 'Combien de fois ?', description: 'Dis combien de fois, et compte avec Milo.' },
+    listening: { title: 'Écoute bien !', description: 'Écoute Milo : saute, tourne, touche ta tête…' },
+    speaking: { title: 'Jacques a dit', description: 'Pose la tablette. Bouge seulement si Jacques a dit !' },
     story: { title: 'Un, deux, trois, soleil !', teaser: 'La souris avance sans bruit…' },
   },
   {
@@ -129,7 +129,7 @@ export const chapters: ChapterContent[] = [
     welcome: 'Deux jeux et une histoire',
     listening: {
       title: 'Le panier du pique-nique',
-      description: 'Écoute Milo : bouge, compte et sers le goûter.',
+      description: 'Écoute Milo : bouge, puis sers le goûter.',
     },
     speaking: { title: 'Le grand jeu', description: 'Tous les mots que tu connais, avec Milo.' },
     story: { title: 'Reviens, petite souris !', teaser: 'La souris part avec le pique-nique…' },

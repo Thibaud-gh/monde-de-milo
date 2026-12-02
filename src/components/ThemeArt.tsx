@@ -159,26 +159,26 @@ export function ChapterArt({ picture }: { picture: ChapterPicture }) {
           <circle cx="107" cy="116" r="15" fill="#B47D4F" />
         </>
       )}
-      {picture === 'numbers' &&
-        [
-          [22, 96, '#D9534F', '1', -6],
-          [66, 40, '#F8D767', '2', 5],
-          [104, 100, '#6D929D', '3', -3],
-        ].map(([x, y, colour, label, turn]) => (
-          <g key={label} transform={`rotate(${turn} ${(x as number) + 28} ${(y as number) + 28})`}>
-            <rect x={x} y={y} width="58" height="58" rx="9" fill={colour as string} />
-            <text
-              x={(x as number) + 29}
-              y={(y as number) + 43}
-              textAnchor="middle"
-              fontFamily="Delius, cursive"
-              fontSize="40"
-              fill="#263B59"
-            >
-              {label}
-            </text>
-          </g>
-        ))}
+      {/* What Jacques said: a speech bubble, with someone already jumping. */}
+      {picture === 'bubble' && (
+        <>
+          <path
+            d="M34 30h112q16 0 16 16v58q0 16-16 16H88l-36 34 8-34H34q-16 0-16-16V46q0-16 16-16Z"
+            fill="#F8D767"
+            stroke="#365878"
+            strokeWidth="6"
+            strokeLinejoin="round"
+          />
+          <path d="M90 50v30" stroke="#263B59" strokeWidth="11" strokeLinecap="round" />
+          <circle cx="90" cy="100" r="6.5" fill="#263B59" />
+          <path
+            d="M120 150q8-10 16 0m10-14q10-8 16 4"
+            stroke="#9DB2C1"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
     </svg>
   );
 }
