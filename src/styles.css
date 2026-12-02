@@ -5144,3 +5144,363 @@ tbody tr:last-child td {
     visibility: hidden;
   }
 }
+
+/* ---------- The garden: Milo and the mouse moving ---------- */
+.garden-figure {
+  display: block;
+  overflow: visible;
+}
+.garden-move,
+.garden-shadow,
+.garden-notes,
+.garden-zzz,
+.garden-speed {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.garden-move-jump {
+  animation: garden-jump 0.9s ease-in-out infinite;
+}
+.garden-shadow-jump {
+  transform-origin: 50% 50%;
+  animation: garden-jump-shadow 0.9s ease-in-out infinite;
+}
+.garden-move-dance {
+  animation: garden-dance 1s ease-in-out infinite alternate;
+}
+.garden-notes {
+  animation: garden-float 1.6s ease-in-out infinite;
+}
+.garden-move-turn {
+  transform-origin: 50% 50%;
+  animation: garden-turn 1.8s linear infinite;
+}
+.garden-move-run {
+  animation: garden-run 0.36s ease-in-out infinite alternate;
+}
+.garden-speed {
+  animation: garden-speed 0.36s ease-in-out infinite alternate;
+}
+.garden-move-sleep {
+  animation: garden-breathe 2.6s ease-in-out infinite;
+}
+.garden-zzz {
+  animation: garden-float 2.6s ease-in-out infinite;
+}
+.garden-still .garden-move,
+.garden-still .garden-shadow,
+.garden-still .garden-notes,
+.garden-still .garden-zzz,
+.garden-still .garden-speed {
+  animation: none;
+}
+/* A still card still has to read: the jump floats, the dance leans, the sleeper tilts. */
+.garden-still .garden-move-jump {
+  transform: translateY(-34px);
+}
+.garden-still .garden-move-dance {
+  transform: rotate(-7deg);
+}
+.garden-still .garden-move-run {
+  transform: rotate(-6deg);
+}
+.garden-still .garden-move-sleep {
+  transform: rotate(-5deg);
+}
+@keyframes garden-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  15% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-70px) scale(0.98, 1.03);
+  }
+  85% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes garden-jump-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.16;
+  }
+}
+@keyframes garden-dance {
+  from {
+    transform: rotate(-9deg) translateX(-8px);
+  }
+  to {
+    transform: rotate(9deg) translateX(8px);
+  }
+}
+@keyframes garden-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-14px);
+    opacity: 0.7;
+  }
+}
+@keyframes garden-turn {
+  0% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(0.08);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  75% {
+    transform: scaleX(0.08);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes garden-run {
+  from {
+    transform: translate(-6px, 0) rotate(-7deg);
+  }
+  to {
+    transform: translate(6px, -16px) rotate(-4deg);
+  }
+}
+@keyframes garden-speed {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(14px);
+    opacity: 0.5;
+  }
+}
+@keyframes garden-breathe {
+  0%,
+  100% {
+    transform: rotate(-5deg) scale(1, 1);
+  }
+  50% {
+    transform: rotate(-5deg) scale(1.02, 1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-move,
+  .garden-shadow,
+  .garden-notes,
+  .garden-zzz,
+  .garden-speed {
+    animation: none !important;
+  }
+}
+
+/* ---------- Garden chapter 1's listening game ---------- */
+.garden-game {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 18px;
+  background: linear-gradient(#cce5ea 0 55%, #b8cda8 55% 100%);
+}
+.garden-game .game-header {
+  min-height: 88px;
+  height: auto;
+}
+.garden-stage {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding: 8px 16px 0;
+}
+.garden-stage > .garden-figure,
+.garden-waiting {
+  width: auto;
+  height: min(40dvh, 360px);
+}
+.garden-waiting {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4%;
+}
+.garden-waiting-milo {
+  height: 100%;
+  width: auto;
+}
+.garden-waiting-mouse {
+  height: 52%;
+  width: auto;
+}
+.garden-star {
+  animation: garden-star-in 0.35s ease-out;
+}
+@keyframes garden-star-in {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+.garden-choices {
+  display: grid;
+  grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr));
+  gap: 14px;
+  width: min(100% - 32px, 760px);
+  margin: 12px auto 0;
+}
+.garden-choices-3 {
+  --cards: 3;
+}
+.garden-choices-4 {
+  --cards: 4;
+}
+.garden-choices button {
+  padding: 8px 6px 4px;
+  border: 3px solid #a9c2ca;
+  border-radius: 20px;
+  background: #f5f7ef;
+}
+.garden-choices button:disabled {
+  opacity: 1;
+}
+.garden-choices button > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26dvh;
+  pointer-events: none;
+}
+.garden-choices button[data-result='correct'] {
+  border-color: #4b7944;
+  background: #e4f0d9;
+}
+.garden-choices button[data-result='wrong'] {
+  border-color: #ae5141;
+  background: #fce1d6;
+}
+.garden-completion-figure {
+  width: min(52vw, 260px);
+  height: auto;
+}
+@media (max-width: 600px) {
+  .garden-choices-4 {
+    --cards: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-star {
+    animation: none;
+  }
+}
+
+/* ---------- « Que fait Milo ? »: the garden's live speaking game ---------- */
+.garden-speaking {
+  min-height: 100dvh;
+  background: linear-gradient(#cce5ea 0 58%, #b8cda8 58% 100%);
+}
+.garden-stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  color: #9db2c1;
+}
+.garden-stars .earned {
+  color: #ba8821;
+}
+.garden-stars .earned svg {
+  fill: #f8d767;
+}
+/* The narrator speaks from off-stage, so her words are not in anyone's bubble. */
+.narrator-line {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 10px auto 0;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: #fff9ed;
+  border: 2px dashed #9db2c1;
+  color: var(--ink);
+  font:
+    italic clamp(20px, 2.8vw, 30px) Delius,
+    cursive;
+  text-align: center;
+}
+.garden-speaking-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 6px 16px;
+}
+.garden-speaking-stage > .garden-figure {
+  width: auto;
+  height: min(46dvh, 420px);
+}
+.garden-milo-says {
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 22px;
+}
+.garden-milo-says p {
+  margin: 0;
+  font:
+    clamp(22px, 3vw, 32px) Delius,
+    cursive;
+}
+.garden-speaking > .cafe-speaking-turn {
+  align-self: center;
+  margin: 8px auto 0;
+}
+.garden-proud {
+  filter: drop-shadow(0 0 18px #f8d767);
+}
+.garden-speaking-finale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+}
+.garden-speaking-finale > .garden-figure {
+  width: min(44vw, 300px);
+  height: auto;
+}
+@media (max-width: 700px) {
+  .garden-speaking-stage {
+    flex-direction: column;
+  }
+}
+.cafe-parent-moves svg.garden-figure {
+  width: 56px;
+  height: 70px;
+}
+.garden-night .garden-zzz,
+.garden-night .garden-notes {
+  fill: #fff4c6;
+}
+.garden-night .garden-notes path {
+  stroke: #fff4c6;
+}
+.garden-night .garden-speed,
+.garden-night .garden-swirl,
+.garden-night .garden-hop-marks {
+  stroke: #cfe0e8;
+}

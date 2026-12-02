@@ -101,12 +101,13 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
     const turn = latest.current;
     if (turn.phase === 'finished') return;
     const having = turn.phase === 'have';
+    // Milo asks; a hint is the narrator's, who models what she could say.
     const id = turn.hintFood
-      ? (having ? 'cafe-have-' : 's2-request-') + turn.hintFood
+      ? (having ? 'narrator-have-' : 'narrator-want-') + turn.hintFood
       : turn.hints === 1
         ? having
-          ? 'cafe-have-starter'
-          : 's2-starter'
+          ? 'narrator-have-starter'
+          : 'narrator-want-starter'
         : having
           ? 'cafe-have-question'
           : 's2-question';
@@ -302,6 +303,11 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
           Touche ici pour réécouter Milo.
         </button>
       )}
+      {hint && !cafe.serving && !cafe.praising && (
+        <p className="narrator-line" aria-live="polite">
+          {hint}
+        </p>
+      )}
       <div className="cafe-speaking-table">
         <Milo
           happy={having}
@@ -320,7 +326,9 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
                 ? narrationFor(cheers[cafe.round - 1]).text
                 : cafe.serving
                   ? 'Voilà !'
-                  : (hint ?? (having ? haveQuestion : orderQuestion))}
+                  : having
+                    ? haveQuestion
+                    : orderQuestion}
             </p>
           </div>
           {!having && (

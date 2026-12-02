@@ -13,12 +13,15 @@ import {
   type ServiceAnswer,
   type ServiceState,
 } from '../lib/liveService';
+import { allMoves, describe, type Move } from '../content/garden';
+import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/liveMoves';
 import { FoodArt } from './Art';
+import { MoveFigure } from './GardenArt';
 import { Icon } from './Icon';
 import { ServingArt } from './OddArt';
 
 // What the parent heard: the food, the need or the answer, depending on the turn.
-type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer };
+type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer; move?: Move };
 
 // How a tap on what she said is counted. One tap does it: the parent changes this first
 // only when she needed help, or to hear the whole phrase instead.
@@ -303,18 +306,86 @@ function ServiceControls({
   );
 }
 
+// Garden chapter 1: Milo does a move and she says what he is doing.
+function MovesControls({
+  game,
+  onAction,
+  disabled,
+}: {
+  game: MovesState;
+  onAction: (action: CafeAction, heard?: Heard) => void;
+  disabled: boolean;
+}) {
+  const [mode, setMode] = useState<Mode>('approve');
+  const doing = currentMove(game);
+  const modelling = mode === 'hint';
+  return (
+    <>
+      <p>
+        <strong>
+          Move {game.round} of {moveRounds} · Milo is doing{' '}
+          <span lang="fr">« {describe({ who: 'milo', move: doing })} »</span>
+        </strong>
+      </p>
+      <p>
+        The narrator asks <span lang="fr">« Que fait Milo ? »</span>{' '}
+        {modelling
+          ? 'Tap the move whose sentence the narrator should say.'
+          : 'Tap the move she says. If it is not his, Milo shows his move again and she tries once more.'}
+      </p>
+      {game.said && (
+        <p>
+          She said <span lang="fr">« {describe({ who: 'milo', move: game.said })} »</span>; Milo showed his
+          move again.
+        </p>
+      )}
+      <div
+        className={`cafe-parent-menu cafe-parent-moves${modelling ? ' modelling' : ''}`}
+        role="group"
+        aria-label={modelling ? 'Choose the sentence to play' : 'What she said'}
+      >
+        {allMoves.map(move => (
+          <button
+            key={move}
+            className={move === doing ? 'accepted' : undefined}
+            disabled={disabled}
+            lang="fr"
+            onClick={() => {
+              onAction(mode, { move });
+              setMode('approve');
+            }}
+          >
+            <MoveFigure who="milo" move={move} still />
+            <span>{describe({ who: 'milo', move })}</span>
+            {move === doing && <Icon name="check" size={16} />}
+          </button>
+        ))}
+      </div>
+      <TapOptions
+        mode={mode}
+        onMode={setMode}
+        hints={game.hints}
+        starter
+        onStarter={() => onAction('hint')}
+        disabled={disabled}
+      />
+    </>
+  );
+}
+
 type ResponseTimes = { screen?: number; sound?: number };
-type LiveGame = CafeState | ServiceState;
+type LiveGame = CafeState | ServiceState | MovesState;
 function reacting(game: LiveGame) {
   return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
 }
 
 const liveGames = [
-  { title: 'Le petit café', where: 'Chapter 2 · she orders and says what she has' },
-  { title: 'À toi de servir !', where: 'Chapter 3 · she serves, then you swap' },
+  { title: 'Le petit café', where: 'Café chapter 2 · she orders and says what she has' },
+  { title: 'À toi de servir !', where: 'Café chapter 3 · she serves, then you swap' },
+  { title: 'Que fait Milo ?', where: 'Garden chapter 1 · Milo moves, she says what he does' },
 ];
 function playing(game: LiveGame) {
-  return liveGames['game' in game ? 1 : 0];
+  return liveGames['game' in game ? (game.game === 'moves' ? 2 : 1) : 0];
 }
 
 export function LiveCafeControls({ owner }: { owner: string }) {
@@ -329,7 +400,7 @@ export function LiveCafeControls({ owner }: { owner: string }) {
 
   const { status, send } = useCafeChannel(owner, (event, payload) => {
     if (event === 'cafe-open') void send('request-state', {});
-    if (event === 'state' && (isCafeState(payload) || isServiceState(payload))) {
+    if (event === 'state' && (isCafeState(payload) || isServiceState(payload) || isMovesState(payload))) {
       const previous = activeCafe.current;
       if (previous?.id === payload.id && payload.version < previous.version) return;
       activeCafe.current = payload;
@@ -418,7 +489,7 @@ export function LiveCafeControls({ owner }: { owner: string }) {
     <section className="dashboard-section live-cafe-controls">
       <h2>Live speaking games</h2>
       <p>
-        Both speaking games are run from here. Open one on the iPad, signed in with the same parent account,
+        Every speaking game is run from here. Open one on the iPad, signed in with the same parent account,
         and its controls appear below. Keep this page open while you play.
       </p>
       <ul className="live-games">
@@ -436,7 +507,7 @@ export function LiveCafeControls({ owner }: { owner: string }) {
             ? 'Connecting…'
             : cafe
               ? `iPad connected · ${playing(cafe).title}`
-              : 'Waiting for the iPad… Open either game there.'}
+              : 'Waiting for the iPad… Open any of these games there.'}
       </div>
       {status === 'connected' &&
         cafe &&
@@ -444,7 +515,14 @@ export function LiveCafeControls({ owner }: { owner: string }) {
           <p>The game is complete.</p>
         ) : (
           <>
-            {'game' in cafe ? (
+            {'game' in cafe && cafe.game === 'moves' ? (
+              <MovesControls
+                key={`${cafe.id}:${cafe.round}:${cafe.said}`}
+                game={cafe}
+                onAction={act}
+                disabled={pending || reacting(cafe)}
+              />
+            ) : 'game' in cafe ? (
               <ServiceControls
                 key={`${cafe.id}:${cafe.part}:${cafe.round}:${cafe.phase}:${cafe.declined.length}`}
                 cafe={cafe}

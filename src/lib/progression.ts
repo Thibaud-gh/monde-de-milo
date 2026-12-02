@@ -1,3 +1,4 @@
+import { chapters } from '../content/chapters';
 import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
 export type GameKind = 'understanding' | 'speaking';
@@ -17,6 +18,9 @@ export function activityKey(chapter: number, activity: ActivityId, kind?: GameKi
   // Preserve the identifiers already stored by Chapter 1 on existing devices.
   if (chapter === 0) return activity;
   if (chapter === 2) return `chapter-3:${kind ?? 'understanding'}:${activity}`;
+  // The garden's chapters are stored under their own names.
+  if (chapters[chapter]?.theme === 'garden')
+    return `${chapters[chapter].id}:${kind ?? 'understanding'}:${activity}`;
   // Revised curriculum has different objectives. Retain old events as history,
   // but do not count the previous food-matching game as have/want learning.
   return kind === 'understanding'
@@ -65,6 +69,9 @@ export function checkpoint(events: LearningEvent[], chapter: number, activity: A
 export function serviceCheckpoint(events: LearningEvent[], activity: ActivityId) {
   return savedTurns(events, 2, activity, 'understanding', payload => payload.serviceTurns);
 }
+export function moveCheckpoint(events: LearningEvent[], chapter: number, activity: ActivityId) {
+  return savedTurns(events, chapter, activity, 'understanding', payload => payload.moveTurns);
+}
 function savedTurns<T>(
   events: LearningEvent[],
   chapter: number,
@@ -98,15 +105,17 @@ export function activityState(
   activity: ActivityId,
   kind?: GameKind,
 ): ActivityState {
-  if ((chapter === 1 || chapter === 2) && kind === 'speaking')
-    return activity === 'mission' ? 'ready' : 'locked';
+  // Every speaking game is a single live game, started from its last stage.
+  if (kind === 'speaking') return activity === 'mission' ? 'ready' : 'locked';
   if (activity !== 'mission' && completedActivity(events, chapter, activity, kind)) return 'done';
   if (activity !== 'find' && !completedActivity(events, chapter, 'find', kind)) return 'locked';
   if (activity === 'mission' && !completedActivity(events, chapter, 'give', kind)) return 'locked';
   const saved =
     chapter === 2 && kind === 'understanding'
       ? serviceCheckpoint(events, activity)
-      : checkpoint(events, chapter, activity, kind);
+      : chapters[chapter]?.id === 'bouge' && kind === 'understanding'
+        ? moveCheckpoint(events, chapter, activity)
+        : checkpoint(events, chapter, activity, kind);
   return saved ? 'resume' : 'ready';
 }
 export function canStartActivity(

@@ -16,6 +16,9 @@ import { CafeGame } from './components/CafeGame';
 import { Game } from './components/Game';
 import { ServiceListening } from './components/ServiceListening';
 import { ServiceSpeaking } from './components/ServiceSpeaking';
+import { GardenListening } from './components/GardenListening';
+import { MovesSpeaking } from './components/MovesSpeaking';
+import { GardenStory } from './components/GardenStory';
 import { Story } from './components/Story';
 import { Dashboard } from './components/Dashboard';
 import { ParentGate } from './components/ParentGate';
@@ -35,6 +38,7 @@ const chapterScreens: Record<
   'bonjour-milo': { Listening: Game, Story },
   'jai-faim': { Listening: CafeGame, Speaking: SpeakingCafe, Story: SessionTwoStory },
   'je-voudrais': { Listening: ServiceListening, Speaking: ServiceSpeaking, Story: MouseStory },
+  bouge: { Listening: GardenListening, Speaking: MovesSpeaking, Story: GardenStory },
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>

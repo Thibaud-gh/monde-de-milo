@@ -51,7 +51,7 @@ export type ServiceState = {
   // What was refused, or tasted and thrown away, in this round.
   declined: Serving[];
   hints: number;
-  // The clip Milo last played as a model of the child's line.
+  // The narrator's clip last played as a model of the child's line.
   model: string | null;
   busy?: ServiceBusy;
 };
@@ -125,8 +125,8 @@ export function advanceService(
   if (state.phase === 'offer') {
     const { food } = command;
     if (command.action === 'hint') {
-      if (state.hints === 0) return model('s3-offer-starter', 1);
-      if (state.hints === 1 && food) return model(`s3-offer-${food}`);
+      if (state.hints === 0) return model('narrator-offer-starter', 1);
+      if (state.hints === 1 && food) return model(`narrator-offer-${food}`);
       return;
     }
     if (!food) return;
@@ -138,8 +138,8 @@ export function advanceService(
   if (state.phase === 'need') {
     const { need } = command;
     if (command.action === 'hint') {
-      if (state.hints === 0) return model('cafe-have-starter', 1);
-      if (state.hints === 1 && need) return model(`s3-${need}`);
+      if (state.hints === 0) return model('narrator-have-starter', 1);
+      if (state.hints === 1 && need) return model(`narrator-${need}`);
       return;
     }
     if (!need) return;
@@ -149,7 +149,7 @@ export function advanceService(
   if (state.phase === 'answer') {
     const { answer } = command;
     if (!answer || !state.food || !state.need) return;
-    if (command.action === 'hint') return model(`s3-${answer}`);
+    if (command.action === 'hint') return model(`narrator-${answer}`);
     if (answer === 'yes') return { ...next, ...said, phase: 'action', busy: 'serving' };
     const declined = [...state.declined, state.food];
     return {
@@ -162,7 +162,8 @@ export function advanceService(
   }
 
   if (!state.food || !state.need) return;
-  if (command.action === 'hint') return state.hints < 2 ? model(`s3-${actionOf(state.food)}`) : undefined;
+  if (command.action === 'hint')
+    return state.hints < 2 ? model(`narrator-${actionOf(state.food)}`) : undefined;
   if (!isOddity(state.food)) return { ...next, ...said, busy: 'praising' };
   const declined = [...state.declined, state.food];
   return { ...next, ...said, declined, food: pickOffer(state.need, declined, random), busy: 'rejecting' };

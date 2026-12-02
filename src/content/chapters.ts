@@ -1,3 +1,4 @@
+import { moveTitles } from './garden';
 import { serviceTitles } from './session3';
 import type { ActivityId, Food } from './week1';
 
@@ -81,11 +82,15 @@ export const chapters: ChapterContent[] = [
     theme: 'garden',
     title: 'Bouge avec Milo !',
     subtitle: 'Saute ! Danse ! Dors !',
-    available: false,
+    available: true,
     picture: 'ball',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
-    listening: { title: 'La danse de Milo', description: 'Écoute, puis fais bouger Milo.' },
+    listening: {
+      title: 'La danse de Milo',
+      description: 'Écoute, puis fais bouger Milo.',
+      stageTitles: moveTitles,
+    },
     speaking: { title: 'Que fait Milo ?', description: 'Milo bouge. Dis ce qu’il fait !' },
     story: { title: 'Dors, petite souris !', teaser: 'Milo veut dormir, mais la souris danse…' },
   },

@@ -192,7 +192,7 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
               ) : (
                 <section className="dashboard-section">
                   <h2>Live games</h2>
-                  <p>The two live speaking games need cloud sharing, which is not set up here.</p>
+                  <p>The live speaking games need cloud sharing, which is not set up here.</p>
                 </section>
               ))}
             {tab === 'plan' && <LessonPlan />}
@@ -211,13 +211,16 @@ export function Dashboard({ onHome }: { onHome: () => void }) {
                       value={progress.lesson}
                       onChange={e => setLesson(Number(e.target.value))}
                     >
-                      {['First discoveries', 'Requests at the café', 'Last service at the café'].map(
-                        (title, i) => (
-                          <option value={i + 1} key={title}>
-                            Session {i + 1} · {title}
-                          </option>
-                        ),
-                      )}
+                      {[
+                        'First discoveries',
+                        'Requests at the café',
+                        'Last service at the café',
+                        'Moving in the garden',
+                      ].map((title, i) => (
+                        <option value={i + 1} key={title}>
+                          Session {i + 1} · {title}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

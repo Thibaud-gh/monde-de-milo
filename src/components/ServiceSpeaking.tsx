@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import catalog from '../../public/audio/catalog.json';
 import { cafeFoods, cheers, snackSounds } from '../content/cafe';
 import { narrationFor } from '../content/narration';
 import {
@@ -39,11 +38,9 @@ import { ServiceArt } from './ServiceArt';
 
 const contentId = activityKey(2, 'mission', 'speaking');
 const titles = { 1: 'À toi de servir !', 2: 'À toi de commander !' };
-const clips: Record<string, { file: string; text?: string }> = catalog.clips;
 
-// Milo's transcripts are in phrases.json; the mouse's lines are catalogued with her voice.
 function textOf(clip: string) {
-  return clip.startsWith('mouse-') ? (clips[clip]?.text ?? '') : narrationFor(clip).text;
+  return narrationFor(clip).text;
 }
 function voice(who: Customer['who'], line: 'hungry' | 'thirsty' | 'yes' | 'no' | 'eating' | 'drinking') {
   return `${who === 'mouse' ? 'mouse' : 's3'}-${line}`;
@@ -153,6 +150,8 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
   const latest = useRef(cafe);
   const [leftovers, setLeftovers] = useState<Food[]>([]);
   const [speech, setSpeech] = useState('');
+  // A hint from the narrator, who speaks from off-stage rather than in a bubble.
+  const [narration, setNarration] = useState('');
   // A bite or a sip is being taken: the plate and the customer show it.
   const [eating, setEating] = useState(false);
   const [audioError, setAudioError] = useState(false);
@@ -194,7 +193,11 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
   function speak(clip: string, onStart?: () => void) {
     const text = textOf(clip);
     lastLine.current = clip;
-    setSpeech(text);
+    if (clip.startsWith('narrator-')) setNarration(text);
+    else {
+      setSpeech(text);
+      setNarration('');
+    }
     setAudioError(false);
     return new Promise<void>(resolve => {
       const timer = setTimeout(resolve, 6000);
@@ -481,6 +484,11 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
         <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
           Touche ici pour réécouter.
         </button>
+      )}
+      {narration && !busy && (
+        <p className="narrator-line" aria-live="polite">
+          {narration}
+        </p>
       )}
     </>
   );

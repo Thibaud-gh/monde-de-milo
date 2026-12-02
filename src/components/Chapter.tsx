@@ -6,6 +6,7 @@ import type { ActivityId } from '../content/week1';
 import { useProgress } from '../lib/store';
 import { BookArt, FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
+import { MoveFigure } from './GardenArt';
 export function Chapter({
   index,
   onHome,
@@ -78,7 +79,11 @@ export function Chapter({
                   {game.kind === 'speaking' ? 'Avec un adulte' : 'Comprendre'}
                 </span>
                 <div className="choice-picture">
-                  <FoodArt food={game.food} />
+                  {chapter.theme === 'garden' ? (
+                    <MoveFigure who="milo" move={game.kind === 'speaking' ? 'dance' : 'jump'} still />
+                  ) : (
+                    <FoodArt food={game.food} />
+                  )}
                   <span>
                     <Icon name={game.kind === 'speaking' ? 'parent' : 'hand'} size={30} />
                   </span>

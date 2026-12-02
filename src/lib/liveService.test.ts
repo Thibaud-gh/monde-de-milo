@@ -84,10 +84,10 @@ describe('part one: the child serves', () => {
   it('gives a starter, then the whole offer once a food is chosen', () => {
     const start = newService('visit');
     const starter = tap(start, 'hint')!;
-    expect(starter).toMatchObject({ hints: 1, model: 's3-offer-starter' });
+    expect(starter).toMatchObject({ hints: 1, model: 'narrator-offer-starter' });
     expect(tap(starter, 'hint')).toBeUndefined();
     const whole = tap(starter, 'hint', { food: 'apple' })!;
-    expect(whole).toMatchObject({ hints: 2, model: 's3-offer-apple', phase: 'offer' });
+    expect(whole).toMatchObject({ hints: 2, model: 'narrator-offer-apple', phase: 'offer' });
     expect(tap(whole, 'hint', { food: 'apple' })).toBeUndefined();
     expect(tap(whole, 'approve', { food: 'apple' })).toMatchObject({ hints: 0, model: null });
   });
@@ -142,13 +142,13 @@ describe('part two: the child orders', () => {
 
   it('models her line whenever the parent asks', () => {
     const need = tap(partTwo(), 'hint')!;
-    expect(need.model).toBe('cafe-have-starter');
-    expect(tap(need, 'hint', { need: 'thirsty' })!.model).toBe('s3-thirsty');
+    expect(need.model).toBe('narrator-have-starter');
+    expect(tap(need, 'hint', { need: 'thirsty' })!.model).toBe('narrator-thirsty');
     const offered = settled(tap(partTwo(), 'approve', { need: 'hungry' })!);
     expect(tap(offered, 'hint')).toBeUndefined();
-    expect(tap(offered, 'hint', { answer: 'no' })).toMatchObject({ model: 's3-no', hints: 2 });
+    expect(tap(offered, 'hint', { answer: 'no' })).toMatchObject({ model: 'narrator-no', hints: 2 });
     const served = settled(tap(offered, 'approve', { answer: 'yes' })!);
-    expect(tap(served, 'hint')).toMatchObject({ model: 's3-eating', hints: 2, phase: 'action' });
+    expect(tap(served, 'hint')).toMatchObject({ model: 'narrator-eating', hints: 2, phase: 'action' });
   });
 
   it('sometimes brings something odd, which is tasted, thrown away and not counted', () => {
