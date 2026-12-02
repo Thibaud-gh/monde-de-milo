@@ -162,5 +162,20 @@
   "s3-berk": "Berk !",
   "s3-offer-shoe": "Tu veux une chaussure ?",
   "s3-offer-sock-juice": "Tu veux du jus de chaussette ?",
-  "s3-serve-turn": "À toi de servir !"
+  "s3-serve-turn": "À toi de servir !",
+  "garden-yes-jump": "Oui ! Je saute !",
+  "garden-yes-dance": "Oui ! Je danse !",
+  "garden-yes-turn": "Oui ! Je tourne !",
+  "garden-yes-run": "Oui ! Je cours !",
+  "garden-yes-sleep": "Oui ! Je dors !",
+  "garden-look-jump": "Regarde ! Je saute !",
+  "garden-look-dance": "Regarde ! Je danse !",
+  "garden-look-turn": "Regarde ! Je tourne !",
+  "garden-look-run": "Regarde ! Je cours !",
+  "garden-look-sleep": "Regarde ! Je dors !",
+  "garden-story-sleep": "Je dors.",
+  "garden-story-hush": "Chut ! Je dors !",
+  "garden-story-title": "Dors, petite souris !",
+  "garden-story-chase": "Je cours aussi !",
+  "garden-story-night": "Bonne nuit, petite souris."
 }
