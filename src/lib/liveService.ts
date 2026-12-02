@@ -17,7 +17,7 @@ import type { CafeAction } from './liveCafe';
 // offer and says what she is doing.
 export const serviceRounds = 3;
 // How often Milo the waiter brings a shoe or a glass of sock juice instead.
-export const oddChance = 0.1;
+export const oddChance = 0.15;
 export type Customer = { who: 'milo' | 'mouse'; need: Need };
 export const customers: Customer[] = [
   { who: 'milo', need: 'hungry' },
