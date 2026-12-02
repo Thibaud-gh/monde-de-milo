@@ -20,6 +20,15 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
 | 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (live, with the parent’s dashboard) | Pas mon fromage ! |
 
+The home screen has two places, each with its own scene and chapters. The three chapters above are **the café**. **The garden** is the second theme, about moving, the body and counting; its four chapters are outlined in the app and marked *Bientôt* until each one is built:
+
+| Garden chapter | Planned language |
+|---|---|
+| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors* |
+| 2 · Touche ton nez ! | *La tête, le nez, la main, le pied, le ventre* |
+| 3 · Un, deux, trois ! | Numbers 1 to 5, *… fois* |
+| 4 · Le pique-nique | Nothing new: the garden and café language together |
+
 **Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
 
 - **Chapter 1:** Stage 1 only shows (tap), Stage 2 only gives (drag to Milo), Stage 3 mixes both, so the noun alone never gives the answer.

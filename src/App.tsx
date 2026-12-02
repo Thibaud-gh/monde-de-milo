@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { initializeMenuMusic, setMenuMusicActive } from './lib/menuMusic';
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
-import { chapters } from './content/chapters';
+import { chapters, type ThemeId } from './content/chapters';
 import type { ActivityId } from './content/week1';
 import { Home } from './components/Home';
 import { Chapter } from './components/Chapter';
@@ -41,6 +41,8 @@ export default function App() {
     location.hash.startsWith('#/parent') ? 'parent' : 'home',
   );
   const [chapterIndex, setChapterIndex] = useState(0);
+  // The place shown on the home screen: the café or the garden.
+  const [theme, setTheme] = useState<ThemeId>('cafe');
   const [gameKind, setGameKind] = useState<GameKind>('understanding');
   const [parentPassed, setParentPassed] = useState(() => !Capacitor.isNativePlatform());
   const [gate, setGate] = useState(screen === 'parent' && !parentPassed);
@@ -83,7 +85,7 @@ export default function App() {
   if (gate)
     return (
       <>
-        <Home onChapter={openChapter} onParent={openParent} />
+        <Home theme={theme} onTheme={setTheme} onChapter={openChapter} onParent={openParent} />
         <ParentGate
           onPass={() => {
             setParentPassed(true);
@@ -125,5 +127,5 @@ export default function App() {
     if (gameKind === 'speaking' && Speaking) return <Speaking onHome={back} />;
     return <Listening key={screen} activity={screen} onHome={back} />;
   }
-  return <Home onChapter={openChapter} onParent={openParent} />;
+  return <Home theme={theme} onTheme={setTheme} onChapter={openChapter} onParent={openParent} />;
 }

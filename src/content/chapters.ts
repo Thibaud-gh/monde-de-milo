@@ -3,12 +3,22 @@ import type { ActivityId, Food } from './week1';
 
 // Everything the menus say about a chapter. Its screens are registered in App.tsx,
 // and the identifiers its progress is stored under are in lib/progression.ts.
+// The places of Milo's world. Each has its own scene on the home screen and its own chapters.
+export type ThemeId = 'cafe' | 'garden';
+export const themes: { id: ThemeId; place: string; tagline: string }[] = [
+  { id: 'cafe', place: 'Le café', tagline: 'Un petit café, de grandes découvertes.' },
+  { id: 'garden', place: 'Le jardin', tagline: 'On saute, on danse, on compte !' },
+];
+export type ChapterPicture = Food | 'ball' | 'bear' | 'numbers' | 'picnic';
+
 export type ChapterContent = {
   id: string;
+  theme: ThemeId;
   title: string;
   subtitle: string;
+  // An unavailable chapter can be opened to see what is coming, but not played.
   available: boolean;
-  food: Food;
+  picture: ChapterPicture;
   // Shown on the home tile and at the top of the chapter.
   summary?: string;
   welcome?: string;
@@ -22,10 +32,11 @@ export type ChapterContent = {
 export const chapters: ChapterContent[] = [
   {
     id: 'bonjour-milo',
+    theme: 'cafe',
     title: 'Bonjour, Milo !',
     subtitle: 'Les découvertes',
     available: true,
-    food: 'apple',
+    picture: 'apple',
     summary: '1 jeu · 1 histoire',
     welcome: 'Un jeu et une histoire',
     listening: { title: 'Le panier de Milo', description: 'Écoute Milo. Montre ou donne.' },
@@ -33,10 +44,11 @@ export const chapters: ChapterContent[] = [
   },
   {
     id: 'jai-faim',
+    theme: 'cafe',
     title: 'Le goûter de Milo',
     subtitle: 'J’ai… Je voudrais…',
     available: true,
-    food: 'bread',
+    picture: 'bread',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
     listening: { title: 'Le goûter de Milo', description: 'Il a déjà quelque chose… Que voudrait-il ?' },
@@ -45,10 +57,11 @@ export const chapters: ChapterContent[] = [
   },
   {
     id: 'je-voudrais',
+    theme: 'cafe',
     title: 'À table avec Milo',
     subtitle: 'J’ai faim… Tu veux… ?',
     available: true,
-    food: 'banana',
+    picture: 'banana',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
     listening: {
@@ -62,4 +75,69 @@ export const chapters: ChapterContent[] = [
     },
     story: { title: 'Pas mon fromage !', teaser: 'Une petite souris arrive au café…' },
   },
+  // The garden: moving, the body and counting. Its chapters are still being made.
+  {
+    id: 'bouge',
+    theme: 'garden',
+    title: 'Bouge avec Milo !',
+    subtitle: 'Saute ! Danse ! Dors !',
+    available: false,
+    picture: 'ball',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
+    listening: { title: 'La danse de Milo', description: 'Écoute, puis fais bouger Milo.' },
+    speaking: { title: 'Saute, Milo !', description: 'Bouge avec Milo. Puis c’est toi qui commandes !' },
+    story: { title: 'Dors, petite souris !', teaser: 'Milo veut dormir, mais la souris danse…' },
+  },
+  {
+    id: 'corps',
+    theme: 'garden',
+    title: 'Touche ton nez !',
+    subtitle: 'La tête, le nez, la main…',
+    available: false,
+    picture: 'bear',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
+    listening: {
+      title: 'De la tête aux pieds',
+      description: 'Écoute Milo. Montre la tête, le nez, le pied…',
+    },
+    speaking: { title: 'Où est ton nez ?', description: 'Touche ton nez ! Puis dis à Milo quoi toucher.' },
+    story: { title: 'Cache-cache au café', teaser: 'Un pied, une main… Qui se cache ?' },
+  },
+  {
+    id: 'compte',
+    theme: 'garden',
+    title: 'Un, deux, trois !',
+    subtitle: 'Saute trois fois !',
+    available: false,
+    picture: 'numbers',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
+    listening: { title: 'Compte avec Milo', description: 'Écoute et compte : un, deux, trois…' },
+    speaking: { title: 'Combien de fois ?', description: 'Dis combien de fois, et compte avec Milo.' },
+    story: { title: 'Un, deux, trois, soleil !', teaser: 'La souris avance sans bruit…' },
+  },
+  {
+    id: 'pique-nique',
+    theme: 'garden',
+    title: 'Le pique-nique',
+    subtitle: 'On bouge, puis on goûte !',
+    available: false,
+    picture: 'picnic',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
+    listening: {
+      title: 'Le panier du pique-nique',
+      description: 'Écoute Milo : bouge, compte et sers le goûter.',
+    },
+    speaking: { title: 'Le grand jeu', description: 'Tous les mots que tu connais, avec Milo.' },
+    story: { title: 'Reviens, petite souris !', teaser: 'La souris part avec le pique-nique…' },
+  },
 ];
+
+// A chapter's number is its place within its own theme: each place counts from one.
+export function chapterNumber(index: number) {
+  const { theme } = chapters[index];
+  return chapters.slice(0, index + 1).filter(chapter => chapter.theme === theme).length;
+}
