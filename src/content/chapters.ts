@@ -62,13 +62,4 @@ export const chapters: ChapterContent[] = [
     },
     story: { title: 'Pas mon fromage !', teaser: 'Une petite souris arrive au café…' },
   },
-  {
-    id: 'restaurant',
-    title: 'Mon petit restaurant',
-    subtitle: 'Bienvenue au restaurant !',
-    available: false,
-    food: 'water',
-    listening: { title: 'Le grand restaurant' },
-    story: { title: 'Le restaurant de Milo' },
-  },
 ];

@@ -1,6 +1,6 @@
 # Le monde de Milo
 
-A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. Chapters 1–3 are playable with prepared Milo narration; Chapter 4 is coming soon.
+A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. Chapters 1–3, the café theme, are playable with prepared Milo narration.
 
 React + TypeScript + Vite, packaged for iPad with Capacitor. The English parent dashboard runs in the same project at `#/parent`; the child app never displays accuracy scores. Supabase optionally connects the iPad and web dashboard. Without configuration, each device has its own local records, with no fake sample progress.
 
@@ -19,7 +19,6 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 | 1 · Bonjour, Milo ! | Four foods; *montre-moi* / *donne-moi* | Le panier de Milo | — | Milo cherche sa pomme |
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
 | 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (live, with the parent’s dashboard) | Pas mon fromage ! |
-| 4 · Mon petit restaurant | Coming soon | | | |
 
 **Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
 
