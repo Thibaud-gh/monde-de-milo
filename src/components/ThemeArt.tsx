@@ -159,24 +159,23 @@ export function ChapterArt({ picture }: { picture: ChapterPicture }) {
           <circle cx="107" cy="116" r="15" fill="#B47D4F" />
         </>
       )}
-      {/* What Jacques said: a speech bubble, with someone already jumping. */}
-      {picture === 'bubble' && (
+      {/* A hand and a foot. */}
+      {picture === 'body' && (
         <>
-          <path
-            d="M34 30h112q16 0 16 16v58q0 16-16 16H88l-36 34 8-34H34q-16 0-16-16V46q0-16 16-16Z"
-            fill="#F8D767"
-            stroke="#365878"
-            strokeWidth="6"
-            strokeLinejoin="round"
-          />
-          <path d="M90 50v30" stroke="#263B59" strokeWidth="11" strokeLinecap="round" />
-          <circle cx="90" cy="100" r="6.5" fill="#263B59" />
-          <path
-            d="M120 150q8-10 16 0m10-14q10-8 16 4"
-            stroke="#9DB2C1"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
+          <g stroke="#F8D767" strokeWidth="16" strokeLinecap="round">
+            <path d="M40 98 28 62M55 90l-5-46M71 89l3-47M86 95l10-40M86 122l24-18" />
+          </g>
+          <ellipse cx="62" cy="116" rx="31" ry="32" fill="#F8D767" />
+          <ellipse cx="130" cy="118" rx="23" ry="38" fill="#6D929D" transform="rotate(8 130 118)" />
+          {[
+            [116, 70, 10],
+            [131, 65, 8],
+            [144, 68, 7],
+            [154, 75, 6.5],
+            [161, 85, 6],
+          ].map(([x, y, r]) => (
+            <circle key={x} cx={x} cy={y} r={r} fill="#6D929D" />
+          ))}
         </>
       )}
     </svg>
