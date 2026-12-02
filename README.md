@@ -20,7 +20,7 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
 | 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (live, with the parent’s dashboard) | Pas mon fromage ! |
 
-The home screen has two places, each with its own scene and chapters. The three chapters above are **the café**. **The garden** is the second theme, about moving, the body and counting; its four chapters are outlined in the app and marked *Bientôt* until each one is built:
+The home screen has two places, each with its own scene and chapters, side by side: she slides from one to the other, or taps a place's name. The three chapters above are **the café**. **The garden** is the second theme, about moving, the body and counting; its four chapters are shown grey, marked *Bientôt*, and cannot be opened until each one is built:
 
 | Garden chapter | Planned language |
 |---|---|
