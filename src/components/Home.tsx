@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { MusicButton } from './MusicButton';
 import { narrationFor } from '../content/narration';
 import { useProgress } from '../lib/store';
@@ -19,6 +20,25 @@ export function Home({
   onParent: () => void;
 }) {
   const place = themes.find(item => item.id === theme)!;
+  const pages = useRef<HTMLDivElement>(null);
+  // Open on the place she was in, without sliding there.
+  useLayoutEffect(() => {
+    const strip = pages.current;
+    if (strip) strip.scrollLeft = themes.findIndex(item => item.id === theme) * strip.clientWidth;
+    // Only when the screen opens: afterwards the strip's own position decides the place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function showPlace(index: number) {
+    const strip = pages.current;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip?.scrollTo({ left: index * strip.clientWidth, behavior: still ? 'auto' : 'smooth' });
+  }
+  // The place is whichever page is more than half in view.
+  function onSlide() {
+    const strip = pages.current;
+    const shown = strip && themes[Math.round(strip.scrollLeft / strip.clientWidth)];
+    if (shown && shown.id !== theme) onTheme(shown.id);
+  }
   const name = useProgress().learnerName || learner.firstName;
   const greeting = narrationFor('bonjour', name);
   return (
@@ -47,40 +67,54 @@ export function Home({
         <p>{place.tagline}</p>
       </div>
       <div className="place-switch" role="tablist" aria-label="Les lieux de Milo">
-        {themes.map(item => (
-          <button key={item.id} role="tab" aria-selected={item.id === theme} onClick={() => onTheme(item.id)}>
+        {themes.map((item, i) => (
+          <button key={item.id} role="tab" aria-selected={item.id === theme} onClick={() => showPlace(i)}>
             <PlaceArt theme={item.id} />
             {item.place}
           </button>
         ))}
       </div>
-      <div className="cafe-frame">{theme === 'garden' ? <GardenScene /> : <CafeScene />}</div>
-      <section className="chapter-journey" aria-label="Les chapitres">
-        <h2>Choisis un chapitre</h2>
-        <div
-          className={`chapter-list chapters-${chapters.filter(chapter => chapter.theme === theme).length}`}
-        >
-          {chapters.map(
-            (chapter, i) =>
-              chapter.theme === theme && (
-                <button
-                  key={chapter.id}
-                  className={`chapter-tile ${chapter.available ? 'available' : 'upcoming'}`}
-                  onClick={() => onChapter(i)}
-                  aria-label={`Chapitre ${chapterNumber(i)} : ${chapter.title}${chapter.available ? '' : ', bientôt'}`}
-                >
-                  <span className="chapter-number">{chapterNumber(i)}</span>
-                  <ChapterArt picture={chapter.picture} />
-                  <span className="chapter-tile-text">
-                    <strong>{chapter.title}</strong>
-                    <small>{chapter.available ? chapter.summary : 'Bientôt'}</small>
-                  </span>
-                  <Icon name="right" size={18} />
-                </button>
-              ),
-          )}
-        </div>
-      </section>
+      {/* One page per place, side by side: she slides from one to the next. */}
+      <div className="place-pages" ref={pages} onScroll={onSlide}>
+        {themes.map(item => {
+          const list = chapters
+            .map((chapter, i) => ({ chapter, i }))
+            .filter(({ chapter }) => chapter.theme === item.id);
+          return (
+            <div
+              key={item.id}
+              className="place-page"
+              role="tabpanel"
+              aria-label={item.place}
+              inert={item.id !== theme}
+            >
+              <div className="cafe-frame">{item.id === 'garden' ? <GardenScene /> : <CafeScene />}</div>
+              <section className="chapter-journey" aria-label="Les chapitres">
+                <h2>Choisis un chapitre</h2>
+                <div className={`chapter-list chapters-${list.length}`}>
+                  {list.map(({ chapter, i }) => (
+                    <button
+                      key={chapter.id}
+                      className={`chapter-tile ${chapter.available ? 'available' : 'upcoming'}`}
+                      onClick={() => onChapter(i)}
+                      disabled={!chapter.available}
+                      aria-label={`Chapitre ${chapterNumber(i)} : ${chapter.title}${chapter.available ? '' : ', bientôt'}`}
+                    >
+                      <span className="chapter-number">{chapterNumber(i)}</span>
+                      <ChapterArt picture={chapter.picture} />
+                      <span className="chapter-tile-text">
+                        <strong>{chapter.title}</strong>
+                        <small>{chapter.available ? chapter.summary : 'Bientôt'}</small>
+                      </span>
+                      <Icon name="right" size={18} />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+          );
+        })}
+      </div>
       <footer className="home-footer">
         <span className="little-dash" /> À ton rythme, avec Milo. <span className="little-dash" />
       </footer>

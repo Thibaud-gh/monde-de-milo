@@ -2524,8 +2524,33 @@ tbody tr:last-child td {
   margin: 0 0 0 auto;
   white-space: nowrap;
 }
-.chapter-tile.upcoming {
-  opacity: 0.78;
+.chapter-tile:disabled {
+  cursor: default;
+  opacity: 0.68;
+}
+/* No arrow on a chapter that cannot be opened yet. */
+.chapter-tile:disabled > svg:last-child {
+  visibility: hidden;
+}
+/* The places sit side by side and she slides between them. Each page keeps the
+   width the home screen already had; the padding leaves room for the shadows. */
+.place-pages {
+  display: flex;
+  margin: 0 -12px -12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.place-pages::-webkit-scrollbar {
+  display: none;
+}
+.place-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0 12px 12px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 /* The places of Milo's world, above the scene of the one being shown. */
 .place-switch {
@@ -2562,15 +2587,6 @@ tbody tr:last-child td {
 .chapter-list.chapters-4 .chapter-tile {
   flex-wrap: wrap;
   justify-content: center;
-}
-/* A chapter that is still being made: its cards say what is coming. */
-.upcoming-cards .game-choice {
-  opacity: 0.72;
-  cursor: default;
-}
-.upcoming-cards .choice-start {
-  background: #eaf2ec;
-  color: var(--ink);
 }
 .gesture-demo.show {
   animation: tap-at-food 2.5s infinite;

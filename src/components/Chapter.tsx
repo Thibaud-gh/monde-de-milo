@@ -6,7 +6,6 @@ import type { ActivityId } from '../content/week1';
 import { useProgress } from '../lib/store';
 import { BookArt, FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
-import { ChapterArt } from './ThemeArt';
 export function Chapter({
   index,
   onHome,
@@ -134,44 +133,7 @@ export function Chapter({
           )}
         </div>
       ) : (
-        <>
-          <p className="coming-soon">Milo prépare ce chapitre. À bientôt !</p>
-          <div className={`game-choices chapter-card-grid upcoming-cards ${cards === 2 ? 'two-cards' : ''}`}>
-            {[
-              ...games.map(game => ({
-                label: game.kind === 'speaking' ? 'Avec un adulte' : 'Comprendre',
-                title: game.title,
-                text: game.description,
-                style: game.kind === 'speaking' ? 'give' : 'find',
-                icon: game.kind === 'speaking' ? ('parent' as const) : ('hand' as const),
-              })),
-              ...(chapter.story
-                ? [
-                    {
-                      label: 'L’histoire',
-                      title: chapter.story.title,
-                      text: chapter.story.teaser,
-                      style: 'mission story-card',
-                      icon: 'book' as const,
-                    },
-                  ]
-                : []),
-            ].map(card => (
-              <div key={card.title} className={`game-choice game-choice-${card.style}`} aria-disabled="true">
-                <span className="choice-label">{card.label}</span>
-                <div className="choice-picture">
-                  <ChapterArt picture={chapter.picture} />
-                  <span>
-                    <Icon name={card.icon} size={30} />
-                  </span>
-                </div>
-                <strong>{card.title}</strong>
-                <small>{card.text}</small>
-                <span className="choice-start">Bientôt</span>
-              </div>
-            ))}
-          </div>
-        </>
+        <p className="coming-soon">Milo prépare ce chapitre. À bientôt !</p>
       )}
       {chapter.available && (
         <footer className="home-footer">
