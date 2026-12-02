@@ -9,7 +9,7 @@ export const themes: { id: ThemeId; place: string; tagline: string }[] = [
   { id: 'cafe', place: 'Le café', tagline: 'Un petit café, de grandes découvertes.' },
   { id: 'garden', place: 'Le jardin', tagline: 'On saute, on danse, on joue !' },
 ];
-export type ChapterPicture = Food | 'ball' | 'bear' | 'bubble' | 'picnic';
+export type ChapterPicture = Food | 'ball' | 'body' | 'bear' | 'picnic';
 
 export type ChapterContent = {
   id: string;
@@ -86,32 +86,29 @@ export const chapters: ChapterContent[] = [
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
     listening: { title: 'La danse de Milo', description: 'Écoute, puis fais bouger Milo.' },
-    speaking: { title: 'Bouge comme Milo !', description: 'Pose la tablette, lève-toi et bouge avec Milo !' },
+    speaking: { title: 'Que fait Milo ?', description: 'Milo bouge. Dis ce qu’il fait !' },
     story: { title: 'Dors, petite souris !', teaser: 'Milo veut dormir, mais la souris danse…' },
   },
   {
     id: 'corps',
     theme: 'garden',
-    title: 'Touche ton nez !',
+    title: 'De la tête aux pieds',
     subtitle: 'La tête, le nez, la main…',
     available: false,
-    picture: 'bear',
+    picture: 'body',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
-    listening: {
-      title: 'De la tête aux pieds',
-      description: 'Écoute Milo. Montre la tête, le nez, le pied…',
-    },
-    speaking: { title: 'Où est ton nez ?', description: 'Touche ton nez ! Puis dis à Milo quoi toucher.' },
+    listening: { title: 'Où est le nez ?', description: 'Écoute Milo. Montre la tête, le nez, le pied…' },
+    speaking: { title: 'Qu’est-ce que c’est ?', description: 'Milo montre. Dis ce que c’est !' },
     story: { title: 'Cache-cache au café', teaser: 'Un pied, une main… Qui se cache ?' },
   },
   {
     id: 'jacques',
     theme: 'garden',
-    title: 'Jacques a dit !',
-    subtitle: 'Saute ! Touche ton nez !',
+    title: 'Touche ton nez !',
+    subtitle: 'Jacques a dit…',
     available: false,
-    picture: 'bubble',
+    picture: 'bear',
     summary: '2 jeux · 1 histoire',
     welcome: 'Deux jeux et une histoire',
     listening: { title: 'Écoute bien !', description: 'Écoute Milo : saute, tourne, touche ta tête…' },

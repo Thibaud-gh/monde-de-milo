@@ -24,9 +24,9 @@ The home screen has two places, each with its own scene and chapters, side by si
 
 | Garden chapter | Planned language | Game with the parent |
 |---|---|---|
-| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors* | Moving with Milo, the iPad put down; no speaking |
-| 2 · Touche ton nez ! | *La tête, le nez, la main, le pied, le ventre* | Speaking |
-| 3 · Jacques a dit ! | The moves and the body together: *Jacques a dit : touche ton nez !* | Jacques a dit, the iPad put down |
+| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors* | Speaking: Milo moves, a narrator asks *Que fait Milo ?*, she answers *Milo danse.* |
+| 2 · De la tête aux pieds | *La tête, le nez, la main, le pied, le ventre* | Speaking, still to be designed |
+| 3 · Touche ton nez ! | The moves and the body together: *Jacques a dit : touche ton nez !* | Jacques a dit, the iPad put down |
 | 4 · Le pique-nique | Nothing new: the garden and café language together | — |
 
 Numbers are left for a later theme.
