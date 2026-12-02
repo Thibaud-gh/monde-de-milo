@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cafeFoods } from '../content/cafe';
-import { have, request } from '../content/session2';
+import { have } from '../content/session2';
 import { isOddity, serviceOffer, serviceScenes, type Need } from '../content/session3';
 import { foods, type Food } from '../content/week1';
 import { isCafeState, useCafeChannel, type CafeAction, type CafeState } from '../lib/liveCafe';
@@ -20,6 +20,60 @@ import { ServingArt } from './OddArt';
 // What the parent heard: the food, the need or the answer, depending on the turn.
 type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer };
 
+// How a tap on what she said is counted. One tap does it: the parent changes this first
+// only when she needed help, or to hear the whole phrase instead.
+type Mode = 'approve' | 'helped' | 'continue' | 'hint';
+const ways: [Mode, string][] = [
+  ['approve', 'By herself'],
+  ['helped', 'With help'],
+  ['continue', 'Not yet'],
+];
+
+function TapOptions({
+  mode,
+  onMode,
+  hints,
+  starter,
+  onStarter,
+  disabled,
+}: {
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+  hints: number;
+  // The first hint is a sentence starter, which needs no choice.
+  starter: boolean;
+  onStarter: () => void;
+  disabled: boolean;
+}) {
+  const startsNow = starter && hints === 0;
+  return (
+    <div className="cafe-parent-actions">
+      <div className="cafe-parent-how" role="radiogroup" aria-label="How she said it">
+        {ways.map(([way, label]) => (
+          <button
+            key={way}
+            role="radio"
+            aria-checked={mode === way}
+            disabled={disabled}
+            onClick={() => onMode(way)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <button
+        className="secondary"
+        aria-pressed={startsNow ? undefined : mode === 'hint'}
+        disabled={disabled || hints === 2}
+        onClick={() => (startsNow ? onStarter() : onMode(mode === 'hint' ? 'approve' : 'hint'))}
+      >
+        <Icon name="sound" size={20} />
+        {startsNow ? 'Give a starter' : 'Play the whole phrase'}
+      </button>
+    </div>
+  );
+}
+
 function CafeControls({
   cafe,
   onAction,
@@ -29,58 +83,71 @@ function CafeControls({
   onAction: (action: CafeAction, heard?: Heard) => void;
   disabled?: boolean;
 }) {
-  const [selected, setSelected] = useState<Food | null>(cafe.hintFood);
-  const ordering = cafe.phase === 'order';
-  const food = ordering ? selected : cafe.food;
-  const act = (action: CafeAction) => onAction(action, { food: ordering ? (food ?? undefined) : undefined });
+  const [mode, setMode] = useState<Mode>('approve');
+  const { food, hints } = cafe;
+  if (cafe.phase === 'order')
+    return (
+      <>
+        <p>
+          {mode === 'hint'
+            ? 'Tap the food whose phrase Milo should say.'
+            : 'Listen to her order, then tap it: Milo serves it at once.'}
+        </p>
+        <div
+          className={`cafe-parent-menu${mode === 'hint' ? ' modelling' : ''}`}
+          role="group"
+          aria-label={mode === 'hint' ? 'Choose the phrase to play' : 'Serve what she ordered'}
+        >
+          {cafeFoods.map(item => (
+            <button
+              key={item}
+              disabled={disabled}
+              lang="fr"
+              onClick={() => {
+                onAction(mode, { food: item });
+                setMode('approve');
+              }}
+            >
+              <FoodArt food={item} />
+              <span>{foods[item].label}</span>
+            </button>
+          ))}
+        </div>
+        <TapOptions
+          mode={mode}
+          onMode={setMode}
+          hints={hints}
+          starter
+          onStarter={() => onAction('hint')}
+          disabled={disabled}
+        />
+      </>
+    );
   return (
     <>
-      {ordering && (
-        <>
-          <p>Listen to her order, then choose what to serve.</p>
-          <div className="cafe-parent-menu" role="group" aria-label="Choose what to serve">
-            {cafeFoods.map(item => (
-              <button
-                key={item}
-                disabled={disabled}
-                lang="fr"
-                aria-pressed={selected === item}
-                onClick={() => setSelected(item)}
-              >
-                <FoodArt food={item} />
-                <span>{foods[item].label}</span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
       {food && (
         <div className="cafe-order-ticket">
           <FoodArt food={food} />
           <div>
-            <span>{ordering ? 'Ready to serve' : 'On her plate'}</span>
-            <strong lang="fr">{ordering ? request(food) : have(food)}</strong>
+            <span>On her plate</span>
+            <strong lang="fr">{have(food)}</strong>
           </div>
         </div>
       )}
       <div className="cafe-parent-actions">
-        <button className="primary" disabled={disabled || !food} onClick={() => act('approve')}>
+        <button className="primary" disabled={disabled || !food} onClick={() => onAction('approve')}>
           <Icon name="check" size={20} />
-          {ordering ? 'Serve' : 'Next order'}
+          Next order
         </button>
-        <button
-          className="secondary"
-          disabled={disabled || cafe.hints === 2 || (cafe.hints === 1 && !food)}
-          onClick={() => act('hint')}
-        >
+        <button className="secondary" disabled={disabled || hints === 2} onClick={() => onAction('hint')}>
           <Icon name="sound" size={20} />
-          {cafe.hints === 0 ? 'Give a starter' : 'Play the whole phrase'}
+          {hints === 0 ? 'Give a starter' : 'Play the whole phrase'}
         </button>
-        <button className="secondary" disabled={disabled || !food} onClick={() => act('helped')}>
-          {ordering ? 'Serve with help' : 'Next with help'}
+        <button className="secondary" disabled={disabled || !food} onClick={() => onAction('helped')}>
+          Next with help
         </button>
-        <button className="text-button" disabled={disabled || !food} onClick={() => act('continue')}>
-          {ordering ? 'Serve anyway' : 'Move on'}
+        <button className="text-button" disabled={disabled || !food} onClick={() => onAction('continue')}>
+          Move on
         </button>
       </div>
     </>
@@ -99,13 +166,27 @@ function ServiceControls({
   onAction: (action: CafeAction, heard?: Heard) => void;
   disabled: boolean;
 }) {
-  const [heard, setHeard] = useState<Heard>({});
+  const [mode, setMode] = useState<Mode>('approve');
   const { phase, food, hints } = cafe;
   const customer = customerOf(cafe);
   const name = customer.who === 'mouse' ? 'The mouse' : 'Milo';
-  const chosen =
-    phase === 'offer' ? heard.food : phase === 'need' ? heard.need : phase === 'answer' ? heard.answer : true;
-  const starter = phase === 'offer' || phase === 'need';
+  const modelling = mode === 'hint';
+  // One tap on what she said: it counts, Milo reacts, and the game moves on.
+  const tap = (heard: Heard) => {
+    onAction(mode, heard);
+    setMode('approve');
+  };
+  const menu = modelling ? 'cafe-parent-menu modelling' : 'cafe-parent-menu';
+  const options = (starter: boolean) => (
+    <TapOptions
+      mode={mode}
+      onMode={setMode}
+      hints={hints}
+      starter={starter}
+      onStarter={() => onAction('hint')}
+      disabled={disabled}
+    />
+  );
   return (
     <>
       <p>
@@ -119,56 +200,51 @@ function ServiceControls({
         <>
           <p>
             {name} says <span lang="fr">« {serviceScenes[customer.need].text} »</span>
-            {customer.who === 'mouse' && ' and only wants cheese.'} Listen to her offer, then choose what she
-            offered.
+            {customer.who === 'mouse' && ' and only wants cheese.'}{' '}
+            {modelling
+              ? 'Tap the food whose offer Milo should say.'
+              : `Tap what she offers. ${name} says yes to the ones with a tick, and no to the others.`}
           </p>
-          <div className="cafe-parent-menu" role="group" aria-label="Choose what she offered">
+          <div
+            className={menu}
+            role="group"
+            aria-label={modelling ? 'Choose the offer to play' : 'What she offered'}
+          >
             {cafeFoods.map(item => (
               <button
                 key={item}
+                className={customerAccepts(customer, item) ? 'accepted' : undefined}
                 disabled={disabled}
                 lang="fr"
-                aria-pressed={heard.food === item}
-                onClick={() => setHeard({ food: item })}
+                onClick={() => tap({ food: item })}
               >
                 <FoodArt food={item} />
                 <span>{foods[item].label}</span>
+                {customerAccepts(customer, item) && <Icon name="check" size={16} />}
               </button>
             ))}
           </div>
-          {heard.food && (
-            <div className="cafe-order-ticket">
-              <FoodArt food={heard.food} />
-              <div>
-                <span>
-                  {customerAccepts(customer, heard.food)
-                    ? `${name} will say yes and ${customer.need === 'thirsty' ? 'drink' : 'eat'} it`
-                    : `${name} will say no, and she can offer something else`}
-                </span>
-                <strong lang="fr">{serviceOffer(heard.food)}</strong>
-              </div>
-            </div>
-          )}
+          {options(true)}
         </>
       )}
       {phase === 'need' && (
         <>
           <p>
-            Milo asks <span lang="fr">« Tu as faim ou tu as soif ? »</span> Choose what she says.
+            Milo asks <span lang="fr">« Tu as faim ou tu as soif ? »</span>{' '}
+            {modelling ? 'Tap the answer Milo should say.' : 'Tap what she says.'}
           </p>
-          <div className="cafe-parent-menu" role="group" aria-label="Choose what she says">
+          <div
+            className={menu}
+            role="group"
+            aria-label={modelling ? 'Choose the answer to play' : 'What she said'}
+          >
             {(['hungry', 'thirsty'] as const).map(need => (
-              <button
-                key={need}
-                disabled={disabled}
-                lang="fr"
-                aria-pressed={heard.need === need}
-                onClick={() => setHeard({ need })}
-              >
+              <button key={need} disabled={disabled} lang="fr" onClick={() => tap({ need })}>
                 <strong>{serviceScenes[need].text}</strong>
               </button>
             ))}
           </div>
+          {options(true)}
         </>
       )}
       {(phase === 'answer' || phase === 'action') && food && (
@@ -189,48 +265,40 @@ function ServiceControls({
         </div>
       )}
       {phase === 'answer' && (
-        <div className="cafe-parent-menu" role="group" aria-label="Choose her answer">
-          {(['yes', 'no'] as const).map(answer => (
-            <button
-              key={answer}
-              disabled={disabled}
-              lang="fr"
-              aria-pressed={heard.answer === answer}
-              onClick={() => setHeard({ answer })}
-            >
-              <strong>{answers[answer]}</strong>
-            </button>
-          ))}
+        <>
+          <p>{modelling ? 'Tap the answer Milo should say.' : 'Tap her answer.'}</p>
+          <div
+            className={menu}
+            role="group"
+            aria-label={modelling ? 'Choose the answer to play' : 'Her answer'}
+          >
+            {(['yes', 'no'] as const).map(answer => (
+              <button key={answer} disabled={disabled} lang="fr" onClick={() => tap({ answer })}>
+                <strong>{answers[answer]}</strong>
+              </button>
+            ))}
+          </div>
+          {options(false)}
+        </>
+      )}
+      {phase === 'action' && (
+        <div className="cafe-parent-actions">
+          <button className="primary" disabled={disabled} onClick={() => onAction('approve')}>
+            <Icon name="check" size={20} />
+            She said it
+          </button>
+          <button className="secondary" disabled={disabled || hints === 2} onClick={() => onAction('hint')}>
+            <Icon name="sound" size={20} />
+            Play the whole phrase
+          </button>
+          <button className="secondary" disabled={disabled} onClick={() => onAction('helped')}>
+            Said with help
+          </button>
+          <button className="text-button" disabled={disabled} onClick={() => onAction('continue')}>
+            Not yet · move on
+          </button>
         </div>
       )}
-      <div className="cafe-parent-actions">
-        <button className="primary" disabled={disabled || !chosen} onClick={() => onAction('approve', heard)}>
-          <Icon name="check" size={20} />
-          She said it
-        </button>
-        <button
-          className="secondary"
-          disabled={disabled || (starter ? hints === 2 || (hints === 1 && !chosen) : !chosen || hints === 2)}
-          onClick={() => onAction('hint', heard)}
-        >
-          <Icon name="sound" size={20} />
-          {starter && hints === 0 ? 'Give a starter' : 'Play the whole phrase'}
-        </button>
-        <button
-          className="secondary"
-          disabled={disabled || !chosen}
-          onClick={() => onAction('helped', heard)}
-        >
-          Said with help
-        </button>
-        <button
-          className="text-button"
-          disabled={disabled || !chosen}
-          onClick={() => onAction('continue', heard)}
-        >
-          Not yet · move on
-        </button>
-      </div>
     </>
   );
 }

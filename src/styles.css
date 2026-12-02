@@ -4658,6 +4658,53 @@ tbody tr:last-child td {
 .cafe-parent-actions button {
   min-height: 44px;
 }
+.cafe-parent-actions > button[aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+/* How a tap on what she said is counted. */
+.cafe-parent-how {
+  display: flex;
+  border: 2px solid #d8b8a0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cafe-parent-how button {
+  padding: 0 14px;
+  background: #fffefa;
+  border: 0;
+  border-radius: 0;
+}
+.cafe-parent-how button + button {
+  border-left: 1px solid #d8b8a0;
+}
+.cafe-parent-how button[aria-checked='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+.cafe-parent-menu button {
+  position: relative;
+}
+.cafe-parent-menu button.accepted {
+  border-color: var(--green);
+}
+.cafe-parent-menu button.accepted > svg:last-child {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  color: #fff;
+  background: var(--green);
+  border-radius: 50%;
+}
+/* The next tap plays a phrase instead of serving. */
+.cafe-parent-menu.modelling button {
+  border-style: dashed;
+  border-color: var(--blue);
+  background: #e5eff3;
+}
 .cafe-response-times {
   margin-top: 18px;
   font-size: 13px;
