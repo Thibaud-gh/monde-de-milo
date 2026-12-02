@@ -166,7 +166,7 @@ describe('part two: the child orders', () => {
     expect(matchesNeed('hungry', next.food as Food)).toBe(true);
   });
 
-  it('keeps the odd thing to the right kind and to about one offer in ten', () => {
+  it('keeps the odd thing to the right kind and to about one offer in seven', () => {
     expect(pickOffer('thirsty', [], always)).toBe('sock-juice');
     expect(pickOffer('hungry', [], () => oddChance)).not.toBe('shoe');
     for (const item of Object.keys(oddities) as Oddity[])
