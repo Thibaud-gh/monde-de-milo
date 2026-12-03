@@ -36,7 +36,7 @@ Numbers are left for a later theme.
 - **Chapter 1:** Stage 1 only shows (tap), Stage 2 only gives (drag to Milo), Stage 3 mixes both, so the noun alone never gives the answer.
 - **Chapter 2:** Milo says what he has and what he would like. The child taps what Milo has under the cloth and drags him what he asks for. Both foods of a pair appear in both roles and both sentence orders. Stage 2 introduces milk and cheese with the three request forms; Stage 3 uses all six foods.
 - **Chapter 3:** Stage 1 (*Faim ou soif ?*) gives Milo food or a drink to match what he says. Stage 2 (*Que fait Milo ?*) picks the picture that matches. Stage 3 (*Le dernier service*) combines a picture with a show, give or *Je voudrais* request.
-- **Garden chapter 1 (*La danse de Milo*):** Stage 1 (*Fais bouger Milo*) is an order from the narrator (*Saute !*) and two pictures of Milo. Stage 2 (*Qui fait quoi ?*) is a sentence (*La souris danse.*) and four pictures: Milo and the mouse each doing the same two moves, so only who and what together give the answer. Stage 3 (*La grande danse*) mixes both. The one who moved then says it (*Oui ! Je saute !*).
+- **Garden chapter 1 (*La danse de Milo*):** Milo or the mouse says *Je saute !* and she touches the card where they do it; all the cards show the same one moving. Each stage opens with its new moves as examples. Stage 1 (saute, danse, dors) has two cards; Stage 2 adds tourne and cours, and Stage 3 (*La grande danse*) adds marche and tombe, with four cards. Stage 3 shows its examples once and keeps an *Exemples* button to see every move again.
 
 **Speaking games** are always played with an adult, who is the only judge of what was said. There is no microphone, recording or automatic speech assessment.
 

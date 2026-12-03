@@ -88,7 +88,7 @@ export const chapters: ChapterContent[] = [
     welcome: 'Deux jeux et une histoire',
     listening: {
       title: 'La danse de Milo',
-      description: 'Écoute, puis fais bouger Milo.',
+      description: 'Écoute Milo et la souris, puis touche la bonne image.',
       stageTitles: moveTitles,
     },
     speaking: { title: 'Que fait Milo ?', description: 'Milo bouge. Dis ce qu’il fait !' },

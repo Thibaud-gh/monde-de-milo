@@ -13,5 +13,14 @@
   "garden-story-hush": "Chut ! Je dors !",
   "garden-story-title": "Dors, petite souris !",
   "garden-story-chase": "Je cours aussi !",
-  "garden-story-night": "Bonne nuit, petite souris."
+  "garden-story-night": "Bonne nuit, petite souris.",
+  "garden-say-jump": "Je saute !",
+  "garden-say-dance": "Je danse !",
+  "garden-say-turn": "Je tourne !",
+  "garden-say-run": "Je cours !",
+  "garden-say-sleep": "Je dors !",
+  "garden-say-walk": "Je marche !",
+  "garden-say-fall": "Je tombe !",
+  "garden-yes-walk": "Oui ! Je marche !",
+  "garden-yes-fall": "Oui ! Je tombe !"
 }

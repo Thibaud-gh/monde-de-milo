@@ -1,16 +1,20 @@
 import { shuffled, type ActivityId } from './week1';
 
-// Garden chapter 1: five moves. She hears them as orders (« Saute ! »), then as what
-// someone is doing (« Milo saute. »), and in the speaking game she says it herself.
+// Garden chapter 1's moves. In the listening game Milo or the mouse says « Je saute ! » and
+// she finds the picture; in the speaking game she says « Milo saute. » herself.
 export const moves = {
-  jump: { command: 'Saute !', third: 'saute', first: 'Je saute !', label: 'sauter' },
-  dance: { command: 'Danse !', third: 'danse', first: 'Je danse !', label: 'danser' },
-  turn: { command: 'Tourne !', third: 'tourne', first: 'Je tourne !', label: 'tourner' },
-  run: { command: 'Cours !', third: 'court', first: 'Je cours !', label: 'courir' },
-  sleep: { command: 'Dors !', third: 'dort', first: 'Je dors !', label: 'dormir' },
+  jump: { third: 'saute', first: 'Je saute !', label: 'sauter' },
+  dance: { third: 'danse', first: 'Je danse !', label: 'danser' },
+  turn: { third: 'tourne', first: 'Je tourne !', label: 'tourner' },
+  run: { third: 'court', first: 'Je cours !', label: 'courir' },
+  sleep: { third: 'dort', first: 'Je dors !', label: 'dormir' },
+  walk: { third: 'marche', first: 'Je marche !', label: 'marcher' },
+  fall: { third: 'tombe', first: 'Je tombe !', label: 'tomber' },
 } as const;
 export type Move = keyof typeof moves;
 export const allMoves = Object.keys(moves) as Move[];
+// « Que fait Milo ? » keeps to the first five moves, which have the narrator's hints.
+export const speakingMoves: Move[] = ['jump', 'dance', 'turn', 'run', 'sleep'];
 export function isMove(value: unknown): value is Move {
   return typeof value === 'string' && Object.hasOwn(moves, value);
 }
@@ -23,80 +27,82 @@ export type Mime = { who: Mover; move: Move };
 export function describe({ who, move }: Mime) {
   return `${movers[who]} ${moves[move].third}.`;
 }
-// The narrator says every prompt; the one who moved answers in their own voice.
-export function promptClip(turn: MoveTurn) {
-  return turn.kind === 'command' ? `narrator-cmd-${turn.move}` : `narrator-${turn.who}-${turn.move}`;
-}
-export function promptText(turn: MoveTurn) {
-  return turn.kind === 'command' ? moves[turn.move].command : describe(turn);
-}
-export function cheerClip(who: Mover, move: Move) {
-  return who === 'mouse' ? `mouse-move-${move}` : `garden-yes-${move}`;
-}
 
-export type MoveTurn =
-  | { id: string; kind: 'command'; who: 'milo'; move: Move; choices: Mime[] }
-  | { id: string; kind: 'describe'; who: Mover; move: Move; choices: Mime[] };
+// One mover per turn: Milo or the mouse says what they are doing, and every picture shows
+// that same one, so only the move tells them apart.
+export type MoveTurn = { id: string; who: Mover; move: Move; choices: Move[] };
 
+// Each level brings new moves, shown first as examples, then mixed with the ones she knows.
+const order: ActivityId[] = ['find', 'give', 'mission'];
+export const moveLevels: Record<ActivityId, { fresh: Move[]; cards: number; turns: number }> = {
+  find: { fresh: ['jump', 'dance', 'sleep'], cards: 2, turns: 6 },
+  give: { fresh: ['turn', 'run'], cards: 4, turns: 6 },
+  mission: { fresh: ['walk', 'fall'], cards: 4, turns: 8 },
+};
+export function knownMoves(activity: ActivityId) {
+  return order.slice(0, order.indexOf(activity) + 1).flatMap(level => moveLevels[level].fresh);
+}
 export const moveTitles: Record<ActivityId, string> = {
-  find: 'Fais bouger Milo',
-  give: 'Qui fait quoi ?',
+  find: 'Je saute, je danse…',
+  give: 'Je tourne, je cours…',
   mission: 'La grande danse',
 };
 
-function others(move: Move, count: number, random: () => number) {
-  return shuffled(
-    allMoves.filter(each => each !== move),
-    random,
-  ).slice(0, count);
+// The line the mover says, in their own voice.
+export function sayClip({ who, move }: Mime) {
+  return who === 'milo' ? `garden-say-${move}` : `mouse-move-${move}`;
 }
-function command(move: Move, options: number, random: () => number): MoveTurn {
-  const choices = shuffled([move, ...others(move, options - 1, random)], random).map(each => ({
-    who: 'milo' as const,
-    move: each,
-  }));
-  return { id: crypto.randomUUID(), kind: 'command', who: 'milo', move, choices };
+export function sayText({ move }: Mime) {
+  return moves[move].first;
 }
-// Milo and the mouse each do one of the same two moves, in both pairings: only the
-// whole sentence, who and what, picks the right picture.
-function description(who: Mover, move: Move, random: () => number): MoveTurn {
-  const [other] = others(move, 1, random);
-  const choices = shuffled<Mime>(
-    [
-      { who: 'milo', move },
-      { who: 'milo', move: other },
-      { who: 'mouse', move },
-      { who: 'mouse', move: other },
-    ],
-    random,
-  );
-  return { id: crypto.randomUUID(), kind: 'describe', who, move, choices };
+// « Oui ! Je saute ! » once she has found it.
+export function cheerClip({ who, move }: Mime) {
+  return who === 'milo' ? `garden-yes-${move}` : `mouse-oui-${move}`;
 }
-// Every move comes up in a round of five or more; extra turns are drawn at random.
-function targets(count: number, random: () => number) {
-  const list = shuffled(allMoves, random);
-  while (list.length < count) list.push(shuffled(allMoves, random)[0]);
-  return list.slice(0, count);
+// The examples alternate between Milo and the mouse.
+export function examples(list: Move[]): Mime[] {
+  return list.map((move, i) => ({ who: i % 2 === 0 ? 'milo' : 'mouse', move }));
+}
+
+// Every move she knows comes up; extra turns go to the new ones, and the same move
+// never comes twice in a row.
+function targets(activity: ActivityId, random: () => number) {
+  const { fresh, turns } = moveLevels[activity];
+  const known = knownMoves(activity);
+  const pool = [...known];
+  while (pool.length < turns) pool.push(...shuffled(fresh, random));
+  let list = shuffled(pool.slice(0, Math.max(turns, known.length)), random).slice(0, turns);
+  for (let tries = 0; tries < 20 && list.some((move, i) => move === list[i - 1]); tries++)
+    list = shuffled(list, random);
+  return list;
 }
 
 export function makeMoveTurns(activity: ActivityId, random = Math.random): MoveTurn[] {
-  if (activity === 'find') return targets(6, random).map(move => command(move, 2, random));
-  const who = (i: number): Mover => (i % 2 === 0 ? 'milo' : 'mouse');
-  if (activity === 'give') {
-    const people = shuffled([0, 1, 2, 3, 4, 5].map(who), random);
-    return targets(6, random).map((move, i) => description(people[i], move, random));
-  }
-  const [orders, sentences] = [targets(4, random), targets(4, random)];
-  const people = shuffled([0, 1, 2, 3].map(who), random);
-  return shuffled(
-    [
-      ...orders.map(move => command(move, 3, random)),
-      ...sentences.map((move, i) => description(people[i], move, random)),
-    ],
+  const { cards, turns } = moveLevels[activity];
+  const known = knownMoves(activity);
+  const who = shuffled(
+    Array.from({ length: turns }, (_, i): Mover => (i % 2 === 0 ? 'milo' : 'mouse')),
     random,
   );
+  return targets(activity, random).map((move, i) => {
+    const others = shuffled(
+      known.filter(each => each !== move),
+      random,
+    ).slice(0, cards - 1);
+    return { id: crypto.randomUUID(), who: who[i], move, choices: shuffled([move, ...others], random) };
+  });
 }
 
-export function chosenRight(turn: MoveTurn, choice: Mime) {
-  return choice.move === turn.move && choice.who === turn.who;
+// Turns saved by an earlier version of the game are not resumed.
+export function isMoveTurn(value: unknown): value is MoveTurn {
+  if (!value || typeof value !== 'object') return false;
+  const turn = value as MoveTurn;
+  return (
+    typeof turn.id === 'string' &&
+    (turn.who === 'milo' || turn.who === 'mouse') &&
+    isMove(turn.move) &&
+    Array.isArray(turn.choices) &&
+    turn.choices.every(isMove) &&
+    turn.choices.includes(turn.move)
+  );
 }

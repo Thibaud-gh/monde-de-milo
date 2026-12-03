@@ -1,4 +1,5 @@
 import { chapters } from '../content/chapters';
+import { isMoveTurn } from '../content/garden';
 import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
 export type GameKind = 'understanding' | 'speaking';
@@ -70,7 +71,9 @@ export function serviceCheckpoint(events: LearningEvent[], activity: ActivityId)
   return savedTurns(events, 2, activity, 'understanding', payload => payload.serviceTurns);
 }
 export function moveCheckpoint(events: LearningEvent[], chapter: number, activity: ActivityId) {
-  return savedTurns(events, chapter, activity, 'understanding', payload => payload.moveTurns);
+  return savedTurns(events, chapter, activity, 'understanding', ({ moveTurns }) =>
+    moveTurns?.every(isMoveTurn) ? moveTurns : undefined,
+  );
 }
 function savedTurns<T>(
   events: LearningEvent[],

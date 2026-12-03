@@ -13,7 +13,7 @@ import {
   type ServiceAnswer,
   type ServiceState,
 } from '../lib/liveService';
-import { allMoves, describe, type Move } from '../content/garden';
+import { describe, speakingMoves, type Move } from '../content/garden';
 import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/liveMoves';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
@@ -344,7 +344,7 @@ function MovesControls({
         role="group"
         aria-label={modelling ? 'Choose the sentence to play' : 'What she said'}
       >
-        {allMoves.map(move => (
+        {speakingMoves.map(move => (
           <button
             key={move}
             className={move === doing ? 'accepted' : undefined}

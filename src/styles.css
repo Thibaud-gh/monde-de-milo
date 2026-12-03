@@ -5154,7 +5154,9 @@ tbody tr:last-child td {
 .garden-shadow,
 .garden-notes,
 .garden-zzz,
-.garden-speed {
+.garden-speed,
+.garden-steps,
+.garden-dizzy {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
@@ -5187,11 +5189,55 @@ tbody tr:last-child td {
 .garden-zzz {
   animation: garden-float 2.6s ease-in-out infinite;
 }
+.garden-move-walk {
+  animation: garden-walk 1.2s ease-in-out infinite;
+}
+/* Walking, Milo lifts one foot, then the other. */
+.milo-step-left,
+.milo-step-right {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: milo-step 1.2s ease-in-out infinite;
+}
+.milo-step-right {
+  animation-delay: -0.6s;
+}
+@keyframes milo-step {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-22px) rotate(-8deg);
+  }
+}
+.garden-still .milo-step-left {
+  transform: translateY(-18px) rotate(-8deg);
+}
+.garden-still .milo-step-left,
+.garden-still .milo-step-right {
+  animation: none;
+}
+.garden-step-a {
+  animation: garden-step 1.2s ease-in-out infinite;
+}
+.garden-step-b {
+  animation: garden-step 1.2s ease-in-out -0.6s infinite;
+}
+.garden-move-fall {
+  animation: garden-fall 2.6s ease-in infinite;
+}
+.garden-dizzy {
+  animation: garden-dizzy 2.6s linear infinite;
+}
 .garden-still .garden-move,
 .garden-still .garden-shadow,
 .garden-still .garden-notes,
 .garden-still .garden-zzz,
-.garden-still .garden-speed {
+.garden-still .garden-speed,
+.garden-still .garden-steps ellipse,
+.garden-still .garden-dizzy {
   animation: none;
 }
 /* A still card still has to read: the jump floats, the dance leans, the sleeper tilts. */
@@ -5206,6 +5252,12 @@ tbody tr:last-child td {
 }
 .garden-still .garden-move-sleep {
   transform: rotate(-5deg);
+}
+.garden-still .garden-move-walk {
+  transform: rotate(-3deg);
+}
+.garden-still .garden-move-fall {
+  transform: translateY(24px) scale(1.04, 0.86) rotate(-8deg);
 }
 @keyframes garden-jump {
   0%,
@@ -5296,12 +5348,78 @@ tbody tr:last-child td {
     transform: rotate(-5deg) scale(1.02, 1.035);
   }
 }
+@keyframes garden-walk {
+  0%,
+  100% {
+    transform: translate(-10px, 0) rotate(-3deg);
+  }
+  25% {
+    transform: translate(-3px, -8px) rotate(0deg);
+  }
+  50% {
+    transform: translate(10px, 0) rotate(3deg);
+  }
+  75% {
+    transform: translate(3px, -8px) rotate(0deg);
+  }
+}
+@keyframes garden-step {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+/* A wobble, a bump on the bottom, a few dizzy stars, and up again. */
+@keyframes garden-fall {
+  0%,
+  18% {
+    transform: none;
+  }
+  26% {
+    transform: rotate(-8deg);
+  }
+  34% {
+    transform: rotate(8deg);
+  }
+  44%,
+  80% {
+    transform: translateY(24px) scale(1.04, 0.86) rotate(-8deg);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes garden-dizzy {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.5);
+  }
+  50%,
+  80% {
+    opacity: 1;
+    transform: translateY(30px) scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(30px) scale(1);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .garden-move,
   .garden-shadow,
   .garden-notes,
   .garden-zzz,
-  .garden-speed {
+  .garden-speed,
+  .garden-steps ellipse,
+  .garden-dizzy,
+  .milo-step-left,
+  .milo-step-right {
     animation: none !important;
   }
 }
@@ -5318,32 +5436,6 @@ tbody tr:last-child td {
   min-height: 88px;
   height: auto;
 }
-.garden-stage {
-  display: grid;
-  flex: 1;
-  min-height: 0;
-  place-items: center;
-  padding: 8px 16px 0;
-}
-.garden-stage > .garden-figure,
-.garden-waiting {
-  width: auto;
-  height: min(40dvh, 360px);
-}
-.garden-waiting {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4%;
-}
-.garden-waiting-milo {
-  height: 100%;
-  width: auto;
-}
-.garden-waiting-mouse {
-  height: 52%;
-  width: auto;
-}
 .garden-star {
   animation: garden-star-in 0.35s ease-out;
 }
@@ -5355,16 +5447,16 @@ tbody tr:last-child td {
 }
 .garden-choices {
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr));
-  gap: 14px;
+  align-content: center;
+  gap: 16px;
   width: min(100% - 32px, 760px);
-  margin: 12px auto 0;
+  margin: 0 auto;
 }
-.garden-choices-3 {
-  --cards: 3;
-}
+/* Four cards sit two by two, so each figure stays big enough to read its move. */
 .garden-choices-4 {
-  --cards: 4;
+  width: min(100% - 32px, 640px);
 }
 .garden-choices button {
   padding: 8px 6px 4px;
@@ -5379,8 +5471,11 @@ tbody tr:last-child td {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 26dvh;
+  max-height: min(52dvh, 440px);
   pointer-events: none;
+}
+.garden-choices-4 button > svg {
+  max-height: calc((100dvh - 220px) / 2 - 24px);
 }
 .garden-choices button[data-result='correct'] {
   border-color: #4b7944;
@@ -5394,10 +5489,40 @@ tbody tr:last-child td {
   width: min(52vw, 260px);
   height: auto;
 }
-@media (max-width: 600px) {
-  .garden-choices-4 {
-    --cards: 2;
-  }
+.garden-review {
+  min-height: 48px;
+  padding: 10px 18px;
+}
+.garden-header-spacer {
+  visibility: hidden;
+}
+.garden-example {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.garden-example > .garden-figure {
+  width: auto;
+  height: min(46dvh, 400px);
+}
+.garden-example-says {
+  margin: 0;
+  padding: 10px 28px;
+  border-radius: 24px;
+  background: #fffdf6;
+  font:
+    clamp(28px, 4vw, 40px) Delius,
+    cursive;
+}
+.garden-example-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding: 10px 16px 6px;
 }
 @media (prefers-reduced-motion: reduce) {
   .garden-star {

@@ -38,6 +38,8 @@ export type Engagement = {
     | 'activity_close'
     | 'activity_reset'
     | 'listening_response'
+    // Garden chapter 1: she went through a level's examples to the end.
+    | 'examples_complete'
     | 'story_open'
     | 'story_page'
     | 'story_complete'

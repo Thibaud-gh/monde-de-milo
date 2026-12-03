@@ -1,7 +1,21 @@
 import { describe as group, expect, it } from 'vitest';
 import catalog from '../../public/audio/catalog.json';
 import narratorCorpus from '../../scripts/narrator-corpus.json';
-import { allMoves, chosenRight, describe, makeMoveTurns, promptClip, promptText } from './garden';
+import gardenCorpus from '../../scripts/garden-corpus.json';
+import mouseCorpus from '../../scripts/garden-mouse-corpus.json';
+import {
+  allMoves,
+  cheerClip,
+  describe,
+  examples,
+  isMoveTurn,
+  knownMoves,
+  makeMoveTurns,
+  moveLevels,
+  sayClip,
+  sayText,
+  speakingMoves,
+} from './garden';
 import { narrationFor } from './narration';
 import { nightStory } from './gardenStory';
 import {
@@ -20,6 +34,8 @@ import { activityKey, activityState } from '../lib/progression';
 // The narrator and the garden's clips arrive in one batch; until then their lines play
 // without sound and these two checks wait.
 const recorded = 'narratorVoice' in catalog;
+// The « Je saute ! » lines and the two newest moves come in a second batch.
+const secondBatch = 'garden-say-walk' in catalog.clips;
 
 function seeded(seed: number) {
   let value = seed;
@@ -30,44 +46,70 @@ function seeded(seed: number) {
 }
 
 group('garden listening game', () => {
-  it('gives orders with two pictures in stage 1, covering every move', () => {
-    const turns = makeMoveTurns('find', seeded(3));
-    expect(turns).toHaveLength(6);
-    expect(new Set(turns.map(turn => turn.move))).toEqual(new Set(allMoves));
-    for (const turn of turns) {
-      expect(turn.kind).toBe('command');
-      expect(turn.choices).toHaveLength(2);
-      expect(turn.choices.filter(choice => chosenRight(turn, choice))).toHaveLength(1);
-    }
+  it('brings new moves at each level, until all seven are known', () => {
+    expect(knownMoves('find')).toEqual(['jump', 'dance', 'sleep']);
+    expect(knownMoves('give')).toHaveLength(5);
+    expect(new Set(knownMoves('mission'))).toEqual(new Set(allMoves));
+    expect([moveLevels.find.cards, moveLevels.give.cards, moveLevels.mission.cards]).toEqual([2, 4, 4]);
   });
 
-  it('needs both who and what in stage 2', () => {
-    for (let seed = 1; seed < 40; seed++) {
-      const turns = makeMoveTurns('give', seeded(seed));
-      expect(turns.filter(turn => turn.who === 'milo')).toHaveLength(3);
-      for (const turn of turns) {
-        expect(turn.choices).toHaveLength(4);
-        // The right mover appears doing another move, and the right move is done by the other one.
-        expect(turn.choices.some(choice => choice.who === turn.who && choice.move !== turn.move)).toBe(true);
-        expect(turn.choices.some(choice => choice.who !== turn.who && choice.move === turn.move)).toBe(true);
-        expect(turn.choices.filter(choice => chosenRight(turn, choice))).toHaveLength(1);
-      }
-    }
-  });
-
-  it('mixes orders and sentences in stage 3', () => {
-    const turns = makeMoveTurns('mission', seeded(9));
-    expect(turns.filter(turn => turn.kind === 'command')).toHaveLength(4);
-    expect(turns.filter(turn => turn.kind === 'describe')).toHaveLength(4);
-  });
-
-  it('says every prompt in the narrator’s voice, with the text on screen', () => {
+  it('shows one mover per turn, on every card, doing moves she knows', () => {
     for (const activity of ['find', 'give', 'mission'] as const)
-      for (const turn of makeMoveTurns(activity, seeded(5))) {
-        expect(promptClip(turn)).toMatch(/^narrator-/);
-        expect(narrationFor(promptClip(turn)).text).toBe(promptText(turn));
+      for (let seed = 1; seed < 30; seed++) {
+        const turns = makeMoveTurns(activity, seeded(seed));
+        const { cards, turns: count } = moveLevels[activity];
+        expect(turns).toHaveLength(count);
+        // Every known move is asked, Milo and the mouse take turns equally, and no move
+        // comes twice in a row.
+        expect(new Set(turns.map(turn => turn.move))).toEqual(new Set(knownMoves(activity)));
+        expect(turns.filter(turn => turn.who === 'milo')).toHaveLength(count / 2);
+        expect(turns.some((turn, i) => turn.move === turns[i - 1]?.move)).toBe(false);
+        for (const turn of turns) {
+          expect(isMoveTurn(turn)).toBe(true);
+          expect(turn.choices).toHaveLength(cards);
+          expect(new Set(turn.choices).size).toBe(cards);
+          expect(turn.choices.every(move => knownMoves(activity).includes(move))).toBe(true);
+        }
       }
+  });
+
+  it('does not resume turns saved by the earlier version', () => {
+    const old = {
+      id: 't',
+      kind: 'describe',
+      who: 'milo',
+      move: 'jump',
+      choices: [{ who: 'milo', move: 'jump' }],
+    };
+    expect(isMoveTurn(old)).toBe(false);
+  });
+
+  it('has each mover say every line in the first person, with the text on screen', () => {
+    for (const move of allMoves)
+      for (const who of ['milo', 'mouse'] as const) {
+        const say = narrationFor(sayClip({ who, move }));
+        expect(say.text).toBe(sayText({ who, move }));
+        expect(say.text).toMatch(/^Je /);
+        expect(narrationFor(cheerClip({ who, move })).text).toBe(`Oui ! ${say.text}`);
+      }
+    expect(examples(['walk', 'fall']).map(item => item.who)).toEqual(['milo', 'mouse']);
     expect(describe({ who: 'mouse', move: 'run' })).toBe('La souris court.');
+  });
+
+  it.runIf(secondBatch)('has every line recorded in its mover’s voice', () => {
+    const clips = catalog.clips as unknown as Record<string, { voice: string; text: string }>;
+    for (const [lines, voice] of [
+      [gardenCorpus, catalog.voice.name],
+      [mouseCorpus, catalog.mouseVoice.name],
+    ] as const)
+      for (const [clip, text] of Object.entries(lines)) {
+        expect(clips[clip]?.voice, clip).toBe(voice);
+        expect(clips[clip].text, clip).toBe(text);
+      }
+  });
+
+  it('keeps the speaking game to the five moves with hints', () => {
+    expect(speakingMoves).toEqual(['jump', 'dance', 'turn', 'run', 'sleep']);
   });
 
   it('stores its progress under the chapter’s own name', () => {

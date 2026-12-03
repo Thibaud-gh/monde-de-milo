@@ -206,9 +206,13 @@ export function Milo({
 }) {
   const needsSomething = expression === 'hungry' || expression === 'thirsty';
   const content =
-    happy || expression === 'eating' || expression === 'drinking' || (!!move && move !== 'sleep');
+    happy ||
+    expression === 'eating' ||
+    expression === 'drinking' ||
+    (!!move && move !== 'sleep' && move !== 'fall');
   const armsUp = move === 'jump' || move === 'dance';
-  const armsOut = serving || move === 'turn';
+  // Falling, his arms fly out and his mouth makes an « oh ! ».
+  const armsOut = serving || move === 'turn' || move === 'fall';
   const leftArm = armsOut
     ? 'M93 184C65 180 54 205 33 201C10 196 10 220 32 225C69 239 96 227 114 229'
     : armsUp
@@ -222,8 +226,20 @@ export function Milo({
   return (
     <svg className={className} viewBox="0 0 320 350" aria-hidden="true">
       <g fill="#B47D4F">
-        <ellipse cx="105" cy="321" rx="43" ry="24" />
-        <ellipse cx="218" cy="321" rx="43" ry="24" />
+        <ellipse
+          className={move === 'walk' ? 'milo-step-left' : undefined}
+          cx="105"
+          cy="321"
+          rx="43"
+          ry="24"
+        />
+        <ellipse
+          className={move === 'walk' ? 'milo-step-right' : undefined}
+          cx="218"
+          cy="321"
+          rx="43"
+          ry="24"
+        />
       </g>
       <path className={move ? 'milo-left-arm' : undefined} d={leftArm} fill="#C18B58" />
       <path
@@ -258,7 +274,9 @@ export function Milo({
         <path d="m98 93 17-8m91 0 17 8" fill="none" stroke="#775134" strokeWidth="5" strokeLinecap="round" />
       )}
       <ellipse cx="161" cy="136" rx="16" ry="11" fill="#47362F" />
-      {expression === 'eating' ? (
+      {move === 'fall' ? (
+        <ellipse cx="161" cy="163" rx="11" ry="13" fill="#47362F" />
+      ) : expression === 'eating' ? (
         <ellipse cx="161" cy="162" rx="20" ry="13" fill="#47362F" />
       ) : (
         <path

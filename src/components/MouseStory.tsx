@@ -23,7 +23,18 @@ export type MouseArms = 'down' | 'hello' | 'up' | 'crossed' | 'forward';
 export type MouseEyes = 'open' | 'shut' | 'happy';
 
 // A small mouse facing left, drawn in a 140 × 150 box.
-export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEyes; sniffing?: boolean }) {
+export function Mouse({
+  arms,
+  eyes,
+  sniffing,
+  walking,
+}: {
+  arms: MouseArms;
+  eyes: MouseEyes;
+  sniffing?: boolean;
+  // In the garden she lifts one foot, then the other.
+  walking?: boolean;
+}) {
   const armPaths: Record<MouseArms, string> = {
     down: 'M54 96q-8 10-6 20M93 98q8 10 5 20',
     hello: 'M54 94q-16-4-21-24M93 98q8 10 5 20',
@@ -40,8 +51,22 @@ export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEy
         strokeWidth="5"
         strokeLinecap="round"
       />
-      <ellipse cx="62" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
-      <ellipse cx="91" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
+      <ellipse
+        className={walking ? 'milo-step-left' : undefined}
+        cx="62"
+        cy="142"
+        rx="12"
+        ry="5.5"
+        fill="#e9a9a9"
+      />
+      <ellipse
+        className={walking ? 'milo-step-right' : undefined}
+        cx="91"
+        cy="142"
+        rx="12"
+        ry="5.5"
+        fill="#e9a9a9"
+      />
       <ellipse cx="76" cy="105" rx="33" ry="37" fill="#b7b1c6" />
       <ellipse cx="70" cy="111" rx="20" ry="25" fill="#efeaf3" />
       <path d="M53 82h31l-15 22Z" fill="#f8d767" stroke="#e8bb43" strokeWidth="2" strokeLinejoin="round" />
