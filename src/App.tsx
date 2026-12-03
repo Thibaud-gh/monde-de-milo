@@ -7,7 +7,7 @@ import type { ActivityId } from './content/week1';
 import { Home } from './components/Home';
 import { Chapter } from './components/Chapter';
 import type { GameKind } from './lib/progression';
-import { activityKey, canStartActivity } from './lib/progression';
+import { activityKey, canStartActivity, stageActivities } from './lib/progression';
 import { getStore, record } from './lib/store';
 import { SessionTwoStory } from './components/SessionTwo';
 import { MouseStory } from './components/MouseStory';
@@ -30,7 +30,7 @@ type GameScreen = ComponentType<{ onHome: () => void }>;
 const chapterScreens: Record<
   string,
   {
-    Listening: ComponentType<{ activity: ActivityId; onHome: () => void }>;
+    Listening: ComponentType<{ activity: ActivityId; onHome: () => void; onNext?: () => void }>;
     Speaking?: GameScreen;
     Story?: GameScreen;
   }
@@ -129,7 +129,16 @@ export default function App() {
   if (screen !== 'home' && screen !== 'story' && Listening) {
     const back = () => go('chapter');
     if (gameKind === 'speaking' && Speaking) return <Speaking onHome={back} />;
-    return <Listening key={screen} activity={screen} onHome={back} />;
+    // From the end of a level she can go straight on to the next one.
+    const next = stageActivities[stageActivities.indexOf(screen) + 1];
+    return (
+      <Listening
+        key={screen}
+        activity={screen}
+        onHome={back}
+        onNext={next && (() => canStartActivity(getStore().events, chapterIndex, next, gameKind) && go(next))}
+      />
+    );
   }
   return <Home theme={theme} onTheme={setTheme} onChapter={openChapter} onParent={openParent} />;
 }

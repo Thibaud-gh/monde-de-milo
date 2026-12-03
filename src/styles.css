@@ -5166,15 +5166,56 @@ tbody tr:last-child td {
   transform-origin: 50% 50%;
   animation: garden-jump-shadow 0.9s ease-in-out infinite;
 }
+/* Dancing: the hips sway and bounce on the beat, the head tips the other way, the arms
+   wave in the air and the feet tap in turn. */
 .garden-move-dance {
-  animation: garden-dance 1s ease-in-out infinite alternate;
+  animation: garden-dance 1s ease-in-out infinite;
+}
+.dance-head {
+  animation: dance-head 1s ease-in-out infinite;
+}
+.dance-arm {
+  animation: dance-arm 1s ease-in-out infinite;
+}
+.dance-foot-a,
+.dance-foot-b {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dance-foot 1s ease-in-out infinite;
+}
+.dance-foot-b {
+  animation-delay: -0.5s;
 }
 .garden-notes {
   animation: garden-float 1.6s ease-in-out infinite;
 }
+/* Turning: four views in turn, front, side, back and other side. The figure narrows
+   as one view gives way to the next, like something really turning. */
 .garden-move-turn {
   transform-origin: 50% 50%;
-  animation: garden-turn 1.8s linear infinite;
+  animation: garden-turn 0.5s ease-in-out infinite;
+}
+.spin-view {
+  opacity: 0;
+  animation: spin-show 2s steps(1, end) infinite;
+}
+.spin-2 {
+  animation-delay: -1.5s;
+}
+.spin-3 {
+  animation-delay: -1s;
+}
+.spin-4 {
+  animation-delay: -0.5s;
+}
+@keyframes spin-show {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
 }
 .garden-speed {
   animation: garden-speed 0.36s ease-in-out infinite alternate;
@@ -5212,32 +5253,42 @@ tbody tr:last-child td {
 .garden-figure.garden-still .gait-tuft {
   animation-play-state: paused;
 }
-.garden-move-fall {
-  animation: garden-fall 2.6s ease-in infinite;
+.garden-tumble {
+  animation: garden-fall 3.4s linear infinite;
 }
 .garden-dizzy {
-  animation: garden-dizzy 2.6s linear infinite;
+  animation: garden-dizzy 3.4s linear infinite;
 }
 .garden-still .garden-move,
 .garden-still .garden-shadow,
 .garden-still .garden-notes,
 .garden-still .garden-zzz,
 .garden-still .garden-speed,
-.garden-still .garden-dizzy {
+.garden-still .garden-dizzy,
+.garden-still .garden-tumble,
+.garden-still .spin-view,
+.garden-still .dance-head,
+.garden-still .dance-arm,
+.garden-still .dance-foot-a,
+.garden-still .dance-foot-b {
   animation: none;
 }
-/* A still card still has to read: the jump floats, the dance leans, the sleeper tilts. */
+/* Still, the turn shows its front and the fall its end. */
+.garden-still .spin-1 {
+  opacity: 1;
+}
+.garden-still .garden-tumble {
+  transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
+}
+.garden-still .dance-foot-a {
+  transform: translateY(-14px) rotate(-8deg);
+}
+/* A still card still has to read: the jump floats and the dance leans. */
 .garden-still .garden-move-jump {
   transform: translateY(-34px);
 }
 .garden-still .garden-move-dance {
   transform: rotate(-7deg);
-}
-.garden-still .garden-move-sleep {
-  transform: rotate(-5deg);
-}
-.garden-still .garden-move-fall {
-  transform: translateY(24px) scale(1.04, 0.86) rotate(-8deg);
 }
 @keyframes garden-jump {
   0%,
@@ -5266,11 +5317,46 @@ tbody tr:last-child td {
   }
 }
 @keyframes garden-dance {
-  from {
-    transform: rotate(-9deg) translateX(-8px);
+  0%,
+  100% {
+    transform: translate(-10px, 0) rotate(-4deg);
   }
-  to {
-    transform: rotate(9deg) translateX(8px);
+  25% {
+    transform: translate(0, -12px) rotate(0deg);
+  }
+  50% {
+    transform: translate(10px, 0) rotate(4deg);
+  }
+  75% {
+    transform: translate(0, -12px) rotate(0deg);
+  }
+}
+@keyframes dance-head {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes dance-arm {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes dance-foot {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-18px) rotate(-10deg);
   }
 }
 @keyframes garden-float {
@@ -5285,19 +5371,11 @@ tbody tr:last-child td {
   }
 }
 @keyframes garden-turn {
-  0% {
-    transform: scaleX(1);
-  }
-  25% {
-    transform: scaleX(0.08);
+  0%,
+  100% {
+    transform: scaleX(0.5);
   }
   50% {
-    transform: scaleX(-1);
-  }
-  75% {
-    transform: scaleX(0.08);
-  }
-  100% {
     transform: scaleX(1);
   }
 }
@@ -5314,48 +5392,60 @@ tbody tr:last-child td {
 @keyframes garden-breathe {
   0%,
   100% {
-    transform: rotate(-5deg) scale(1, 1);
+    transform: scale(1, 1);
   }
   50% {
-    transform: rotate(-5deg) scale(1.02, 1.035);
+    transform: scale(1.01, 1.06);
   }
 }
-/* A wobble, a bump on the bottom, a few dizzy stars, and up again. */
+/* A wobble, then forward onto the nose with a little bounce, a few dizzy stars, and
+   up again. */
 @keyframes garden-fall {
   0%,
-  18% {
-    transform: none;
+  12% {
+    transform: translateX(0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  19% {
+    transform: translateX(0) rotate(6deg);
+    animation-timing-function: ease-in-out;
   }
   26% {
-    transform: rotate(-8deg);
+    transform: translateX(0) rotate(-8deg);
+    animation-timing-function: ease-in;
   }
-  34% {
-    transform: rotate(8deg);
+  40% {
+    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
+    animation-timing-function: ease-out;
   }
-  44%,
-  80% {
-    transform: translateY(24px) scale(1.04, 0.86) rotate(-8deg);
+  45% {
+    transform: translateX(var(--fall-slide)) rotate(calc(var(--fall-turn) + 7deg));
+    animation-timing-function: ease-in;
   }
-  92%,
+  50%,
+  84% {
+    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
+    animation-timing-function: ease-in-out;
+  }
   100% {
-    transform: none;
+    transform: translateX(0) rotate(0deg);
   }
 }
 @keyframes garden-dizzy {
   0%,
-  42% {
+  44% {
     opacity: 0;
-    transform: translateY(30px) scale(0.5);
+    transform: scale(0.5);
   }
-  50%,
+  52%,
   80% {
     opacity: 1;
-    transform: translateY(30px) scale(1);
+    transform: scale(1);
   }
-  90%,
+  86%,
   100% {
     opacity: 0;
-    transform: translateY(30px) scale(1);
+    transform: scale(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5364,8 +5454,20 @@ tbody tr:last-child td {
   .garden-notes,
   .garden-zzz,
   .garden-speed,
-  .garden-dizzy {
+  .garden-dizzy,
+  .garden-tumble,
+  .spin-view,
+  .dance-head,
+  .dance-arm,
+  .dance-foot-a,
+  .dance-foot-b {
     animation: none !important;
+  }
+  .spin-1 {
+    opacity: 1;
+  }
+  .garden-tumble {
+    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
   }
   .gait-bob,
   .gait-hip,
@@ -5424,11 +5526,44 @@ tbody tr:last-child td {
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(52dvh, 440px);
+  max-height: min(48dvh, 440px);
   pointer-events: none;
 }
 .garden-choices-4 button > svg {
-  max-height: calc((100dvh - 220px) / 2 - 24px);
+  max-height: calc((100dvh - 290px) / 2 - 24px);
+}
+/* What Milo or the mouse says, written out; touching it plays the line again. */
+.garden-says {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto 4px;
+  padding: 7px 28px 7px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 32px;
+  background: #fffdf6;
+  color: var(--ink);
+  font:
+    clamp(26px, 3.6vw, 36px) Delius,
+    cursive;
+}
+.garden-says:disabled {
+  opacity: 0.6;
+}
+.garden-says-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.garden-completion-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 .garden-choices button[data-result='correct'] {
   border-color: #4b7944;

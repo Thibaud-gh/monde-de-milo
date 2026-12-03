@@ -19,7 +19,7 @@ const sceneLabels: Record<CheeseScene, string> = {
   feast: 'Milo et la souris mangent le fromage ensemble',
 };
 
-export type MouseArms = 'down' | 'hello' | 'up' | 'crossed' | 'forward';
+export type MouseArms = 'down' | 'hello' | 'up' | 'cheer' | 'crossed' | 'forward';
 export type MouseEyes = 'open' | 'shut' | 'happy';
 
 // The mouse's head, facing left, in the 140 × 150 box she is drawn in.
@@ -64,11 +64,24 @@ export function MouseHead({ eyes, sniffing }: { eyes: MouseEyes; sniffing?: bool
 }
 
 // A small mouse facing left, drawn in a 140 × 150 box.
-export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEyes; sniffing?: boolean }) {
+export function Mouse({
+  arms,
+  eyes,
+  sniffing,
+  dancing,
+}: {
+  arms: MouseArms;
+  eyes: MouseEyes;
+  sniffing?: boolean;
+  // In the garden her head, arms and feet each move on their own when she dances.
+  dancing?: boolean;
+}) {
   const armPaths: Record<MouseArms, string> = {
     down: 'M54 96q-8 10-6 20M93 98q8 10 5 20',
     hello: 'M54 94q-16-4-21-24M93 98q8 10 5 20',
     up: 'M56 92q-24-30-17-80M94 92q24-30 17-80',
+    // Raised to the sides, clear of her face, as she jumps.
+    cheer: 'M54 95q-22-5-29-32M95 97q22-5 29-32',
     crossed: 'M51 99q17 14 39 3M93 99q-17 14-39 3',
     forward: 'M55 95q-14 3-28-5M58 105q-14 5-28 1',
   };
@@ -81,13 +94,40 @@ export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEy
         strokeWidth="5"
         strokeLinecap="round"
       />
-      <ellipse cx="62" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
-      <ellipse cx="91" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
+      <ellipse
+        className={dancing ? 'dance-foot-a' : undefined}
+        cx="62"
+        cy="142"
+        rx="12"
+        ry="5.5"
+        fill="#e9a9a9"
+      />
+      <ellipse
+        className={dancing ? 'dance-foot-b' : undefined}
+        cx="91"
+        cy="142"
+        rx="12"
+        ry="5.5"
+        fill="#e9a9a9"
+      />
       <ellipse cx="76" cy="105" rx="33" ry="37" fill="#b7b1c6" />
       <ellipse cx="70" cy="111" rx="20" ry="25" fill="#efeaf3" />
       <path d="M53 82h31l-15 22Z" fill="#f8d767" stroke="#e8bb43" strokeWidth="2" strokeLinejoin="round" />
-      <MouseHead eyes={eyes} sniffing={sniffing} />
-      <path d={armPaths[arms]} fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round" />
+      <g
+        className={dancing ? 'dance-head' : undefined}
+        style={dancing ? { transformOrigin: '70px 82px' } : undefined}
+      >
+        <MouseHead eyes={eyes} sniffing={sniffing} />
+      </g>
+      {dancing ? (
+        // Both arms in the air, each swinging from its shoulder.
+        <g fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round">
+          <path className="dance-arm" style={{ transformOrigin: '54px 95px' }} d="M54 95q-20-4-27-27" />
+          <path className="dance-arm" style={{ transformOrigin: '95px 97px' }} d="M95 97q20-4 27-27" />
+        </g>
+      ) : (
+        <path d={armPaths[arms]} fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round" />
+      )}
     </>
   );
 }

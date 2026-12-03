@@ -6,7 +6,7 @@ import { Mouse } from './MouseStory';
 import { StoryPlayer } from './StoryPlayer';
 
 const sceneLabels: Record<NightScene, string> = {
-  evening: 'Le soir dans le jardin, Milo dort debout sous la lune',
+  evening: 'Le soir dans le jardin, Milo dort sous la lune',
   dance: 'La souris danse à côté de Milo, qui ouvre les yeux',
   jump: 'La souris saute sur le ventre de Milo',
   turn: 'La souris tourne sur la tête de Milo',

@@ -1,22 +1,117 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { moves, movers, type Move, type Mover } from '../content/garden';
-import { Milo } from './Art';
-import { GaitFigure } from './GaitArt';
-import { Mouse, type MouseArms } from './MouseStory';
+import { Milo, MiloBack } from './Art';
+import { MouseTurned, SideFigure, sideBack, sideTips, sideTop } from './GaitArt';
+import { Mouse } from './MouseStory';
 
 // Milo or the mouse doing one of the garden's moves. The pose shows the move
 // even when animations are turned off; the animation and the marks around the figure
-// (notes, « Zzz », speed lines) make it unmistakable. Walking and running are shown from
-// the side, where the legs tell them apart.
-const mouseArms: Record<Move, MouseArms> = {
-  jump: 'up',
-  dance: 'hello',
-  turn: 'forward',
-  run: 'forward',
-  sleep: 'down',
-  walk: 'down',
-  fall: 'up',
-};
+// (notes, « Zzz », speed lines) make it unmistakable. Jumping and dancing face us;
+// walking and running are seen from the side, where the legs tell them apart; they
+// sleep and fall lying on the ground; and the turn goes through all four sides.
+const ground = 380;
+const wide = 300;
+
+// Milo and the mouse as they usually face us, in MoveFigure's box.
+function Facing({ who, move }: { who: Mover; move: Move }) {
+  return who === 'milo' ? (
+    <svg x="0" y="34" width="320" height="350">
+      <Milo move={move} />
+    </svg>
+  ) : (
+    <svg x="58" y="164" width="204" height="218" viewBox="0 0 140 150">
+      <Mouse arms={move === 'jump' ? 'cheer' : 'down'} eyes="happy" dancing={move === 'dance'} />
+    </svg>
+  );
+}
+
+// Asleep on their back, the head to the right, as long as the box is wide.
+function Asleep({ who }: { who: Mover }) {
+  const length = ground - sideTop[who];
+  const scale = Math.min(1, wide / length);
+  const left = (320 - scale * length) / 2;
+  return (
+    <>
+      {who === 'mouse' && (
+        <path
+          d="M104 372q-34 10-64 0-10-6-4-12"
+          fill="none"
+          stroke="#e9a9a9"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+      )}
+      <g
+        transform={`translate(${left - scale * sideBack[who]} ${ground * (1 - scale)}) scale(${scale}) rotate(90 ${sideBack[who]} ${ground})`}
+      >
+        <SideFigure who={who} pose="stand" face="asleep" tail={false} />
+      </g>
+    </>
+  );
+}
+
+// Falling forward: a wobble, then down onto the nose and the toes, sliding a little so
+// that they end up in the middle of the box.
+function Falling({ who }: { who: Mover }) {
+  const { toes, nose } = sideTips(who);
+  const length = ground - sideTop[who];
+  const scale = Math.min(1, 290 / length);
+  const turn = 180 - (Math.atan2(nose.y - toes.y, nose.x - toes.x) * 180) / Math.PI - 360;
+  const start = 160 * (1 - scale) + scale * toes.x;
+  const slide = (160 + scale * length * 0.47 - start) / scale;
+  return (
+    <g transform={`translate(${160 * (1 - scale)} ${ground * (1 - scale)}) scale(${scale})`}>
+      <g
+        className="garden-tumble"
+        style={
+          {
+            transformOrigin: `${toes.x}px ${toes.y}px`,
+            '--fall-turn': `${turn.toFixed(1)}deg`,
+            '--fall-slide': `${slide.toFixed(1)}px`,
+          } as CSSProperties
+        }
+      >
+        <SideFigure who={who} pose="stand" face="oh" />
+      </g>
+    </g>
+  );
+}
+
+// Turning on the spot: from the front, from the side, from behind, from the other side.
+function Turning({ who }: { who: Mover }) {
+  // Milo's side view stands on shorter legs, to be as tall as he is from the front,
+  // and moves over so that he turns about his middle.
+  const side =
+    who === 'milo' ? (
+      <g transform="translate(14 0)">
+        <SideFigure who="milo" pose="stand" leg={35} />
+      </g>
+    ) : (
+      <SideFigure who="mouse" pose="stand" />
+    );
+  const views: ReactNode[] =
+    who === 'milo'
+      ? [
+          <Facing who="milo" move="turn" />,
+          side,
+          <svg x="0" y="34" width="320" height="350">
+            <MiloBack />
+          </svg>,
+        ]
+      : [<MouseTurned />, side, <MouseTurned back />];
+  return (
+    <>
+      {views.map((view, i) => (
+        <g key={i} className={`spin-view spin-${i + 1}`}>
+          {view}
+        </g>
+      ))}
+      <g className="spin-view spin-4" transform="translate(320 0) scale(-1 1)">
+        {side}
+      </g>
+    </>
+  );
+}
 
 function Marks({ move, who }: { move: Move; who: Mover }) {
   const small = who === 'mouse';
@@ -37,13 +132,13 @@ function Marks({ move, who }: { move: Move; who: Mover }) {
   if (move === 'sleep')
     return (
       <g className="garden-zzz" fill="#365878" fontFamily="Delius, cursive" fontWeight="700">
-        <text x={small ? 214 : 236} y={small ? 196 : 92} fontSize="34">
+        <text x={small ? 214 : 244} y={small ? 204 : 200} fontSize="34">
           Z
         </text>
-        <text x={small ? 240 : 264} y={small ? 168 : 62} fontSize="26">
+        <text x={small ? 240 : 270} y={small ? 176 : 170} fontSize="26">
           z
         </text>
-        <text x={small ? 260 : 286} y={small ? 146 : 38} fontSize="20">
+        <text x={small ? 260 : 292} y={small ? 154 : 146} fontSize="20">
           z
         </text>
       </g>
@@ -60,14 +155,14 @@ function Marks({ move, who }: { move: Move; who: Mover }) {
       <g className="garden-dizzy" fill="#F2B640" stroke="#C98A1C" strokeWidth="2" strokeLinejoin="round">
         {(small
           ? [
-              [112, 166],
-              [160, 148],
-              [208, 166],
+              [78, 222],
+              [121, 198],
+              [164, 222],
             ]
           : [
-              [100, 72],
-              [160, 50],
-              [220, 72],
+              [48, 200],
+              [92, 176],
+              [136, 200],
             ]
         ).map(([x, y]) => (
           <path key={x} transform={`translate(${x} ${y})`} d="M0-13 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" />
@@ -108,16 +203,17 @@ export function MoveFigure({
 }) {
   const figure: ReactNode =
     move === 'walk' || move === 'run' ? (
-      <GaitFigure who={who} gait={move} />
-    ) : who === 'milo' ? (
-      <svg x="0" y="34" width="320" height="350">
-        <Milo move={move} />
-      </svg>
+      <SideFigure who={who} pose={move} />
+    ) : move === 'sleep' ? (
+      <Asleep who={who} />
+    ) : move === 'fall' ? (
+      <Falling who={who} />
+    ) : move === 'turn' ? (
+      <Turning who={who} />
     ) : (
-      <svg x="58" y="164" width="204" height="218" viewBox="0 0 140 150">
-        <Mouse arms={mouseArms[move]} eyes={move === 'sleep' ? 'shut' : move === 'fall' ? 'open' : 'happy'} />
-      </svg>
+      <Facing who={who} move={move} />
     );
+  const lying = move === 'sleep';
   return (
     <svg
       className={`garden-figure garden-figure-${who} ${still ? 'garden-still' : ''} ${className}`}
@@ -130,7 +226,7 @@ export function MoveFigure({
         className={`garden-shadow garden-shadow-${move}`}
         cx="160"
         cy="386"
-        rx={who === 'milo' ? 112 : 70}
+        rx={lying ? 140 : who === 'milo' ? 112 : 70}
         ry={who === 'milo' ? 13 : 9}
         fill="#65885C"
         opacity=".3"

@@ -124,3 +124,9 @@ Simulator and local browser observations from development review are preserved; 
 
 - Milo and the mouse walk and run in profile, with a hip, a knee and an ankle. The angles come from `src/lib/gait.ts`; its tests check that the walk always has a foot on the ground (both at each step), that the run never has both and is in the air for more than a fifth of the cycle, and that a foot carrying the body rests exactly on the ground.
 - Looked at in a browser at 1180×820: eight frozen moments of each cycle for Milo and for the mouse, then the examples and the cards in the game. A still card pauses on the step. Not yet seen moving on the iPad.
+
+## Moves redrawn, the written line and the next stage — 3 December 2026
+
+- Sleeping (lying on the back), falling (forward onto the nose, then up again), turning (front, side, back, other side) and dancing (hips, head, arms and feet each moving) were looked at for Milo and for the mouse in a browser at 1180×820, frozen at several moments of each cycle.
+- In the game: the line is written above the cards and repeats when touched; finishing stage 1 showed « Étape suivante », which opened stage 2 with its examples.
+- Not yet seen moving on the iPad. The story « Dors, petite souris ! » now shows the new figures, but only its first page was looked at.
