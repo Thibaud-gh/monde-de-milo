@@ -6,5 +6,14 @@
   "mouse-move-sleep": "Je dors !",
   "mouse-story-run": "Non ! Je cours !",
   "mouse-thirsty": "J’ai soif.",
-  "mouse-drinking": "Je bois."
+  "mouse-drinking": "Je bois.",
+  "mouse-move-walk": "Je marche !",
+  "mouse-move-fall": "Je tombe !",
+  "mouse-oui-jump": "Oui ! Je saute !",
+  "mouse-oui-dance": "Oui ! Je danse !",
+  "mouse-oui-turn": "Oui ! Je tourne !",
+  "mouse-oui-run": "Oui ! Je cours !",
+  "mouse-oui-sleep": "Oui ! Je dors !",
+  "mouse-oui-walk": "Oui ! Je marche !",
+  "mouse-oui-fall": "Oui ! Je tombe !"
 }

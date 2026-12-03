@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   cheerClip,
-  chosenRight,
+  examples,
+  knownMoves,
   makeMoveTurns,
+  moveLevels,
   moveTitles,
-  promptClip,
-  promptText,
+  sayClip,
+  sayText,
   type Mime,
+  type Move,
 } from '../content/garden';
 import { narrationFor } from '../content/narration';
 import type { ActivityId } from '../content/week1';
@@ -14,31 +17,46 @@ import { playAudio, stopAudio } from '../lib/audio';
 import { activityKey, listeningResetId, moveCheckpoint } from '../lib/progression';
 import { getStore, record } from '../lib/store';
 import { useActivitySession } from '../lib/useActivitySession';
-import { Milo } from './Art';
 import { MoveFigure, moveLabel } from './GardenArt';
 import { Icon } from './Icon';
-import { Mouse } from './MouseStory';
 
-// Garden chapter 1's listening game, answered by touch. Stage 1: the narrator gives an
-// order and she picks the move for Milo. Stage 2: the narrator says who is doing what,
-// and she finds the picture among Milo and the mouse doing two moves. Stage 3 mixes both.
+// Garden chapter 1's listening game, answered by touch. Milo or the mouse says what they
+// are doing (« Je saute ! ») and she finds the card where they do it. Every card shows the
+// same one moving, so only the move gives the answer. Each level opens with its new moves
+// as examples; level 3, played again and again, shows them once and keeps a button to
+// see every move again.
 const chapter = 3;
 
 export function GardenListening({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
-  const [{ saved, resetId }] = useState(() => {
+  const contentId = activityKey(chapter, activity, 'understanding');
+  const [{ saved, resetId, seen }] = useState(() => {
     const { events } = getStore();
-    return { saved: moveCheckpoint(events, chapter, activity), resetId: listeningResetId(events, chapter) };
+    const resetId = listeningResetId(events, chapter);
+    return {
+      saved: moveCheckpoint(events, chapter, activity),
+      resetId,
+      seen: events.some(
+        ({ payload }) =>
+          payload.kind === 'engagement' &&
+          payload.contentId === contentId &&
+          payload.event === 'examples_complete' &&
+          payload.resetId === resetId,
+      ),
+    };
   });
   const [turns] = useState(() => saved?.trials ?? makeMoveTurns(activity));
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
+  // Levels 1 and 2 show their examples whenever they start; level 3 only the first time.
+  const [showing, setShowing] = useState<'intro' | 'review' | undefined>(
+    saved || (activity === 'mission' && seen) ? undefined : 'intro',
+  );
   const [player] = useState(() => new Audio());
   const [ready, setReady] = useState(false);
   const [audioError, setAudioError] = useState(false);
-  const [picked, setPicked] = useState<{ choice: Mime; correct: boolean }>();
+  const [picked, setPicked] = useState<{ move: Move; correct: boolean }>();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const assisted = useRef(false);
   const blocked = useRef(false);
-  const contentId = activityKey(chapter, activity, 'understanding');
   const complete = index >= turns.length;
   const turn = turns[Math.min(index, turns.length - 1)];
   const sessionId = useActivitySession(contentId);
@@ -46,7 +64,7 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
   function playPrompt() {
     setAudioError(false);
     setReady(false);
-    const { audio, text } = narrationFor(promptClip(turn));
+    const { audio, text } = narrationFor(sayClip(turn));
     const failed = () => {
       assisted.current = true;
       setAudioError(true);
@@ -56,6 +74,7 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
   }
 
   useEffect(() => {
+    if (showing || complete) return;
     blocked.current = false;
     assisted.current = getStore().events.some(
       ({ payload }) =>
@@ -65,20 +84,21 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
         payload.event === 'listening_response',
     );
     setPicked(undefined);
-    if (!complete) playPrompt();
+    playPrompt();
     return () => {
       stopAudio();
       clearTimeout(timer.current);
     };
-    // The round owns its prompt and cancels audio and feedback timers on exit.
+    // The round owns its prompt and cancels audio and feedback timers on exit; coming
+    // back from the examples plays it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, showing]);
 
-  function choose(choice: Mime) {
+  function choose(move: Move) {
     if (blocked.current || !ready || complete) return;
     blocked.current = true;
-    const correct = chosenRight(turn, choice);
-    setPicked({ choice, correct });
+    const correct = move === turn.move;
+    setPicked({ move, correct });
     record({
       kind: 'engagement',
       contentId,
@@ -86,9 +106,9 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
       event: 'listening_response',
       trialId: turn.id,
       moveResponse: {
-        phrase: promptText(turn),
+        phrase: sayText(turn),
         target: { who: turn.who, move: turn.move },
-        answer: choice,
+        answer: { who: turn.who, move },
         correct,
         assisted: assisted.current,
       },
@@ -107,8 +127,8 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           resetId,
         });
     }
-    // The one who moved says what they are doing; a wrong picture gets « On essaie encore ! ».
-    const voice = narrationFor(correct ? cheerClip(choice.who, choice.move) : 'encore');
+    // Found: « Oui ! Je saute ! ». Not this one: « On essaie encore ! », then the line again.
+    const voice = narrationFor(correct ? cheerClip(turn) : 'encore');
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -125,11 +145,29 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           blocked.current = false;
           playPrompt();
         },
-        correct ? 1200 : 500,
+        correct ? 1000 : 500,
       );
     };
     timer.current = setTimeout(finish, 5000);
     playAudio(voice.audio, voice.text, finish, finish, undefined, player);
+  }
+
+  if (showing) {
+    const review = showing === 'review';
+    return (
+      <MoveExamples
+        title={review ? 'Tous les gestes' : moveTitles[activity]}
+        items={examples(review ? knownMoves(activity) : moveLevels[activity].fresh)}
+        doneLabel={review ? 'On reprend !' : 'On joue !'}
+        // Leaving the review goes back to the game, not to the chapter.
+        onBack={review ? () => setShowing(undefined) : onHome}
+        onDone={() => {
+          if (!review)
+            record({ kind: 'engagement', contentId, sessionId, event: 'examples_complete', resetId });
+          setShowing(undefined);
+        }}
+      />
+    );
   }
 
   if (complete)
@@ -148,8 +186,7 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
       </main>
     );
 
-  const showing = picked?.correct ? picked.choice : undefined;
-  let status = turn.kind === 'command' ? 'Écoute, puis fais bouger Milo.' : 'Écoute : qui fait quoi ?';
+  let status = turn.who === 'milo' ? 'Écoute Milo !' : 'Écoute la souris !';
   if (picked) status = picked.correct ? 'Bravo !' : 'On essaie encore !';
 
   return (
@@ -164,54 +201,125 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           </span>
           <h1 aria-live="polite">{status}</h1>
         </div>
+        {activity === 'mission' && (
+          <button
+            className="secondary garden-review"
+            disabled={!!picked}
+            onClick={() => setShowing('review')}
+          >
+            <Icon name="book" /> Exemples
+          </button>
+        )}
         <button className="round yellow" aria-label="Réécouter" disabled={!!picked} onClick={playPrompt}>
           <Icon name="sound" />
         </button>
       </header>
       {audioError && (
         <p className="service-audio-caption" role="status">
-          {promptText(turn)}
+          {sayText(turn)}
         </p>
       )}
-      <div className="garden-stage">
-        {showing ? (
-          <MoveFigure
-            key={`${showing.who}-${showing.move}`}
-            who={showing.who}
-            move={showing.move}
-            className="garden-star"
-            label={moveLabel(showing.who, showing.move)}
-          />
-        ) : (
-          <div className="garden-waiting" aria-hidden="true">
-            <Milo waving happy className="garden-waiting-milo" />
-            {turn.kind === 'describe' && (
-              <svg className="garden-waiting-mouse" viewBox="-6 -6 152 162">
-                <Mouse arms="hello" eyes="open" />
-              </svg>
-            )}
-          </div>
-        )}
-      </div>
       <div
         className={`garden-choices garden-choices-${turn.choices.length}`}
         role="group"
         aria-label="Les images"
       >
-        {turn.choices.map(choice => {
-          const chosen = picked?.choice.who === choice.who && picked.choice.move === choice.move;
+        {turn.choices.map(move => {
+          const chosen = picked?.move === move;
           return (
             <button
-              key={`${choice.who}-${choice.move}`}
+              key={move}
               disabled={!ready || !!picked}
-              aria-label={moveLabel(choice.who, choice.move)}
+              aria-label={moveLabel(turn.who, move)}
               data-result={chosen ? (picked.correct ? 'correct' : 'wrong') : undefined}
-              onClick={() => choose(choice)}
+              onClick={() => choose(move)}
             >
-              <MoveFigure who={choice.who} move={choice.move} still={!chosen} />
+              <MoveFigure who={turn.who} move={move} close />
             </button>
           );
         })}
+      </div>
+    </main>
+  );
+}
+
+// The new moves one by one: Milo or the mouse does it and says it. She can hear it again,
+// then goes on to the next one.
+function MoveExamples({
+  title,
+  items,
+  doneLabel,
+  onDone,
+  onBack,
+}: {
+  title: string;
+  items: Mime[];
+  doneLabel: string;
+  onDone: () => void;
+  onBack: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [heard, setHeard] = useState(false);
+  const [player] = useState(() => new Audio());
+  const item = items[index];
+  const last = index === items.length - 1;
+
+  function play() {
+    const { audio, text } = narrationFor(sayClip(item));
+    const done = () => setHeard(true);
+    playAudio(audio, text, done, done, undefined, player);
+  }
+
+  useEffect(() => {
+    setHeard(false);
+    // Leave a moment to see the move before it is named.
+    const wait = setTimeout(play, 500);
+    return () => {
+      clearTimeout(wait);
+      stopAudio();
+    };
+    // Each example plays its own line once it appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  return (
+    <main className="garden-game garden-examples child-screen">
+      <header className="game-header">
+        <button className="round" aria-label="Retour" onClick={onBack}>
+          <Icon name="left" />
+        </button>
+        <div className="prompt">
+          <span className="game-name">
+            {title} · {index + 1} / {items.length}
+          </span>
+          <h1>Regarde et écoute !</h1>
+        </div>
+        <span className="round garden-header-spacer" aria-hidden="true" />
+      </header>
+      <div className="garden-example">
+        <MoveFigure
+          key={`${item.who}-${item.move}`}
+          who={item.who}
+          move={item.move}
+          className="garden-star"
+          label={moveLabel(item.who, item.move)}
+          close
+        />
+        <p className="garden-example-says" lang="fr">
+          {sayText(item)}
+        </p>
+      </div>
+      <div className="garden-example-actions">
+        <button className="secondary" onClick={play}>
+          <Icon name="sound" /> Encore
+        </button>
+        <button
+          className="primary"
+          disabled={!heard}
+          onClick={() => (last ? onDone() : setIndex(i => i + 1))}
+        >
+          {last ? doneLabel : 'Suivant'} <Icon name="right" />
+        </button>
       </div>
     </main>
   );

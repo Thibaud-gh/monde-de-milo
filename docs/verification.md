@@ -108,3 +108,9 @@ Simulator and local browser observations from development review are preserved; 
 - *Dors, petite souris !*: the first four pages played with the narrator's, Milo's and the mouse's clips in turn.
 - 70 new clips (15 Milo, 47 narrator, 8 mouse). Whisper agreed with 62; « dort » heard as « d’or » is the same sound. The three « saute » lines, the narrator's « J’ai… » and Milo's « Je dors. » were retaken with three new seeds each, and the take Whisper heard best was kept.
 - 106 tests pass, including every story line and narrator line recorded in its own voice. Not yet checked: the clips by ear, and the game on the iPad with the real channel.
+
+## « La danse de Milo » rebuilt: one mover, examples first — 3 December 2026
+
+- Played in a browser at 1180×820: level 1's three examples (Milo, the mouse, Milo), then six turns with two animated cards; level 2's two examples and four cards two by two; level 3's examples for marche and tombe, the « Exemples » button through all seven moves, and « On reprend ! » back to the same turn with its line replayed. Reopened, level 3 went straight to the game.
+- 18 new clips (9 Milo, 9 mouse), two takes each; Whisper heard at least one take of every line correctly, and the take nearest a natural length was kept. Each line was then played in the app: every example and prompt loaded, with no caption fallback.
+- 108 tests pass: levels and cards, one mover per turn, no move twice in a row, old saved turns not resumed, every line in its mover's voice. Not checked on the iPad by touch, nor the clips by ear.

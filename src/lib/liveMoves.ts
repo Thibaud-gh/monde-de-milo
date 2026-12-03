@@ -1,4 +1,4 @@
-import { allMoves, isMove, type Move } from '../content/garden';
+import { isMove, speakingMoves, type Move } from '../content/garden';
 import { shuffled } from '../content/week1';
 import type { CafeAction } from './liveCafe';
 
@@ -45,7 +45,7 @@ export function newMoves(id: string, random = Math.random): MovesState {
     version: 0,
     round: 1,
     phase: 'watch',
-    plan: shuffled(allMoves, random).slice(0, moveRounds),
+    plan: shuffled(speakingMoves, random).slice(0, moveRounds),
     said: null,
     hints: 0,
     model: null,
