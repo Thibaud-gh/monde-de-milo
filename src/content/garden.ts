@@ -35,16 +35,16 @@ export type MoveTurn = { id: string; who: Mover; move: Move; choices: Move[] };
 // Each level brings new moves, shown first as examples, then mixed with the ones she knows.
 const order: ActivityId[] = ['find', 'give', 'mission'];
 export const moveLevels: Record<ActivityId, { fresh: Move[]; cards: number; turns: number }> = {
-  find: { fresh: ['jump', 'dance', 'sleep'], cards: 2, turns: 6 },
-  give: { fresh: ['turn', 'run'], cards: 4, turns: 6 },
-  mission: { fresh: ['walk', 'fall'], cards: 4, turns: 8 },
+  find: { fresh: ['walk', 'run', 'jump'], cards: 2, turns: 6 },
+  give: { fresh: ['dance', 'sleep'], cards: 4, turns: 6 },
+  mission: { fresh: ['turn', 'fall'], cards: 4, turns: 8 },
 };
 export function knownMoves(activity: ActivityId) {
   return order.slice(0, order.indexOf(activity) + 1).flatMap(level => moveLevels[level].fresh);
 }
 export const moveTitles: Record<ActivityId, string> = {
-  find: 'Je saute, je danse…',
-  give: 'Je tourne, je cours…',
+  find: 'Je marche, je cours…',
+  give: 'Je danse, je dors…',
   mission: 'La grande danse',
 };
 
