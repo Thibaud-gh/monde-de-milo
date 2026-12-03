@@ -1,0 +1,845 @@
+/* Written from src/lib/gait.ts by its test. Change the numbers there, not here. */
+.gait-walk {
+  --gait: 1.3s;
+}
+.gait-walk .gait-torso {
+  transform: rotate(0deg);
+}
+.gait-walk .gait-bob {
+  animation: gait-walk-bob var(--gait) linear infinite;
+}
+.gait-walk .gait-hip {
+  animation: gait-walk-hip var(--gait) linear infinite;
+}
+.gait-walk .gait-knee {
+  animation: gait-walk-knee var(--gait) linear infinite;
+}
+.gait-walk .gait-ankle {
+  animation: gait-walk-ankle var(--gait) linear infinite;
+}
+.gait-walk .gait-far .gait-hip {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-walk .gait-far .gait-knee {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-walk .gait-far .gait-ankle {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-walk .gait-arm {
+  animation: gait-walk-arm calc(var(--gait) / 2) ease-in-out infinite alternate;
+  animation-delay: calc(var(--gait) * 0);
+}
+.gait-walk .gait-arm.gait-far {
+  animation-delay: calc(var(--gait) * -0.5);
+}
+@keyframes gait-walk-arm {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@keyframes gait-walk-bob {
+  0% {
+    transform: translateY(calc(var(--leg) * 0.18));
+  }
+  3.33% {
+    transform: translateY(calc(var(--leg) * 0.19));
+  }
+  6.67% {
+    transform: translateY(calc(var(--leg) * 0.19));
+  }
+  10% {
+    transform: translateY(calc(var(--leg) * 0.18));
+  }
+  13.33% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  16.67% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  20% {
+    transform: translateY(calc(var(--leg) * 0.12));
+  }
+  23.33% {
+    transform: translateY(calc(var(--leg) * 0.11));
+  }
+  26.67% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  30% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  33.33% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  36.67% {
+    transform: translateY(calc(var(--leg) * 0.11));
+  }
+  40% {
+    transform: translateY(calc(var(--leg) * 0.12));
+  }
+  43.33% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  46.67% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  50% {
+    transform: translateY(calc(var(--leg) * 0.18));
+  }
+  53.33% {
+    transform: translateY(calc(var(--leg) * 0.19));
+  }
+  56.67% {
+    transform: translateY(calc(var(--leg) * 0.19));
+  }
+  60% {
+    transform: translateY(calc(var(--leg) * 0.18));
+  }
+  63.33% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  66.67% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  70% {
+    transform: translateY(calc(var(--leg) * 0.12));
+  }
+  73.33% {
+    transform: translateY(calc(var(--leg) * 0.11));
+  }
+  76.67% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  80% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  83.33% {
+    transform: translateY(calc(var(--leg) * 0.09));
+  }
+  86.67% {
+    transform: translateY(calc(var(--leg) * 0.11));
+  }
+  90% {
+    transform: translateY(calc(var(--leg) * 0.12));
+  }
+  93.33% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  96.67% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  100% {
+    transform: translateY(calc(var(--leg) * 0.18));
+  }
+}
+@keyframes gait-walk-hip {
+  0% {
+    transform: rotate(33.94deg);
+  }
+  3.33% {
+    transform: rotate(35.73deg);
+  }
+  6.67% {
+    transform: rotate(35.72deg);
+  }
+  10% {
+    transform: rotate(34.46deg);
+  }
+  13.33% {
+    transform: rotate(32.27deg);
+  }
+  16.67% {
+    transform: rotate(29.41deg);
+  }
+  20% {
+    transform: rotate(26.19deg);
+  }
+  23.33% {
+    transform: rotate(22.91deg);
+  }
+  26.67% {
+    transform: rotate(19.85deg);
+  }
+  30% {
+    transform: rotate(17.25deg);
+  }
+  33.33% {
+    transform: rotate(15.18deg);
+  }
+  36.67% {
+    transform: rotate(13.51deg);
+  }
+  40% {
+    transform: rotate(12.66deg);
+  }
+  43.33% {
+    transform: rotate(14.01deg);
+  }
+  46.67% {
+    transform: rotate(15.94deg);
+  }
+  50% {
+    transform: rotate(17.44deg);
+  }
+  53.33% {
+    transform: rotate(17.93deg);
+  }
+  56.67% {
+    transform: rotate(16.93deg);
+  }
+  60% {
+    transform: rotate(13.83deg);
+  }
+  63.33% {
+    transform: rotate(15.68deg);
+  }
+  66.67% {
+    transform: rotate(18.24deg);
+  }
+  70% {
+    transform: rotate(22.35deg);
+  }
+  73.33% {
+    transform: rotate(28.4deg);
+  }
+  76.67% {
+    transform: rotate(35.8deg);
+  }
+  80% {
+    transform: rotate(40.19deg);
+  }
+  83.33% {
+    transform: rotate(41.24deg);
+  }
+  86.67% {
+    transform: rotate(44.42deg);
+  }
+  90% {
+    transform: rotate(45.46deg);
+  }
+  93.33% {
+    transform: rotate(44.05deg);
+  }
+  96.67% {
+    transform: rotate(40.27deg);
+  }
+  100% {
+    transform: rotate(33.94deg);
+  }
+}
+@keyframes gait-walk-knee {
+  0% {
+    transform: rotate(-25.79deg);
+  }
+  3.33% {
+    transform: rotate(-33.53deg);
+  }
+  6.67% {
+    transform: rotate(-37.98deg);
+  }
+  10% {
+    transform: rotate(-40.16deg);
+  }
+  13.33% {
+    transform: rotate(-40.6deg);
+  }
+  16.67% {
+    transform: rotate(-39.78deg);
+  }
+  20% {
+    transform: rotate(-38.2deg);
+  }
+  23.33% {
+    transform: rotate(-36.42deg);
+  }
+  26.67% {
+    transform: rotate(-35.03deg);
+  }
+  30% {
+    transform: rotate(-34.51deg);
+  }
+  33.33% {
+    transform: rotate(-35.03deg);
+  }
+  36.67% {
+    transform: rotate(-36.42deg);
+  }
+  40% {
+    transform: rotate(-39.55deg);
+  }
+  43.33% {
+    transform: rotate(-47.47deg);
+  }
+  46.67% {
+    transform: rotate(-56.72deg);
+  }
+  50% {
+    transform: rotate(-64.98deg);
+  }
+  53.33% {
+    transform: rotate(-70.96deg);
+  }
+  56.67% {
+    transform: rotate(-73.71deg);
+  }
+  60% {
+    transform: rotate(-72.26deg);
+  }
+  63.33% {
+    transform: rotate(-76.11deg);
+  }
+  66.67% {
+    transform: rotate(-78.02deg);
+  }
+  70% {
+    transform: rotate(-79.52deg);
+  }
+  73.33% {
+    transform: rotate(-81.71deg);
+  }
+  76.67% {
+    transform: rotate(-84.09deg);
+  }
+  80% {
+    transform: rotate(-79.85deg);
+  }
+  83.33% {
+    transform: rotate(-69.79deg);
+  }
+  86.67% {
+    transform: rotate(-64.91deg);
+  }
+  90% {
+    transform: rotate(-58.03deg);
+  }
+  93.33% {
+    transform: rotate(-49.16deg);
+  }
+  96.67% {
+    transform: rotate(-38.57deg);
+  }
+  100% {
+    transform: rotate(-25.79deg);
+  }
+}
+@keyframes gait-walk-ankle {
+  0% {
+    transform: rotate(9.85deg);
+  }
+  3.33% {
+    transform: rotate(9.03deg);
+  }
+  6.67% {
+    transform: rotate(3.59deg);
+  }
+  10% {
+    transform: rotate(5.69deg);
+  }
+  13.33% {
+    transform: rotate(8.34deg);
+  }
+  16.67% {
+    transform: rotate(10.37deg);
+  }
+  20% {
+    transform: rotate(12.01deg);
+  }
+  23.33% {
+    transform: rotate(13.51deg);
+  }
+  26.67% {
+    transform: rotate(15.18deg);
+  }
+  30% {
+    transform: rotate(17.25deg);
+  }
+  33.33% {
+    transform: rotate(19.85deg);
+  }
+  36.67% {
+    transform: rotate(22.91deg);
+  }
+  40% {
+    transform: rotate(26.2deg);
+  }
+  43.33% {
+    transform: rotate(29.02deg);
+  }
+  46.67% {
+    transform: rotate(30.48deg);
+  }
+  50% {
+    transform: rotate(30.5deg);
+  }
+  53.33% {
+    transform: rotate(29.62deg);
+  }
+  56.67% {
+    transform: rotate(28.64deg);
+  }
+  60% {
+    transform: rotate(28.43deg);
+  }
+  63.33% {
+    transform: rotate(32.32deg);
+  }
+  66.67% {
+    transform: rotate(36.04deg);
+  }
+  70% {
+    transform: rotate(38.28deg);
+  }
+  73.33% {
+    transform: rotate(37.8deg);
+  }
+  76.67% {
+    transform: rotate(34.15deg);
+  }
+  80% {
+    transform: rotate(31.14deg);
+  }
+  83.33% {
+    transform: rotate(28.13deg);
+  }
+  86.67% {
+    transform: rotate(27.33deg);
+  }
+  90% {
+    transform: rotate(22.58deg);
+  }
+  93.33% {
+    transform: rotate(17.18deg);
+  }
+  96.67% {
+    transform: rotate(14.22deg);
+  }
+  100% {
+    transform: rotate(9.85deg);
+  }
+}
+.gait-run {
+  --gait: 0.6s;
+}
+.gait-run .gait-torso {
+  transform: rotate(-10deg);
+}
+.gait-run .gait-bob {
+  animation: gait-run-bob var(--gait) linear infinite;
+}
+.gait-run .gait-hip {
+  animation: gait-run-hip var(--gait) linear infinite;
+}
+.gait-run .gait-knee {
+  animation: gait-run-knee var(--gait) linear infinite;
+}
+.gait-run .gait-ankle {
+  animation: gait-run-ankle var(--gait) linear infinite;
+}
+.gait-run .gait-far .gait-hip {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-run .gait-far .gait-knee {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-run .gait-far .gait-ankle {
+  animation-delay: calc(var(--gait) / -2);
+}
+.gait-run .gait-arm {
+  animation: gait-run-arm calc(var(--gait) / 2) ease-in-out infinite alternate;
+  animation-delay: calc(var(--gait) * -0.09);
+}
+.gait-run .gait-arm.gait-far {
+  animation-delay: calc(var(--gait) * -0.59);
+}
+@keyframes gait-run-arm {
+  from {
+    transform: rotate(-40deg);
+  }
+  to {
+    transform: rotate(40deg);
+  }
+}
+@keyframes gait-run-bob {
+  0% {
+    transform: translateY(calc(var(--leg) * 0.22));
+  }
+  3.33% {
+    transform: translateY(calc(var(--leg) * 0.28));
+  }
+  6.67% {
+    transform: translateY(calc(var(--leg) * 0.33));
+  }
+  10% {
+    transform: translateY(calc(var(--leg) * 0.38));
+  }
+  13.33% {
+    transform: translateY(calc(var(--leg) * 0.41));
+  }
+  16.67% {
+    transform: translateY(calc(var(--leg) * 0.42));
+  }
+  20% {
+    transform: translateY(calc(var(--leg) * 0.4));
+  }
+  23.33% {
+    transform: translateY(calc(var(--leg) * 0.36));
+  }
+  26.67% {
+    transform: translateY(calc(var(--leg) * 0.31));
+  }
+  30% {
+    transform: translateY(calc(var(--leg) * 0.25));
+  }
+  33.33% {
+    transform: translateY(calc(var(--leg) * 0.2));
+  }
+  36.67% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  40% {
+    transform: translateY(calc(var(--leg) * 0.14));
+  }
+  43.33% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  46.67% {
+    transform: translateY(calc(var(--leg) * 0.17));
+  }
+  50% {
+    transform: translateY(calc(var(--leg) * 0.22));
+  }
+  53.33% {
+    transform: translateY(calc(var(--leg) * 0.28));
+  }
+  56.67% {
+    transform: translateY(calc(var(--leg) * 0.33));
+  }
+  60% {
+    transform: translateY(calc(var(--leg) * 0.38));
+  }
+  63.33% {
+    transform: translateY(calc(var(--leg) * 0.41));
+  }
+  66.67% {
+    transform: translateY(calc(var(--leg) * 0.42));
+  }
+  70% {
+    transform: translateY(calc(var(--leg) * 0.4));
+  }
+  73.33% {
+    transform: translateY(calc(var(--leg) * 0.36));
+  }
+  76.67% {
+    transform: translateY(calc(var(--leg) * 0.31));
+  }
+  80% {
+    transform: translateY(calc(var(--leg) * 0.25));
+  }
+  83.33% {
+    transform: translateY(calc(var(--leg) * 0.2));
+  }
+  86.67% {
+    transform: translateY(calc(var(--leg) * 0.16));
+  }
+  90% {
+    transform: translateY(calc(var(--leg) * 0.14));
+  }
+  93.33% {
+    transform: translateY(calc(var(--leg) * 0.15));
+  }
+  96.67% {
+    transform: translateY(calc(var(--leg) * 0.17));
+  }
+  100% {
+    transform: translateY(calc(var(--leg) * 0.22));
+  }
+}
+@keyframes gait-run-hip {
+  0% {
+    transform: rotate(38.14deg);
+  }
+  3.33% {
+    transform: rotate(39.83deg);
+  }
+  6.67% {
+    transform: rotate(39.48deg);
+  }
+  10% {
+    transform: rotate(37.1deg);
+  }
+  13.33% {
+    transform: rotate(32.72deg);
+  }
+  16.67% {
+    transform: rotate(27.09deg);
+  }
+  20% {
+    transform: rotate(23.08deg);
+  }
+  23.33% {
+    transform: rotate(20.1deg);
+  }
+  26.67% {
+    transform: rotate(17.18deg);
+  }
+  30% {
+    transform: rotate(12.5deg);
+  }
+  33.33% {
+    transform: rotate(10.08deg);
+  }
+  36.67% {
+    transform: rotate(12.97deg);
+  }
+  40% {
+    transform: rotate(15.43deg);
+  }
+  43.33% {
+    transform: rotate(17.64deg);
+  }
+  46.67% {
+    transform: rotate(19.19deg);
+  }
+  50% {
+    transform: rotate(19.51deg);
+  }
+  53.33% {
+    transform: rotate(18.19deg);
+  }
+  56.67% {
+    transform: rotate(16.7deg);
+  }
+  60% {
+    transform: rotate(20.79deg);
+  }
+  63.33% {
+    transform: rotate(37.92deg);
+  }
+  66.67% {
+    transform: rotate(62.51deg);
+  }
+  70% {
+    transform: rotate(77.17deg);
+  }
+  73.33% {
+    transform: rotate(81.65deg);
+  }
+  76.67% {
+    transform: rotate(81.23deg);
+  }
+  80% {
+    transform: rotate(79deg);
+  }
+  83.33% {
+    transform: rotate(74.36deg);
+  }
+  86.67% {
+    transform: rotate(66.89deg);
+  }
+  90% {
+    transform: rotate(58.15deg);
+  }
+  93.33% {
+    transform: rotate(48.96deg);
+  }
+  96.67% {
+    transform: rotate(43.2deg);
+  }
+  100% {
+    transform: rotate(38.14deg);
+  }
+}
+@keyframes gait-run-knee {
+  0% {
+    transform: rotate(-44.89deg);
+  }
+  3.33% {
+    transform: rotate(-57.09deg);
+  }
+  6.67% {
+    transform: rotate(-66.11deg);
+  }
+  10% {
+    transform: rotate(-71.98deg);
+  }
+  13.33% {
+    transform: rotate(-74.43deg);
+  }
+  16.67% {
+    transform: rotate(-74.52deg);
+  }
+  20% {
+    transform: rotate(-78.23deg);
+  }
+  23.33% {
+    transform: rotate(-83.07deg);
+  }
+  26.67% {
+    transform: rotate(-85.8deg);
+  }
+  30% {
+    transform: rotate(-83.58deg);
+  }
+  33.33% {
+    transform: rotate(-89.11deg);
+  }
+  36.67% {
+    transform: rotate(-104.09deg);
+  }
+  40% {
+    transform: rotate(-116.68deg);
+  }
+  43.33% {
+    transform: rotate(-128.47deg);
+  }
+  46.67% {
+    transform: rotate(-139.47deg);
+  }
+  50% {
+    transform: rotate(-149.3deg);
+  }
+  53.33% {
+    transform: rotate(-157.34deg);
+  }
+  56.67% {
+    transform: rotate(-163.02deg);
+  }
+  60% {
+    transform: rotate(-166.75deg);
+  }
+  63.33% {
+    transform: rotate(-168.35deg);
+  }
+  66.67% {
+    transform: rotate(-166.05deg);
+  }
+  70% {
+    transform: rotate(-159.24deg);
+  }
+  73.33% {
+    transform: rotate(-149.43deg);
+  }
+  76.67% {
+    transform: rotate(-138.15deg);
+  }
+  80% {
+    transform: rotate(-126.77deg);
+  }
+  83.33% {
+    transform: rotate(-114.34deg);
+  }
+  86.67% {
+    transform: rotate(-99.6deg);
+  }
+  90% {
+    transform: rotate(-83.19deg);
+  }
+  93.33% {
+    transform: rotate(-65.78deg);
+  }
+  96.67% {
+    transform: rotate(-54.36deg);
+  }
+  100% {
+    transform: rotate(-44.89deg);
+  }
+}
+@keyframes gait-run-ankle {
+  0% {
+    transform: rotate(12.75deg);
+  }
+  3.33% {
+    transform: rotate(18.82deg);
+  }
+  6.67% {
+    transform: rotate(26.63deg);
+  }
+  10% {
+    transform: rotate(34.88deg);
+  }
+  13.33% {
+    transform: rotate(41.72deg);
+  }
+  16.67% {
+    transform: rotate(46.22deg);
+  }
+  20% {
+    transform: rotate(45.77deg);
+  }
+  23.33% {
+    transform: rotate(41.13deg);
+  }
+  26.67% {
+    transform: rotate(34.13deg);
+  }
+  30% {
+    transform: rotate(27.8deg);
+  }
+  33.33% {
+    transform: rotate(33.84deg);
+  }
+  36.67% {
+    transform: rotate(44.05deg);
+  }
+  40% {
+    transform: rotate(50.97deg);
+  }
+  43.33% {
+    transform: rotate(56.84deg);
+  }
+  46.67% {
+    transform: rotate(62.91deg);
+  }
+  50% {
+    transform: rotate(70.22deg);
+  }
+  53.33% {
+    transform: rotate(79.42deg);
+  }
+  56.67% {
+    transform: rotate(89.29deg);
+  }
+  60% {
+    transform: rotate(93.89deg);
+  }
+  63.33% {
+    transform: rotate(84.78deg);
+  }
+  66.67% {
+    transform: rotate(64.96deg);
+  }
+  70% {
+    transform: rotate(50.42deg);
+  }
+  73.33% {
+    transform: rotate(42.06deg);
+  }
+  76.67% {
+    transform: rotate(35.36deg);
+  }
+  80% {
+    transform: rotate(27.77deg);
+  }
+  83.33% {
+    transform: rotate(21.9deg);
+  }
+  86.67% {
+    transform: rotate(19.45deg);
+  }
+  90% {
+    transform: rotate(18.04deg);
+  }
+  93.33% {
+    transform: rotate(16.09deg);
+  }
+  96.67% {
+    transform: rotate(15.23deg);
+  }
+  100% {
+    transform: rotate(12.75deg);
+  }
+}

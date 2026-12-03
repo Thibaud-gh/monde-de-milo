@@ -220,26 +220,14 @@ export function Milo({
       : 'M93 184c-38 24-44 76-27 83 24 10 42-23 48-38';
   const rightArm = armsOut
     ? 'M225 184C255 180 266 205 287 201C310 196 310 220 288 225C251 239 224 227 206 229'
-    : armsUp || waving || move === 'run'
+    : armsUp || waving
       ? 'M225 190c26-6 39-45 61-30 23 17-12 65-46 67'
       : 'M225 184c38 24 44 76 27 83-24 10-42-23-48-38';
   return (
     <svg className={className} viewBox="0 0 320 350" aria-hidden="true">
       <g fill="#B47D4F">
-        <ellipse
-          className={move === 'walk' ? 'milo-step-left' : undefined}
-          cx="105"
-          cy="321"
-          rx="43"
-          ry="24"
-        />
-        <ellipse
-          className={move === 'walk' ? 'milo-step-right' : undefined}
-          cx="218"
-          cy="321"
-          rx="43"
-          ry="24"
-        />
+        <ellipse cx="105" cy="321" rx="43" ry="24" />
+        <ellipse cx="218" cy="321" rx="43" ry="24" />
       </g>
       <path className={move ? 'milo-left-arm' : undefined} d={leftArm} fill="#C18B58" />
       <path

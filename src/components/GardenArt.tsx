@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { moves, movers, type Move, type Mover } from '../content/garden';
 import { Milo } from './Art';
+import { GaitFigure } from './GaitArt';
 import { Mouse, type MouseArms } from './MouseStory';
 
 // Milo or the mouse doing one of the garden's moves. The pose shows the move
 // even when animations are turned off; the animation and the marks around the figure
-// (notes, « Zzz », speed lines) make it unmistakable.
+// (notes, « Zzz », speed lines) make it unmistakable. Walking and running are shown from
+// the side, where the legs tell them apart.
 const mouseArms: Record<Move, MouseArms> = {
   jump: 'up',
   dance: 'hello',
@@ -52,21 +54,7 @@ function Marks({ move, who }: { move: Move; who: Mover }) {
         <path d={small ? 'M278 250h34M288 280h26M280 310h32' : 'M290 170h28M296 220h22M288 270h30'} />
       </g>
     );
-  if (move === 'walk')
-    return (
-      <g className="garden-steps" fill="#4F7347" opacity=".6">
-        {(small ? [44, 78, 236, 270] : [14, 48, 262, 296]).map((x, i) => (
-          <ellipse
-            key={x}
-            className={i % 2 ? 'garden-step-b' : 'garden-step-a'}
-            cx={x}
-            cy={i % 2 ? 372 : 380}
-            rx={small ? 8 : 10}
-            ry={small ? 5 : 6}
-          />
-        ))}
-      </g>
-    );
+  if (move === 'walk') return null;
   if (move === 'fall')
     return (
       <g className="garden-dizzy" fill="#F2B640" stroke="#C98A1C" strokeWidth="2" strokeLinejoin="round">
@@ -119,17 +107,15 @@ export function MoveFigure({
   close?: boolean;
 }) {
   const figure: ReactNode =
-    who === 'milo' ? (
+    move === 'walk' || move === 'run' ? (
+      <GaitFigure who={who} gait={move} />
+    ) : who === 'milo' ? (
       <svg x="0" y="34" width="320" height="350">
         <Milo move={move} />
       </svg>
     ) : (
       <svg x="58" y="164" width="204" height="218" viewBox="0 0 140 150">
-        <Mouse
-          arms={mouseArms[move]}
-          walking={move === 'walk'}
-          eyes={move === 'sleep' ? 'shut' : move === 'fall' ? 'open' : 'happy'}
-        />
+        <Mouse arms={mouseArms[move]} eyes={move === 'sleep' ? 'shut' : move === 'fall' ? 'open' : 'happy'} />
       </svg>
     );
   return (
