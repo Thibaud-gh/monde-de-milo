@@ -200,7 +200,8 @@ export function Milo({
   expression?: 'hungry' | 'thirsty' | 'eating' | 'drinking';
   // He wears the apron when he serves and a napkin when he is the customer.
   outfit?: 'apron' | 'napkin' | 'none';
-  // The garden's moves set his arms and eyes; GardenArt animates the rest.
+  // The garden's moves set his arms and eyes; GardenArt animates the rest. Dancing, his
+  // head, arms and feet each move on their own.
   move?: Move;
   className?: string;
 }) {
@@ -223,61 +224,116 @@ export function Milo({
     : armsUp || waving
       ? 'M225 190c26-6 39-45 61-30 23 17-12 65-46 67'
       : 'M225 184c38 24 44 76 27 83-24 10-42-23-48-38';
+  const dancing = move === 'dance';
+  const about = (x: number, y: number) => (dancing ? { transformOrigin: `${x}px ${y}px` } : undefined);
   return (
     <svg className={className} viewBox="0 0 320 350" aria-hidden="true">
       <g fill="#B47D4F">
-        <ellipse cx="105" cy="321" rx="43" ry="24" />
-        <ellipse cx="218" cy="321" rx="43" ry="24" />
+        <ellipse className={dancing ? 'dance-foot-a' : undefined} cx="105" cy="321" rx="43" ry="24" />
+        <ellipse className={dancing ? 'dance-foot-b' : undefined} cx="218" cy="321" rx="43" ry="24" />
       </g>
-      <path className={move ? 'milo-left-arm' : undefined} d={leftArm} fill="#C18B58" />
       <path
-        className={move ? 'milo-right-arm' : waving && !serving ? 'milo-raised-paw' : undefined}
+        className={dancing ? 'dance-arm' : undefined}
+        style={about(100, 200)}
+        d={leftArm}
+        fill="#C18B58"
+      />
+      <path
+        className={dancing ? 'dance-arm' : waving && !serving ? 'milo-raised-paw' : undefined}
+        style={about(220, 200)}
         d={rightArm}
         fill="#C18B58"
       />
       <path d="M88 199c5-23 29-43 72-43s68 20 73 43l16 99c-36 32-140 32-177 0Z" fill="#C18B58" />
       {outfit === 'apron' && <MiloApron />}
       {outfit === 'napkin' && <MiloNapkin />}
+      <g className={dancing ? 'dance-head' : undefined} style={about(160, 205)}>
+        <circle cx="75" cy="60" r="35" fill="#B47D4F" />
+        <circle cx="246" cy="60" r="35" fill="#B47D4F" />
+        <circle cx="76" cy="61" r="20" fill="#DEB78B" />
+        <circle cx="246" cy="61" r="20" fill="#DEB78B" />
+        <path d="M56 113c0-58 47-89 104-89s105 32 105 89c0 62-43 97-105 97S56 175 56 113" fill="#C18B58" />
+        <path d="M100 146c0-26 29-43 61-43s60 17 60 43-27 47-60 47-61-21-61-47" fill="#E8C7A0" />
+        {move === 'sleep' ? (
+          <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
+            <path d="M97 104q10 9 20 0M205 104q10 9 20 0" />
+          </g>
+        ) : content ? (
+          <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
+            <path d="M97 108q10-12 20 0M205 108q10-12 20 0" />
+          </g>
+        ) : (
+          <g fill="#47362F">
+            <ellipse cx="108" cy="106" rx="6" ry="8" />
+            <ellipse cx="213" cy="106" rx="6" ry="8" />
+          </g>
+        )}
+        {needsSomething && (
+          <path
+            d="m98 93 17-8m91 0 17 8"
+            fill="none"
+            stroke="#775134"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        )}
+        <ellipse cx="161" cy="136" rx="16" ry="11" fill="#47362F" />
+        {move === 'fall' ? (
+          <ellipse cx="161" cy="163" rx="11" ry="13" fill="#47362F" />
+        ) : expression === 'eating' ? (
+          <ellipse cx="161" cy="162" rx="20" ry="13" fill="#47362F" />
+        ) : (
+          <path
+            d={needsSomething ? 'M161 145v11m-14 9q14-16 28 0' : 'M161 145v12m-18 0q9 15 18 0 9 15 18 0'}
+            fill="none"
+            stroke="#47362F"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        )}
+        <ellipse cx="88" cy="139" rx="14" ry="8" fill="#D59A79" />
+        <ellipse cx="234" cy="139" rx="14" ry="8" fill="#D59A79" />
+        <path d="m135 43 5-7m13 5 3-8" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+// Milo seen from behind, his arms out, for the turn: the apron's straps, its bow and
+// his little tail.
+export function MiloBack() {
+  return (
+    <svg viewBox="0 0 320 350" aria-hidden="true">
+      <g fill="#B47D4F">
+        <ellipse cx="105" cy="321" rx="43" ry="24" />
+        <ellipse cx="218" cy="321" rx="43" ry="24" />
+      </g>
+      <path d="M93 184C65 180 54 205 33 201C10 196 10 220 32 225C69 239 96 227 114 229" fill="#C18B58" />
+      <path
+        d="M225 184C255 180 266 205 287 201C310 196 310 220 288 225C251 239 224 227 206 229"
+        fill="#C18B58"
+      />
+      <path d="M88 199c5-23 29-43 72-43s68 20 73 43l16 99c-36 32-140 32-177 0Z" fill="#C18B58" />
+      <circle cx="160" cy="296" r="15" fill="#B47D4F" />
+      <path d="m82 236-10 62q14 12 32 16l4-72Zm156 0 10 62q-14 12-32 16l-4-72Z" fill="#365878" />
+      <path
+        d="M112 190 196 238M208 190 124 238M84 238q76 16 152 0"
+        fill="none"
+        stroke="#365878"
+        strokeWidth="11"
+        strokeLinecap="round"
+      />
+      <path
+        d="M160 240q-30-22-34-2 4 18 34 2 30-22 34-2-4 18-34 2Zm-6 4-12 30m24-30 12 30"
+        fill="#365878"
+        stroke="#365878"
+        strokeWidth="7"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
       <circle cx="75" cy="60" r="35" fill="#B47D4F" />
       <circle cx="246" cy="60" r="35" fill="#B47D4F" />
-      <circle cx="76" cy="61" r="20" fill="#DEB78B" />
-      <circle cx="246" cy="61" r="20" fill="#DEB78B" />
       <path d="M56 113c0-58 47-89 104-89s105 32 105 89c0 62-43 97-105 97S56 175 56 113" fill="#C18B58" />
-      <path d="M100 146c0-26 29-43 61-43s60 17 60 43-27 47-60 47-61-21-61-47" fill="#E8C7A0" />
-      {move === 'sleep' ? (
-        <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
-          <path d="M97 104q10 9 20 0M205 104q10 9 20 0" />
-        </g>
-      ) : content ? (
-        <g stroke="#47362F" strokeWidth="6" fill="none" strokeLinecap="round">
-          <path d="M97 108q10-12 20 0M205 108q10-12 20 0" />
-        </g>
-      ) : (
-        <g fill="#47362F">
-          <ellipse cx="108" cy="106" rx="6" ry="8" />
-          <ellipse cx="213" cy="106" rx="6" ry="8" />
-        </g>
-      )}
-      {needsSomething && (
-        <path d="m98 93 17-8m91 0 17 8" fill="none" stroke="#775134" strokeWidth="5" strokeLinecap="round" />
-      )}
-      <ellipse cx="161" cy="136" rx="16" ry="11" fill="#47362F" />
-      {move === 'fall' ? (
-        <ellipse cx="161" cy="163" rx="11" ry="13" fill="#47362F" />
-      ) : expression === 'eating' ? (
-        <ellipse cx="161" cy="162" rx="20" ry="13" fill="#47362F" />
-      ) : (
-        <path
-          d={needsSomething ? 'M161 145v11m-14 9q14-16 28 0' : 'M161 145v12m-18 0q9 15 18 0 9 15 18 0'}
-          fill="none"
-          stroke="#47362F"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      )}
-      <ellipse cx="88" cy="139" rx="14" ry="8" fill="#D59A79" />
-      <ellipse cx="234" cy="139" rx="14" ry="8" fill="#D59A79" />
-      <path d="m135 43 5-7m13 5 3-8" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
+      <path d="m158 43 5-8m10 7 4-8" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

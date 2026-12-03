@@ -27,7 +27,16 @@ import { Icon } from './Icon';
 // see every move again.
 const chapter = 3;
 
-export function GardenListening({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
+export function GardenListening({
+  activity,
+  onHome,
+  onNext,
+}: {
+  activity: ActivityId;
+  onHome: () => void;
+  // Opens the next level, when there is one.
+  onNext?: () => void;
+}) {
   const contentId = activityKey(chapter, activity, 'understanding');
   const [{ saved, resetId, seen }] = useState(() => {
     const { events } = getStore();
@@ -54,7 +63,6 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
   );
   const [player] = useState(() => new Audio());
   const [ready, setReady] = useState(false);
-  const [audioError, setAudioError] = useState(false);
   const [picked, setPicked] = useState<{ move: Move; correct: boolean }>();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const assisted = useRef(false);
@@ -64,12 +72,10 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
   const sessionId = useActivitySession(contentId);
 
   function playPrompt() {
-    setAudioError(false);
     setReady(false);
     const { audio, text } = narrationFor(sayClip(turn));
     const failed = () => {
       assisted.current = true;
-      setAudioError(true);
       setReady(true);
     };
     playAudio(audio, text, undefined, failed, () => setReady(true), player);
@@ -187,11 +193,18 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
         <p>
           {activity === 'mission'
             ? 'Tu peux refaire la grande danse quand tu veux.'
-            : 'Une étoile de plus ! Retrouve la suite au chapitre.'}
+            : 'Une étoile de plus ! On continue ?'}
         </p>
-        <button className="primary" onClick={onHome}>
-          <Icon name="book" /> Au chapitre
-        </button>
+        <div className="garden-completion-actions">
+          <button className={onNext ? 'secondary' : 'primary'} onClick={onHome}>
+            <Icon name="book" /> Au chapitre
+          </button>
+          {onNext && (
+            <button className="primary" onClick={onNext}>
+              Étape suivante <Icon name="right" />
+            </button>
+          )}
+        </div>
       </main>
     );
 
@@ -210,7 +223,7 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           </span>
           <h1 aria-live="polite">{status}</h1>
         </div>
-        {activity === 'mission' && (
+        {activity === 'mission' ? (
           <button
             className="secondary garden-review"
             disabled={!!picked}
@@ -218,16 +231,22 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           >
             <Icon name="book" /> Exemples
           </button>
+        ) : (
+          <span className="round garden-header-spacer" aria-hidden="true" />
         )}
-        <button className="round yellow" aria-label="Réécouter" disabled={!!picked} onClick={playPrompt}>
-          <Icon name="sound" />
-        </button>
       </header>
-      {audioError && (
-        <p className="service-audio-caption" role="status">
-          {sayText(turn)}
-        </p>
-      )}
+      {/* What they say, in writing; touching it makes them say it again. */}
+      <button
+        className="garden-says"
+        aria-label={`Réécouter : ${sayText(turn)}`}
+        disabled={!!picked}
+        onClick={playPrompt}
+      >
+        <span className="garden-says-sound">
+          <Icon name="sound" />
+        </span>
+        <span lang="fr">{sayText(turn)}</span>
+      </button>
       <div
         className={`garden-choices garden-choices-${turn.choices.length}`}
         role="group"

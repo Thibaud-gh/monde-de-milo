@@ -3,9 +3,13 @@ import type { Mover } from '../content/garden';
 import { footLength, gaits, groundSeconds, sole, type GaitName } from '../lib/gait';
 import { MouseHead } from './MouseStory';
 
-// Milo and the mouse seen from the side, walking or running to the left. Their legs bend
-// at the hip, the knee and the ankle; src/lib/gait.ts works out the angles. Drawn in
-// MoveFigure's 320 × 400 box, standing on its ground.
+// Milo and the mouse seen from the side, facing left. Walking or running, their legs bend
+// at the hip, the knee and the ankle; src/lib/gait.ts works out the angles. Standing, the
+// same figure is laid down to sleep, tipped over to fall, and used as the side views of
+// the turn. Drawn in MoveFigure's 320 × 400 box, standing on its ground.
+export type SidePose = GaitName | 'stand';
+// Happy, asleep, or surprised (« oh ! ») as they fall.
+export type SideFace = 'happy' | 'asleep' | 'oh';
 const ground = 380;
 // How far a tuft of grass slides under them before it fades.
 const slide = 340;
@@ -46,8 +50,8 @@ const builds: Record<Mover, Build> = {
   },
 };
 
-function Leg({ build, far = false }: { build: Build; far?: boolean }) {
-  const { leg, hipX: x, legWidth } = build;
+function Leg({ build, leg, far = false }: { build: Build; leg: number; far?: boolean }) {
+  const { hipX: x, legWidth } = build;
   const y = ground - (2 + sole) * leg;
   const colors = far ? build.far : build.near;
   const joint = (at: number): CSSProperties => ({ transformOrigin: `${x}px ${at}px` });
@@ -71,6 +75,7 @@ function Leg({ build, far = false }: { build: Build; far?: boolean }) {
 }
 
 function Arm({ build, gait, far = false }: { build: Build; gait: GaitName; far?: boolean }) {
+  // Standing still, the arm hangs as it does in the walk.
   const [x, y] = build.shoulder;
   return (
     <path
@@ -103,7 +108,7 @@ function MiloBody() {
   );
 }
 
-function MiloHead() {
+function MiloHead({ face }: { face: SideFace }) {
   return (
     <>
       <circle cx="108" cy="52" r="30" fill="#A9764B" />
@@ -112,33 +117,66 @@ function MiloHead() {
       <ellipse cx="152" cy="112" rx="88" ry="84" fill="#C18B58" />
       <ellipse cx="94" cy="136" rx="43" ry="33" fill="#E8C7A0" />
       <ellipse cx="58" cy="123" rx="13" ry="10" fill="#47362F" />
-      <path d="M63 134q2 19 28 13" fill="none" stroke="#47362F" strokeWidth="4" strokeLinecap="round" />
-      <path d="M112 100q10-12 20 0" fill="none" stroke="#47362F" strokeWidth="6" strokeLinecap="round" />
+      {face === 'oh' ? (
+        <>
+          <ellipse cx="80" cy="152" rx="8" ry="10" fill="#47362F" />
+          <ellipse cx="121" cy="98" rx="6" ry="8" fill="#47362F" />
+        </>
+      ) : (
+        <>
+          <path d="M63 134q2 19 28 13" fill="none" stroke="#47362F" strokeWidth="4" strokeLinecap="round" />
+          <path
+            d={face === 'asleep' ? 'M112 97q10 9 20 0' : 'M112 100q10-12 20 0'}
+            fill="none"
+            stroke="#47362F"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        </>
+      )}
       <ellipse cx="150" cy="140" rx="14" ry="8" fill="#D59A79" />
       <path d="m150 35 5-7m13 5 3-8" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
     </>
   );
 }
 
-function MouseBody() {
+function MouseBody({ face }: { face: SideFace }) {
   return (
     <>
       <ellipse cx="172" cy="278" rx="42" ry="44" fill="#b7b1c6" />
       <ellipse cx="154" cy="284" rx="20" ry="28" fill="#efeaf3" />
       <g transform="translate(52.4 125.3) scale(1.457)">
         <path d="M53 82h31l-15 22Z" fill="#f8d767" stroke="#e8bb43" strokeWidth="2" strokeLinejoin="round" />
-        <MouseHead eyes="happy" />
+        <MouseHead eyes={face === 'asleep' ? 'shut' : face === 'oh' ? 'open' : 'happy'} />
       </g>
     </>
   );
 }
 
-export function GaitFigure({ who, gait }: { who: Mover; gait: GaitName }) {
+export function SideFigure({
+  who,
+  pose,
+  face = 'happy',
+  leg,
+  tail = true,
+}: {
+  who: Mover;
+  pose: SidePose;
+  face?: SideFace;
+  // Shorter legs, to stand as tall as the figure seen from the front.
+  leg?: number;
+  // Lying on her back, the mouse's tail is drawn on the ground instead.
+  tail?: boolean;
+}) {
   const build = builds[who];
-  const hip: CSSProperties = { transformOrigin: `${build.hipX}px ${ground - (2 + sole) * build.leg}px` };
-  const seconds = groundSeconds(gaits[gait], build.leg, slide);
+  const length = leg ?? build.leg;
+  const hip: CSSProperties = { transformOrigin: `${build.hipX}px ${ground - (2 + sole) * length}px` };
+  // The body is drawn for the full legs; shorter ones bring it down.
+  const lower = `translate(0 ${(2 + sole) * (build.leg - length)})`;
+  const gait = pose === 'stand' ? undefined : pose;
+  const seconds = gait && groundSeconds(gaits[gait], length, slide);
   const behind: ReactNode =
-    who === 'mouse' ? (
+    who === 'mouse' && tail ? (
       <path
         d="M206 294q48 10 44-28-4-18-18-10"
         fill="none"
@@ -148,37 +186,136 @@ export function GaitFigure({ who, gait }: { who: Mover; gait: GaitName }) {
       />
     ) : undefined;
   return (
-    <g className={`gait-${gait}`} style={{ '--leg': `${build.leg}px` } as CSSProperties}>
+    <g className={gait && `gait-${gait}`} style={{ '--leg': `${length}px` } as CSSProperties}>
       {/* The grass slides back under their feet: slowly for the walk, fast for the run. */}
-      <g stroke="#4F7347" strokeWidth="3" strokeLinecap="round">
-        {[0, 1, 2].map(i => (
-          <path
-            key={i}
-            className="gait-tuft"
-            style={{ animationDuration: `${seconds}s`, animationDelay: `${(-seconds * i) / 3}s` }}
-            d="M-10 394l-5-11m5 11v-14m0 14 6-10"
-          />
-        ))}
-      </g>
+      {seconds && (
+        <g stroke="#4F7347" strokeWidth="3" strokeLinecap="round">
+          {[0, 1, 2].map(i => (
+            <path
+              key={i}
+              className="gait-tuft"
+              style={{ animationDuration: `${seconds}s`, animationDelay: `${(-seconds * i) / 3}s` }}
+              d="M-10 394l-5-11m5 11v-14m0 14 6-10"
+            />
+          ))}
+        </g>
+      )}
       <g className="gait-bob">
         <g className="gait-torso" style={hip}>
-          {behind}
-          <Arm build={build} gait={gait} far />
+          <g transform={lower}>
+            {behind}
+            <Arm build={build} gait={gait ?? 'walk'} far />
+          </g>
         </g>
-        <Leg build={build} far />
-        <Leg build={build} />
+        <Leg build={build} leg={length} far />
+        <Leg build={build} leg={length} />
         <g className="gait-torso" style={hip}>
-          {who === 'milo' ? (
-            <>
-              <MiloBody />
-              <MiloHead />
-            </>
-          ) : (
-            <MouseBody />
-          )}
-          <Arm build={build} gait={gait} />
+          <g transform={lower}>
+            {who === 'milo' ? (
+              <>
+                <MiloBody />
+                <MiloHead face={face} />
+              </>
+            ) : (
+              <MouseBody face={face} />
+            )}
+            <Arm build={build} gait={gait ?? 'walk'} />
+          </g>
         </g>
       </g>
     </g>
+  );
+}
+
+// Where the tips of the toes and of the nose are: a figure that has fallen forward
+// rests on them.
+export function sideTips(who: Mover) {
+  const build = builds[who];
+  const toes = { x: build.hipX - (footLength + sole) * build.leg, y: ground };
+  return { toes, nose: who === 'milo' ? { x: 46, y: 123 } : { x: 67, y: 217 } };
+}
+// The back of the head and body, which lie on the ground when they sleep.
+export const sideBack: Record<Mover, number> = { milo: 238, mouse: 216 };
+export const sideTop: Record<Mover, number> = { milo: 28, mouse: 128 };
+
+// The mouse seen from the front and from behind, her arms out, for the turn. She stands
+// as tall as she does from the side.
+export function MouseTurned({ back = false }: { back?: boolean }) {
+  return (
+    <>
+      {!back && (
+        <path
+          d="M196 300q46 8 42-28-4-18-18-10"
+          fill="none"
+          stroke="#e9a9a9"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+      )}
+      <path d="M146 316v50M174 316v50" stroke="#a49db7" strokeWidth="12" strokeLinecap="round" />
+      <ellipse cx="146" cy="372" rx="14" ry="8" fill="#e9a9a9" />
+      <ellipse cx="174" cy="372" rx="14" ry="8" fill="#e9a9a9" />
+      <path
+        d="M124 268q-22-2-36-18M196 268q22-2 36-18"
+        fill="none"
+        stroke="#a49db7"
+        strokeWidth="12"
+        strokeLinecap="round"
+      />
+      <ellipse cx="160" cy="280" rx="44" ry="44" fill="#b7b1c6" />
+      <circle cx="128" cy="160" r="27" fill="#b7b1c6" />
+      <circle cx="192" cy="160" r="27" fill="#b7b1c6" />
+      {back ? (
+        <>
+          <circle cx="160" cy="204" r="44" fill="#b7b1c6" />
+          <path
+            d="M146 244h28l-14 18Z"
+            fill="#f8d767"
+            stroke="#e8bb43"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M160 314q62 26 78-24 6-24-16-18"
+            fill="none"
+            stroke="#e9a9a9"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          <circle cx="128" cy="160" r="16" fill="#f2c1c1" />
+          <circle cx="192" cy="160" r="16" fill="#f2c1c1" />
+          <ellipse cx="160" cy="288" rx="27" ry="32" fill="#efeaf3" />
+          <path
+            d="M138 246h44l-22 32Z"
+            fill="#f8d767"
+            stroke="#e8bb43"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <circle cx="160" cy="204" r="44" fill="#b7b1c6" />
+          <ellipse cx="131" cy="216" rx="10" ry="6" fill="#e9a9a9" opacity=".65" />
+          <ellipse cx="189" cy="216" rx="10" ry="6" fill="#e9a9a9" opacity=".65" />
+          <path
+            d="M132 220l-22-4m22 10-20 7M188 220l22-4m-22 10 20 7"
+            fill="none"
+            stroke="#8d86a0"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <circle cx="160" cy="217" r="7" fill="#e58a8a" />
+          <path
+            d="M138 201q8-10 16 0M166 201q8-10 16 0"
+            fill="none"
+            stroke="#47362f"
+            strokeWidth="4.4"
+            strokeLinecap="round"
+          />
+          <path d="M151 229q9 7 18 0" fill="none" stroke="#47362f" strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      )}
+    </>
   );
 }
