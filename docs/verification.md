@@ -119,3 +119,8 @@ Simulator and local browser observations from development review are preserved; 
 
 - Level 1 is now marche, cours and saute; level 2 adds danse and dors; level 3 adds tourne and tombe. A level 1 or 2 game saved with the old moves starts afresh instead of resuming.
 - Played in a browser at 1180×820: each level's examples and its first turns, with the new moves only.
+
+## Walking and running from the side — 3 December 2026
+
+- Milo and the mouse walk and run in profile, with a hip, a knee and an ankle. The angles come from `src/lib/gait.ts`; its tests check that the walk always has a foot on the ground (both at each step), that the run never has both and is in the air for more than a fifth of the cycle, and that a foot carrying the body rests exactly on the ground.
+- Looked at in a browser at 1180×820: eight frozen moments of each cycle for Milo and for the mouse, then the examples and the cards in the game. A still card pauses on the step. Not yet seen moving on the iPad.

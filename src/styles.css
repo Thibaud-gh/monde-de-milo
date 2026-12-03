@@ -5155,7 +5155,6 @@ tbody tr:last-child td {
 .garden-notes,
 .garden-zzz,
 .garden-speed,
-.garden-steps,
 .garden-dizzy {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -5177,9 +5176,6 @@ tbody tr:last-child td {
   transform-origin: 50% 50%;
   animation: garden-turn 1.8s linear infinite;
 }
-.garden-move-run {
-  animation: garden-run 0.36s ease-in-out infinite alternate;
-}
 .garden-speed {
   animation: garden-speed 0.36s ease-in-out infinite alternate;
 }
@@ -5189,41 +5185,32 @@ tbody tr:last-child td {
 .garden-zzz {
   animation: garden-float 2.6s ease-in-out infinite;
 }
-.garden-move-walk {
-  animation: garden-walk 1.2s ease-in-out infinite;
+/* Walking and running, seen from the side. The joints' angles are in garden-gait.css. */
+.gait-tuft {
+  animation: gait-ground linear infinite;
 }
-/* Walking, Milo lifts one foot, then the other. */
-.milo-step-left,
-.milo-step-right {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: milo-step 1.2s ease-in-out infinite;
-}
-.milo-step-right {
-  animation-delay: -0.6s;
-}
-@keyframes milo-step {
-  0%,
-  50%,
+@keyframes gait-ground {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  12%,
+  88% {
+    opacity: 0.7;
+  }
   100% {
-    transform: none;
-  }
-  25% {
-    transform: translateY(-22px) rotate(-8deg);
+    opacity: 0;
+    transform: translateX(340px);
   }
 }
-.garden-still .milo-step-left {
-  transform: translateY(-18px) rotate(-8deg);
-}
-.garden-still .milo-step-left,
-.garden-still .milo-step-right {
-  animation: none;
-}
-.garden-step-a {
-  animation: garden-step 1.2s ease-in-out infinite;
-}
-.garden-step-b {
-  animation: garden-step 1.2s ease-in-out -0.6s infinite;
+/* A still card stops on the step: one foot landing in front, the other behind. */
+.garden-figure.garden-still .gait-bob,
+.garden-figure.garden-still .gait-hip,
+.garden-figure.garden-still .gait-knee,
+.garden-figure.garden-still .gait-ankle,
+.garden-figure.garden-still .gait-arm,
+.garden-figure.garden-still .gait-tuft {
+  animation-play-state: paused;
 }
 .garden-move-fall {
   animation: garden-fall 2.6s ease-in infinite;
@@ -5236,7 +5223,6 @@ tbody tr:last-child td {
 .garden-still .garden-notes,
 .garden-still .garden-zzz,
 .garden-still .garden-speed,
-.garden-still .garden-steps ellipse,
 .garden-still .garden-dizzy {
   animation: none;
 }
@@ -5247,14 +5233,8 @@ tbody tr:last-child td {
 .garden-still .garden-move-dance {
   transform: rotate(-7deg);
 }
-.garden-still .garden-move-run {
-  transform: rotate(-6deg);
-}
 .garden-still .garden-move-sleep {
   transform: rotate(-5deg);
-}
-.garden-still .garden-move-walk {
-  transform: rotate(-3deg);
 }
 .garden-still .garden-move-fall {
   transform: translateY(24px) scale(1.04, 0.86) rotate(-8deg);
@@ -5321,14 +5301,6 @@ tbody tr:last-child td {
     transform: scaleX(1);
   }
 }
-@keyframes garden-run {
-  from {
-    transform: translate(-6px, 0) rotate(-7deg);
-  }
-  to {
-    transform: translate(6px, -16px) rotate(-4deg);
-  }
-}
 @keyframes garden-speed {
   from {
     transform: translateX(0);
@@ -5346,30 +5318,6 @@ tbody tr:last-child td {
   }
   50% {
     transform: rotate(-5deg) scale(1.02, 1.035);
-  }
-}
-@keyframes garden-walk {
-  0%,
-  100% {
-    transform: translate(-10px, 0) rotate(-3deg);
-  }
-  25% {
-    transform: translate(-3px, -8px) rotate(0deg);
-  }
-  50% {
-    transform: translate(10px, 0) rotate(3deg);
-  }
-  75% {
-    transform: translate(3px, -8px) rotate(0deg);
-  }
-}
-@keyframes garden-step {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.15;
   }
 }
 /* A wobble, a bump on the bottom, a few dizzy stars, and up again. */
@@ -5416,11 +5364,16 @@ tbody tr:last-child td {
   .garden-notes,
   .garden-zzz,
   .garden-speed,
-  .garden-steps ellipse,
-  .garden-dizzy,
-  .milo-step-left,
-  .milo-step-right {
+  .garden-dizzy {
     animation: none !important;
+  }
+  .gait-bob,
+  .gait-hip,
+  .gait-knee,
+  .gait-ankle,
+  .gait-arm,
+  .gait-tuft {
+    animation-play-state: paused !important;
   }
 }
 

@@ -22,19 +22,49 @@ const sceneLabels: Record<CheeseScene, string> = {
 export type MouseArms = 'down' | 'hello' | 'up' | 'crossed' | 'forward';
 export type MouseEyes = 'open' | 'shut' | 'happy';
 
+// The mouse's head, facing left, in the 140 × 150 box she is drawn in.
+export function MouseHead({ eyes, sniffing }: { eyes: MouseEyes; sniffing?: boolean }) {
+  return (
+    <g transform={sniffing ? 'rotate(16 68 60)' : undefined}>
+      <circle cx="43" cy="24" r="18" fill="#b7b1c6" />
+      <circle cx="43" cy="24" r="10.5" fill="#f2c1c1" />
+      <circle cx="91" cy="22" r="20" fill="#b7b1c6" />
+      <circle cx="91" cy="22" r="12" fill="#f2c1c1" />
+      <path d="M45 37Q20 50 12 64q18 15 40 12Z" fill="#b7b1c6" />
+      <circle cx="67" cy="54" r="30" fill="#b7b1c6" />
+      <ellipse cx="61" cy="67" rx="8" ry="5" fill="#e9a9a9" opacity=".65" />
+      <circle cx="14" cy="63" r="5.5" fill="#e58a8a" />
+      <path d="M27 66l-13 9m15-5-8 13" fill="none" stroke="#8d86a0" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M31 73q7 5 14 0" fill="none" stroke="#47362f" strokeWidth="2.5" strokeLinecap="round" />
+      {eyes === 'open' ? (
+        <>
+          <ellipse cx="50" cy="50" rx="4.5" ry="5.5" fill="#47362f" />
+          <circle cx="48.5" cy="48" r="1.5" fill="#fff9ed" />
+        </>
+      ) : (
+        <path
+          d={eyes === 'happy' ? 'M44 52q6-7 12 0' : 'M44 49l12 3'}
+          fill="none"
+          stroke="#47362f"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      )}
+      {sniffing && (
+        <path
+          d="M3 50q-5-6 0-12m-8 20q-8-12-1-26"
+          fill="none"
+          stroke="#8d86a0"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      )}
+    </g>
+  );
+}
+
 // A small mouse facing left, drawn in a 140 × 150 box.
-export function Mouse({
-  arms,
-  eyes,
-  sniffing,
-  walking,
-}: {
-  arms: MouseArms;
-  eyes: MouseEyes;
-  sniffing?: boolean;
-  // In the garden she lifts one foot, then the other.
-  walking?: boolean;
-}) {
+export function Mouse({ arms, eyes, sniffing }: { arms: MouseArms; eyes: MouseEyes; sniffing?: boolean }) {
   const armPaths: Record<MouseArms, string> = {
     down: 'M54 96q-8 10-6 20M93 98q8 10 5 20',
     hello: 'M54 94q-16-4-21-24M93 98q8 10 5 20',
@@ -51,66 +81,12 @@ export function Mouse({
         strokeWidth="5"
         strokeLinecap="round"
       />
-      <ellipse
-        className={walking ? 'milo-step-left' : undefined}
-        cx="62"
-        cy="142"
-        rx="12"
-        ry="5.5"
-        fill="#e9a9a9"
-      />
-      <ellipse
-        className={walking ? 'milo-step-right' : undefined}
-        cx="91"
-        cy="142"
-        rx="12"
-        ry="5.5"
-        fill="#e9a9a9"
-      />
+      <ellipse cx="62" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
+      <ellipse cx="91" cy="142" rx="12" ry="5.5" fill="#e9a9a9" />
       <ellipse cx="76" cy="105" rx="33" ry="37" fill="#b7b1c6" />
       <ellipse cx="70" cy="111" rx="20" ry="25" fill="#efeaf3" />
       <path d="M53 82h31l-15 22Z" fill="#f8d767" stroke="#e8bb43" strokeWidth="2" strokeLinejoin="round" />
-      <g transform={sniffing ? 'rotate(16 68 60)' : undefined}>
-        <circle cx="43" cy="24" r="18" fill="#b7b1c6" />
-        <circle cx="43" cy="24" r="10.5" fill="#f2c1c1" />
-        <circle cx="91" cy="22" r="20" fill="#b7b1c6" />
-        <circle cx="91" cy="22" r="12" fill="#f2c1c1" />
-        <path d="M45 37Q20 50 12 64q18 15 40 12Z" fill="#b7b1c6" />
-        <circle cx="67" cy="54" r="30" fill="#b7b1c6" />
-        <ellipse cx="61" cy="67" rx="8" ry="5" fill="#e9a9a9" opacity=".65" />
-        <circle cx="14" cy="63" r="5.5" fill="#e58a8a" />
-        <path
-          d="M27 66l-13 9m15-5-8 13"
-          fill="none"
-          stroke="#8d86a0"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        <path d="M31 73q7 5 14 0" fill="none" stroke="#47362f" strokeWidth="2.5" strokeLinecap="round" />
-        {eyes === 'open' ? (
-          <>
-            <ellipse cx="50" cy="50" rx="4.5" ry="5.5" fill="#47362f" />
-            <circle cx="48.5" cy="48" r="1.5" fill="#fff9ed" />
-          </>
-        ) : (
-          <path
-            d={eyes === 'happy' ? 'M44 52q6-7 12 0' : 'M44 49l12 3'}
-            fill="none"
-            stroke="#47362f"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        )}
-        {sniffing && (
-          <path
-            d="M3 50q-5-6 0-12m-8 20q-8-12-1-26"
-            fill="none"
-            stroke="#8d86a0"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        )}
-      </g>
+      <MouseHead eyes={eyes} sniffing={sniffing} />
       <path d={armPaths[arms]} fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round" />
     </>
   );
