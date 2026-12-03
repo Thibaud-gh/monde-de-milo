@@ -47,8 +47,8 @@ function seeded(seed: number) {
 
 group('garden listening game', () => {
   it('brings new moves at each level, until all seven are known', () => {
-    expect(knownMoves('find')).toEqual(['jump', 'dance', 'sleep']);
-    expect(knownMoves('give')).toHaveLength(5);
+    expect(knownMoves('find')).toEqual(['walk', 'run', 'jump']);
+    expect(knownMoves('give')).toEqual(['walk', 'run', 'jump', 'dance', 'sleep']);
     expect(new Set(knownMoves('mission'))).toEqual(new Set(allMoves));
     expect([moveLevels.find.cards, moveLevels.give.cards, moveLevels.mission.cards]).toEqual([2, 4, 4]);
   });

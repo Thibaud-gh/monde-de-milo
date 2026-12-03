@@ -40,7 +40,9 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
           payload.kind === 'engagement' &&
           payload.contentId === contentId &&
           payload.event === 'examples_complete' &&
-          payload.resetId === resetId,
+          payload.resetId === resetId &&
+          // Examples seen before the moves changed level do not count.
+          payload.moves?.join() === moveLevels[activity].fresh.join(),
       ),
     };
   });
@@ -163,7 +165,14 @@ export function GardenListening({ activity, onHome }: { activity: ActivityId; on
         onBack={review ? () => setShowing(undefined) : onHome}
         onDone={() => {
           if (!review)
-            record({ kind: 'engagement', contentId, sessionId, event: 'examples_complete', resetId });
+            record({
+              kind: 'engagement',
+              contentId,
+              sessionId,
+              event: 'examples_complete',
+              resetId,
+              moves: moveLevels[activity].fresh,
+            });
           setShowing(undefined);
         }}
       />

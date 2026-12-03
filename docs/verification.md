@@ -114,3 +114,8 @@ Simulator and local browser observations from development review are preserved; 
 - Played in a browser at 1180×820: level 1's three examples (Milo, the mouse, Milo), then six turns with two animated cards; level 2's two examples and four cards two by two; level 3's examples for marche and tombe, the « Exemples » button through all seven moves, and « On reprend ! » back to the same turn with its line replayed. Reopened, level 3 went straight to the game.
 - 18 new clips (9 Milo, 9 mouse), two takes each; Whisper heard at least one take of every line correctly, and the take nearest a natural length was kept. Each line was then played in the app: every example and prompt loaded, with no caption fallback.
 - 108 tests pass: levels and cards, one mover per turn, no move twice in a row, old saved turns not resumed, every line in its mover's voice. Not checked on the iPad by touch, nor the clips by ear.
+
+## « La danse de Milo »: moves moved between levels — 3 December 2026
+
+- Level 1 is now marche, cours and saute; level 2 adds danse and dors; level 3 adds tourne and tombe. A level 1 or 2 game saved with the old moves starts afresh instead of resuming.
+- Played in a browser at 1180×820: each level's examples and its first turns, with the new moves only.

@@ -1,5 +1,5 @@
 import { chapters } from '../content/chapters';
-import { isMoveTurn } from '../content/garden';
+import { isMoveTurn, knownMoves } from '../content/garden';
 import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
 export type GameKind = 'understanding' | 'speaking';
@@ -72,7 +72,12 @@ export function serviceCheckpoint(events: LearningEvent[], activity: ActivityId)
 }
 export function moveCheckpoint(events: LearningEvent[], chapter: number, activity: ActivityId) {
   return savedTurns(events, chapter, activity, 'understanding', ({ moveTurns }) =>
-    moveTurns?.every(isMoveTurn) ? moveTurns : undefined,
+    // Turns saved before the moves changed level are not resumed either.
+    moveTurns?.every(
+      turn => isMoveTurn(turn) && turn.choices.every(move => knownMoves(activity).includes(move)),
+    )
+      ? moveTurns
+      : undefined,
   );
 }
 function savedTurns<T>(
