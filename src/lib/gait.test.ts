@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { footHeight, gaitCss, gaits, groundSeconds, legPose } from './gait';
+import { flight, footHeight, gaitCss, gaits, groundSeconds, legPose } from './gait';
 
 // The two legs are half a cycle apart.
 const moments = Array.from({ length: 200 }, (_, i) => i / 200);
@@ -26,6 +26,15 @@ describe('walking and running from the side', () => {
         if (legPose(gait, t).onGround) expect(Math.abs(height)).toBeLessThan(0.01);
         else expect(height).toBeGreaterThan(-0.01);
       }
+  });
+
+  it('lifts the body between two running steps only, and never in the walk', () => {
+    for (const t of moments) {
+      expect(flight(gaits.walk, t)).toBe(0);
+      if (down(gaits.run, t)) expect(flight(gaits.run, t)).toBe(0);
+      else expect(flight(gaits.run, t)).toBeGreaterThanOrEqual(0);
+    }
+    expect(Math.max(...moments.map(t => flight(gaits.run, t)))).toBeGreaterThan(0.95);
   });
 
   it('carries the running foot much higher, and takes quicker steps', () => {

@@ -135,3 +135,12 @@ Simulator and local browser observations from development review are preserved; 
 
 - The eleven pages were looked at in a browser at 1180×820: the tree and its apple, the mouse walking, jumping, running and falling under it, Milo arriving and jumping, the mouse on his head with the apple, the dance, the snack and the night.
 - Fifteen of its lines reuse recordings; ten are new and are shown without sound until their clips are installed.
+
+## A shorter ending, a mouse that leaves the ground, and a list of story words — 4 December 2026
+
+- The story ends on the shared apple: the night pages are gone, the mouse says « Je partage. » and each eats a half. Eleven pages still, two of them new.
+- Her jump is now a leap: frozen frames in a browser at 1180×820 show her crouched on the grass, in the air under the apple with her shadow shrunk, and squashed on landing. Her run crosses the garden and ends in a bound at the apple; frames between two steps show both feet off the ground, and frames in a step show a foot on it.
+- The run's flight is part of the gait (`flight` in `src/lib/gait.ts`, scaled by `--air` per figure), so the mouse leaves the ground on her game cards too; Milo's run is unchanged. A test checks that the body rises only while no foot is down.
+- `docs/story-vocabulary.md` lists, story by story, the words no game has taught, and the ones that have come back.
+- Not yet seen moving on the iPad.
+

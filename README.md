@@ -51,7 +51,7 @@ Numbers are left for a later theme.
 
 Observations from all three games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
 
-**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *La pomme est trop haute !*, the mouse cannot reach an apple by jumping or running, nor can Milo, until she climbs onto him; the narrator tells it. The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
+**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *La pomme est trop haute !*, the mouse cannot reach an apple by jumping or running, nor can Milo, until she climbs onto him; she shares the apple and they eat it. The narrator tells it. The words stories use that no game has taught are listed in [docs/story-vocabulary.md](docs/story-vocabulary.md). The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
 
 ### Screen-free parent lesson
 

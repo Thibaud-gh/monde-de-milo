@@ -495,19 +495,19 @@
     transform: translateY(calc(var(--leg) * 0.25));
   }
   33.33% {
-    transform: translateY(calc(var(--leg) * 0.2));
+    transform: translateY(calc(var(--leg) * 0.2 - var(--air, 0px) * 0.27));
   }
   36.67% {
-    transform: translateY(calc(var(--leg) * 0.16));
+    transform: translateY(calc(var(--leg) * 0.16 - var(--air, 0px) * 0.77));
   }
   40% {
-    transform: translateY(calc(var(--leg) * 0.14));
+    transform: translateY(calc(var(--leg) * 0.14 - var(--air, 0px) * 0.99));
   }
   43.33% {
-    transform: translateY(calc(var(--leg) * 0.15));
+    transform: translateY(calc(var(--leg) * 0.15 - var(--air, 0px) * 0.93));
   }
   46.67% {
-    transform: translateY(calc(var(--leg) * 0.17));
+    transform: translateY(calc(var(--leg) * 0.17 - var(--air, 0px) * 0.6));
   }
   50% {
     transform: translateY(calc(var(--leg) * 0.22));
@@ -540,19 +540,19 @@
     transform: translateY(calc(var(--leg) * 0.25));
   }
   83.33% {
-    transform: translateY(calc(var(--leg) * 0.2));
+    transform: translateY(calc(var(--leg) * 0.2 - var(--air, 0px) * 0.27));
   }
   86.67% {
-    transform: translateY(calc(var(--leg) * 0.16));
+    transform: translateY(calc(var(--leg) * 0.16 - var(--air, 0px) * 0.77));
   }
   90% {
-    transform: translateY(calc(var(--leg) * 0.14));
+    transform: translateY(calc(var(--leg) * 0.14 - var(--air, 0px) * 0.99));
   }
   93.33% {
-    transform: translateY(calc(var(--leg) * 0.15));
+    transform: translateY(calc(var(--leg) * 0.15 - var(--air, 0px) * 0.93));
   }
   96.67% {
-    transform: translateY(calc(var(--leg) * 0.17));
+    transform: translateY(calc(var(--leg) * 0.17 - var(--air, 0px) * 0.6));
   }
   100% {
     transform: translateY(calc(var(--leg) * 0.22));
