@@ -144,3 +144,13 @@ Simulator and local browser observations from development review are preserved; 
 - `docs/story-vocabulary.md` lists, story by story, the words no game has taught, and the ones that have come back.
 - All eleven new lines are recorded (one for Milo, seven for the narrator, three for the mouse), two takes each; Whisper heard every take as written. The take was picked on length and on how Whisper punctuated it, not by ear. Every line of the story now has sound; 115 tests pass.
 - Not yet seen moving on the iPad, and no clip heard by ear.
+
+## The run, the leap and the fall as one sequence; Milo less large — 4 December 2026
+
+- Milo is now 183 tall to the mouse's 105 in the story (1.75 times; he was 2.3 times), and she is the same height standing as from the side (she was 86 standing and 96 walking). Measured in a browser from the drawn shapes. All ten pages were looked at again at 1180×820: she still reaches the apple from his head, and neither reaches it by jumping.
+- Pages 4 and 5 are one page. Frozen frames show her entering at the right edge, mid-run, at her take-off spot; then, from the narrator's line, leaving the ground, passing under the apple, coming down head first, and lying on her nose and toes beside the tree with three stars. Each part plays once and holds its last frame; nothing loops back.
+- A line can now be followed by a longer silence (`gap` in `StoryPlayer`), so the run-in ends as the narrator starts.
+- Every moving part is animated inside the figure's own box, as the game's cards are, not on a group around it.
+- Played in real time in headless Chrome, sampling her position every frame: she crosses 237 scene units in 2.3 s at a steady speed, the dive starts 50 ms after the run ends and from the same spot, she is down 0.9 s later and does not move again.
+- Not checked: Safari and the iPad (no WebKit browser here, and the simulator needs an approval on the desktop). If the mouse still stays in place there, that is where to look.
+

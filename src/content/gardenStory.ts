@@ -1,25 +1,15 @@
 import catalog from '../../public/audio/catalog.json';
 
 // Garden chapter 1's story. The mouse wants the apple at the top of the tree. She walks
-// to it, jumps, runs, and falls: it is too high. Milo comes and jumps: too high for him
+// to it, jumps, then runs, leaps and falls: it is too high. Milo comes and jumps: too high for him
 // as well. So she climbs onto Milo, and together they get it. They dance, the mouse shares
 // the apple as she shared the cheese in « Pas mon fromage ! », and they eat it. The
 // narrator tells what happens; Milo and the mouse say what they do in the first person.
 // Words the games have not taught are listed in docs/story-vocabulary.md.
 export type AppleScene =
-  | 'tree'
-  | 'walk'
-  | 'mouse-jump'
-  | 'run'
-  | 'fall'
-  | 'milo'
-  | 'milo-jump'
-  | 'climb'
-  | 'party'
-  | 'share'
-  | 'eat';
+  'tree' | 'walk' | 'mouse-jump' | 'dash' | 'milo' | 'milo-jump' | 'climb' | 'party' | 'share' | 'eat';
 export type AppleSpeaker = 'La conteuse' | 'Milo' | 'La souris';
-export type AppleLine = { speaker: AppleSpeaker; text: string; clip: string; audio?: string };
+export type AppleLine = { speaker: AppleSpeaker; text: string; clip: string; audio?: string; gap?: number };
 export type ApplePage = { scene: AppleScene; lines: AppleLine[]; pause?: number };
 
 const clips = catalog.clips as Record<string, { text?: string }>;
@@ -47,16 +37,16 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
     },
     { scene: 'walk', lines: [mouse('Je marche !', 'mouse-move-walk')], pause: 1800 },
     { scene: 'mouse-jump', lines: [mouse('Je saute !', 'mouse-move-jump'), tooHigh()] },
-    // Leave time to see her run up and leap at the apple.
-    { scene: 'run', lines: [mouse('Je cours !', 'mouse-move-run')], pause: 2600 },
-    // Leave time to see her fall and get up.
+    // One picture for the run, the leap and the fall. She runs in while she says « Je
+    // cours ! » and for a moment after it (`gap`); the narrator's « Oh ! » starts the leap.
     {
-      scene: 'fall',
+      scene: 'dash',
       lines: [
+        { ...mouse('Je cours !', 'mouse-move-run'), gap: 1400 },
         teller('Oh ! La souris tombe.', 'narrator-mouse-falls'),
         mouse('Je tombe !', 'mouse-move-fall'),
       ],
-      pause: 1800,
+      pause: 1500,
     },
     {
       scene: 'milo',
