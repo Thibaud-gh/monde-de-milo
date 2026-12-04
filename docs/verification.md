@@ -142,5 +142,5 @@ Simulator and local browser observations from development review are preserved; 
 - Her jump is now a leap: frozen frames in a browser at 1180×820 show her crouched on the grass, in the air under the apple with her shadow shrunk, and squashed on landing. Her run crosses the garden and ends in a bound at the apple; frames between two steps show both feet off the ground, and frames in a step show a foot on it.
 - The run's flight is part of the gait (`flight` in `src/lib/gait.ts`, scaled by `--air` per figure), so the mouse leaves the ground on her game cards too; Milo's run is unchanged. A test checks that the body rises only while no foot is down.
 - `docs/story-vocabulary.md` lists, story by story, the words no game has taught, and the ones that have come back.
-- Not yet seen moving on the iPad.
-
+- All eleven new lines are recorded (one for Milo, seven for the narrator, three for the mouse), two takes each; Whisper heard every take as written. The take was picked on length and on how Whisper punctuated it, not by ear. Every line of the story now has sound; 115 tests pass.
+- Not yet seen moving on the iPad, and no clip heard by ear.

@@ -36,10 +36,6 @@ import { activityKey, activityState } from '../lib/progression';
 const recorded = 'narratorVoice' in catalog;
 // The « Je saute ! » lines and the two newest moves come in a second batch.
 const secondBatch = 'garden-say-walk' in catalog.clips;
-// The apple story's ten new lines come in a third batch; until then they are shown
-// without sound and the recording checks wait.
-const appleBatch = 'narrator-apple-high' in catalog.clips;
-
 function seeded(seed: number) {
   let value = seed;
   return () => {
@@ -99,7 +95,7 @@ group('garden listening game', () => {
     expect(describe({ who: 'mouse', move: 'run' })).toBe('La souris court.');
   });
 
-  it.runIf(secondBatch && appleBatch)('has every line recorded in its mover’s voice', () => {
+  it.runIf(secondBatch)('has every line recorded in its mover’s voice', () => {
     const clips = catalog.clips as unknown as Record<string, { voice: string; text: string }>;
     for (const [lines, voice] of [
       [gardenCorpus, catalog.voice.name],
@@ -175,7 +171,7 @@ group('« Que fait Milo ? »', () => {
 });
 
 group('« La pomme est trop haute ! »', () => {
-  it.runIf(recorded && appleBatch)('has a recording for every line, each in its speaker’s voice', () => {
+  it.runIf(recorded)('has a recording for every line, each in its speaker’s voice', () => {
     const clips = catalog.clips as unknown as Record<string, { voice: string }>;
     const voices = {
       'La conteuse': (catalog as { narratorVoice?: { name: string } }).narratorVoice?.name,
@@ -191,7 +187,7 @@ group('« La pomme est trop haute ! »', () => {
 });
 
 group('the narrator', () => {
-  it.runIf(recorded && appleBatch)('has every line she models recorded in her own voice', () => {
+  it.runIf(recorded)('has every line she models recorded in her own voice', () => {
     const voice = (catalog as { narratorVoice?: { name: string } }).narratorVoice?.name;
     expect(voice).toBeTruthy();
     expect(voice).not.toBe(catalog.voice.name);
