@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { appleStory, type AppleScene } from '../content/gardenStory';
 import { FoodArt, Milo } from './Art';
+import { SideFigure } from './GaitArt';
 import { MoveFigure } from './GardenArt';
 import { Mouse, type MouseArms, type MouseEyes } from './MouseStory';
 import { StoryPlayer } from './StoryPlayer';
@@ -8,15 +9,15 @@ import { StoryPlayer } from './StoryPlayer';
 const sceneLabels: Record<AppleScene, string> = {
   tree: 'Dans le jardin, la souris regarde une pomme tout en haut de l’arbre',
   walk: 'La souris marche vers l’arbre',
-  'mouse-jump': 'La souris saute sous la pomme, qui est bien trop haute',
-  run: 'La souris court vers l’arbre',
+  'mouse-jump': 'La souris saute très haut sous la pomme, qui est encore trop haute',
+  run: 'La souris court vers l’arbre et bondit vers la pomme',
   fall: 'La souris tombe sous l’arbre',
   milo: 'Milo arrive et parle à la souris',
   'milo-jump': 'Milo saute sous la pomme, qui est encore trop haute',
   climb: 'La souris est montée sur la tête de Milo et attrape la pomme',
   party: 'Milo danse et la souris tourne, la pomme posée dans l’herbe',
-  eat: 'Milo et la souris mangent la pomme',
-  night: 'Le soir, Milo et la souris dorment sous l’arbre',
+  share: 'La souris a coupé la pomme en deux et en donne une moitié à Milo',
+  eat: 'Milo et la souris mangent chacun leur moitié de pomme',
 };
 
 // Draw a 320 × 400 move figure, or Milo's 320 × 350 box, at a place in the scene. The
@@ -41,11 +42,24 @@ function MiloAt({ x, children }: { x: number; children: ReactNode }) {
     </At>
   );
 }
-function MouseAt({ x, lift = 0, children }: { x: number; lift?: number; children: ReactNode }) {
+// The mouse is drawn facing left; `flip` turns her to face Milo on her right.
+function MouseAt({
+  x,
+  lift = 0,
+  flip = false,
+  children,
+}: {
+  x: number;
+  lift?: number;
+  flip?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <At x={x} y={top(mouseWidth) - lift} width={mouseWidth}>
-      {children}
-    </At>
+    <g transform={flip ? `translate(${2 * x + mouseWidth} 0) scale(-1 1)` : undefined}>
+      <At x={x} y={top(mouseWidth) - lift} width={mouseWidth}>
+        {children}
+      </At>
+    </g>
   );
 }
 function StandingMilo(props: Parameters<typeof Milo>[0]) {
@@ -69,44 +83,52 @@ function Apple({ x, y, size = 44 }: { x: number; y: number; size?: number }) {
     </svg>
   );
 }
+// Half of the apple, seen from its cut side; `bitten` once they are eating it.
+const applePath =
+  'M88 57C62 39 32 46 25 78c-8 33 9 74 38 83 12 4 17-1 26-1 10 0 16 5 27 1 29-10 48-53 39-84-8-29-35-38-60-23Z';
+function HalfApple({
+  x,
+  y,
+  size = 46,
+  bitten = false,
+}: {
+  x: number;
+  y: number;
+  size?: number;
+  bitten?: boolean;
+}) {
+  const mask = `half-apple-${useId().replace(/:/g, '')}`;
+  return (
+    <svg x={x} y={y} width={size} height={size} viewBox="0 0 180 180" fill="none">
+      <mask id={mask}>
+        <rect width="180" height="180" fill="#fff" />
+        {bitten && <path d="M180 40a34 34 0 1 0-28 62 30 30 0 0 0 28 20Z" fill="#000" />}
+      </mask>
+      <path d="M90 60q-4-26 13-40" stroke="#724B39" strokeWidth="8" strokeLinecap="round" />
+      <g mask={`url(#${mask})`}>
+        <path d={applePath} fill="#DF5851" />
+        <path d={applePath} transform="translate(90 108) scale(.82) translate(-90 -108)" fill="#FBF0D2" />
+        <path d="M90 82c-15 12-15 36 0 48 15-12 15-36 0-48Z" stroke="#E6D3A3" strokeWidth="4" />
+        <ellipse cx="83" cy="106" rx="4" ry="8" transform="rotate(-10 83 106)" fill="#724B39" />
+        <ellipse cx="97" cy="106" rx="4" ry="8" transform="rotate(10 97 106)" fill="#724B39" />
+      </g>
+    </svg>
+  );
+}
 
 // The garden with its apple tree on the left; Milo and the mouse come from the right.
 // The top of Milo's head, where the mouse stands to reach the apple.
 const miloHead = top(miloWidth) + (58 * miloWidth) / 320;
-function Garden({ night, apple, children }: { night: boolean; apple: boolean; children: ReactNode }) {
-  const leaves = night ? '#3f5f4a' : '#5f9160';
+function Garden({ apple, children }: { apple: boolean; children: ReactNode }) {
   return (
     <>
-      <rect x="-80" width="800" height="400" fill={night ? '#2f4a6b' : '#cce5ea'} />
-      {night ? (
-        <>
-          {[
-            [340, 60],
-            [400, 110],
-            [450, 30],
-            [520, 90],
-            [600, 40],
-            [660, 120],
-            [700, 60],
-          ].map(([x, y]) => (
-            <path key={x} d={`M${x} ${y - 6}l2 4 5 2-5 2-2 4-2-4-5-2 5-2Z`} fill="#f8d767" />
-          ))}
-          <circle cx="600" cy="90" r="34" fill="#fff4c6" />
-          <circle cx="616" cy="80" r="30" fill="#2f4a6b" />
-        </>
-      ) : (
-        <>
-          <circle cx="620" cy="70" r="36" fill="#f8d767" />
-          <path d="M440 96q22-26 48-6 26-18 44 8Z" fill="#fffdf6" />
-        </>
-      )}
-      <path
-        d="M-80 300c120-40 260-40 380-6 150-40 290-40 420 6v100H-80Z"
-        fill={night ? '#4d6b5b' : '#a9c69a'}
-      />
-      <path d="M-80 336c200-26 400-26 800 0v64H-80Z" fill={night ? '#5f7f62' : '#b8cda8'} />
-      <path d="M96 372q16-130-2-260h58q-14 130 6 260Z" fill={night ? '#6b5340' : '#8a6a4f'} />
-      <g fill={leaves}>
+      <rect x="-80" width="800" height="400" fill="#cce5ea" />
+      <circle cx="620" cy="70" r="36" fill="#f8d767" />
+      <path d="M440 96q22-26 48-6 26-18 44 8Z" fill="#fffdf6" />
+      <path d="M-80 300c120-40 260-40 380-6 150-40 290-40 420 6v100H-80Z" fill="#a9c69a" />
+      <path d="M-80 336c200-26 400-26 800 0v64H-80Z" fill="#b8cda8" />
+      <path d="M96 372q16-130-2-260h58q-14 130 6 260Z" fill="#8a6a4f" />
+      <g fill="#5f9160">
         <circle cx="-20" cy="50" r="80" />
         <circle cx="60" cy="20" r="90" />
         <circle cx="160" cy="30" r="86" />
@@ -143,15 +165,29 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
         <MoveFigure who="mouse" move="walk" />
       </MouseAt>
     ),
+    // She crouches, leaps far above her own height with her arms up, and still comes
+    // down without the apple.
     'mouse-jump': (
-      <MouseAt x={205}>
-        <MoveFigure who="mouse" move="jump" />
-      </MouseAt>
+      <>
+        <ellipse className="story-leap-shadow" cx="270" cy="375" rx="34" ry="5" fill="#65885C" opacity=".4" />
+        <g className="story-leap" style={{ transformOrigin: '270px 372px' }}>
+          <MouseAt x={205}>
+            <StandingMouse arms="up" />
+          </MouseAt>
+        </g>
+      </>
     ),
+    // She runs in from the right, as fast as her feet take her over the grass, and
+    // bounds at the apple; her shadow stays on the ground.
     run: (
-      <MouseAt x={360}>
-        <MoveFigure who="mouse" move="run" />
-      </MouseAt>
+      <g className="story-dash">
+        <ellipse cx="215" cy="375" rx="34" ry="5" fill="#65885C" opacity=".4" />
+        <g className="story-dash-leap">
+          <MouseAt x={150}>
+            <SideFigure who="mouse" pose="run" />
+          </MouseAt>
+        </g>
+      </g>
     ),
     fall: (
       <MouseAt x={215}>
@@ -207,41 +243,37 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
         </MiloAt>
       </>
     ),
-    eat: (
+    share: (
       <>
-        <MouseAt x={190}>
+        <MouseAt x={190} flip>
           <StandingMouse arms="forward" eyes="happy" />
         </MouseAt>
-        <Apple x={196} y={322} size={30} />
-        <MiloAt x={310}>
-          <StandingMilo expression="eating" waving />
+        <HalfApple x={284} y={308} />
+        {line === 0 ? <HalfApple x={176} y={330} /> : <HalfApple x={484} y={216} size={56} />}
+        <MiloAt x={330}>
+          <StandingMilo happy waving={line > 0} />
         </MiloAt>
-        <Apple x={470} y={226} size={40} />
       </>
     ),
-    night: (
+    eat: (
       <>
-        <MouseAt x={180}>
-          {line < 2 ? <StandingMouse eyes="happy" /> : <MoveFigure who="mouse" move="sleep" />}
+        <MouseAt x={190} flip>
+          <StandingMouse arms="forward" eyes="happy" />
         </MouseAt>
-        <MiloAt x={330}>{line < 1 ? <StandingMilo happy /> : <MoveFigure who="milo" move="sleep" />}</MiloAt>
+        <HalfApple x={284} y={308} bitten />
+        <MiloAt x={330}>
+          <StandingMilo expression="eating" waving />
+        </MiloAt>
+        <HalfApple x={484} y={216} size={56} bitten />
       </>
     ),
   };
-  const night = scene === 'night';
   // The apple stays on its branch until the mouse has it.
-  const onTree = !['party', 'eat', 'night'].includes(scene) && !(scene === 'climb' && line > 0);
+  const onTree = !['party', 'share', 'eat'].includes(scene) && !(scene === 'climb' && line > 0);
   return (
     <div className="story-scene-frame">
-      <svg
-        className={night ? 'garden-night' : undefined}
-        viewBox="-80 0 800 400"
-        role="img"
-        aria-label={sceneLabels[scene]}
-      >
-        <Garden night={night} apple={onTree}>
-          {figures[scene]}
-        </Garden>
+      <svg viewBox="-80 0 800 400" role="img" aria-label={sceneLabels[scene]}>
+        <Garden apple={onTree}>{figures[scene]}</Garden>
       </svg>
     </div>
   );

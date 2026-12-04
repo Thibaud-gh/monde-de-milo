@@ -23,6 +23,8 @@ type Build = {
   armWidth: number;
   // The arm hanging for the walk, and bent for the run.
   arms: Record<GaitName, string>;
+  // How high the run's flight carries the body, on top of what the legs give.
+  air: number;
   near: { limb: string; foot: string };
   far: { limb: string; foot: string };
 };
@@ -35,6 +37,7 @@ const builds: Record<Mover, Build> = {
     legWidth: 32,
     armWidth: 28,
     arms: { walk: 'v68', run: 'l8 38-40 10' },
+    air: 0,
     near: { limb: '#C18B58', foot: '#B47D4F' },
     far: { limb: '#A9764B', foot: '#96673F' },
   },
@@ -45,6 +48,8 @@ const builds: Record<Mover, Build> = {
     legWidth: 12,
     armWidth: 11,
     arms: { walk: 'v32', run: 'l4 17-18 5' },
+    // Her legs are short: without this she would not be seen leaving the ground.
+    air: 24,
     near: { limb: '#a49db7', foot: '#e9a9a9' },
     far: { limb: '#8f88a3', foot: '#d79b9b' },
   },
@@ -186,7 +191,10 @@ export function SideFigure({
       />
     ) : undefined;
   return (
-    <g className={gait && `gait-${gait}`} style={{ '--leg': `${length}px` } as CSSProperties}>
+    <g
+      className={gait && `gait-${gait}`}
+      style={{ '--leg': `${length}px`, '--air': `${build.air}px` } as CSSProperties}
+    >
       {/* The grass slides back under their feet: slowly for the walk, fast for the run. */}
       {seconds && (
         <g stroke="#4F7347" strokeWidth="3" strokeLinecap="round">

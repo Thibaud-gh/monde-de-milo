@@ -157,6 +157,17 @@ export function footHeight(gait: Gait, time: number) {
   return 2 + sole - Math.max(...lowest);
 }
 
+// How high a run's flight carries the body, from 0 to 1: nothing while a foot is on the
+// ground, and an arc between two steps. A figure with short legs sets `--air` to be seen
+// leaving the ground: the mouse's own legs would lift her by a few pixels only.
+export function flight(gait: Gait, time: number) {
+  const half = (((time % 0.5) + 0.5) % 0.5) * 2;
+  const stance = gait.stance * 2;
+  if (stance >= 1 || half <= stance) return 0;
+  const through = (half - stance) / (1 - stance);
+  return 4 * through * (1 - through);
+}
+
 // How long a tuft of grass takes to slide past under the feet, so that a foot on the
 // ground does not slip on it.
 export function groundSeconds(gait: Gait, leg: number, distance: number) {
@@ -173,6 +184,7 @@ export function gaitCss() {
     const steps = Array.from({ length: frames + 1 }, (_, i) => ({
       at: round((i / frames) * 100),
       ...legPose(gait, i / frames),
+      air: round(flight(gait, i / frames)),
     }));
     const keyframes = (part: string, value: (step: (typeof steps)[number]) => string) => {
       lines.push(`@keyframes gait-${name}-${part} {`);
@@ -218,7 +230,11 @@ export function gaitCss() {
       '  }',
       '}',
     );
-    keyframes('bob', step => `translateY(calc(var(--leg) * ${round(step.drop)}))`);
+    keyframes(
+      'bob',
+      step =>
+        `translateY(calc(var(--leg) * ${round(step.drop)}${step.air ? ` - var(--air, 0px) * ${step.air}` : ''}))`,
+    );
     keyframes('hip', step => `rotate(${round(step.hip)}deg)`);
     keyframes('knee', step => `rotate(${round(step.knee)}deg)`);
     keyframes('ankle', step => `rotate(${round(step.ankle)}deg)`);
