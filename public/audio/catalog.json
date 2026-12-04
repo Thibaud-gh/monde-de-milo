@@ -3311,6 +3311,18 @@
       "durationSeconds": 1.307,
       "generation": "whole-utterance",
       "seed": 101
+    },
+    "mouse-eat-apple": {
+      "file": "mouse-eat-apple.mp3",
+      "text": "Je mange la pomme. Miam, miam !",
+      "voice": "La souris — coquine et pétillante",
+      "model": "openbmb/VoxCPM2",
+      "rate": "reference",
+      "signature": "26196c72718ef737b2474f8909d0baee7d1032faef22a050be79dfb484e82d46",
+      "contentHash": "77db7ac72f089cab4dd2ceb17af8ee98afc06750dd7edb65cf592f6f7d38eec2",
+      "sourceWavHash": "835e9074b1c73c9791b83241962fed57d96f5c9e48c2ed59496c6a4e42aec148",
+      "durationSeconds": 2.639,
+      "generation": "whole-utterance"
     }
   },
   "mouseVoice": {

@@ -3,7 +3,7 @@ import catalog from '../../public/audio/catalog.json';
 // Garden chapter 1's story. The mouse wants the apple at the top of the tree. She walks
 // to it, jumps, then runs, leaps and falls: it is too high. Milo comes and jumps: too high for him
 // as well. So she climbs onto Milo, and together they get it. They dance, the mouse shares
-// the apple as she shared the cheese in « Pas mon fromage ! », and they eat it. The
+// the apple as she shared the cheese in « Pas mon fromage ! », and she eats it at last. The
 // narrator tells what happens; Milo and the mouse say what they do in the first person.
 // Words the games have not taught are listed in docs/story-vocabulary.md.
 export type AppleScene =
@@ -82,10 +82,7 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
     },
     {
       scene: 'eat',
-      lines: [
-        milo('Merci ! Miam, miam !', 's2-story-3'),
-        teller('Milo et la souris mangent la pomme.', 'narrator-eat-apple'),
-      ],
+      lines: [milo('Merci !', 'merci'), mouse('Je mange la pomme. Miam, miam !', 'mouse-eat-apple')],
     },
   ],
 };
