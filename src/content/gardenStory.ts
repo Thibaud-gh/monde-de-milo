@@ -1,67 +1,99 @@
 import catalog from '../../public/audio/catalog.json';
 
-// Garden chapter 1's story. Milo wants to sleep; the mouse dances, jumps, spins and runs.
-// A glass of milk, from the café chapters, sends them both to sleep. The narrator tells
-// the evening; Milo and the mouse speak in the first person.
-export type NightScene =
-  'evening' | 'dance' | 'jump' | 'turn' | 'run' | 'thirsty' | 'drink' | 'mouse-asleep' | 'both-asleep';
-export type NightSpeaker = 'La conteuse' | 'Milo' | 'La souris';
-export type NightLine = { speaker: NightSpeaker; text: string; clip: string; audio?: string };
-export type NightPage = { scene: NightScene; lines: NightLine[]; pause?: number };
+// Garden chapter 1's story. The mouse wants the apple at the top of the tree. She walks
+// to it, jumps, runs, and falls: it is too high. Milo comes and jumps: too high for him
+// as well. So she climbs onto Milo, and together they get it. They dance, eat the apple
+// and go to sleep. The narrator tells what happens; Milo and the mouse say what they do
+// in the first person, with the chapter's seven moves.
+export type AppleScene =
+  | 'tree'
+  | 'walk'
+  | 'mouse-jump'
+  | 'run'
+  | 'fall'
+  | 'milo'
+  | 'milo-jump'
+  | 'climb'
+  | 'party'
+  | 'eat'
+  | 'night';
+export type AppleSpeaker = 'La conteuse' | 'Milo' | 'La souris';
+export type AppleLine = { speaker: AppleSpeaker; text: string; clip: string; audio?: string };
+export type ApplePage = { scene: AppleScene; lines: AppleLine[]; pause?: number };
 
 const clips = catalog.clips as Record<string, { text?: string }>;
 // A line is spoken once its clip is in the catalog; until then it is shown without sound.
-function line(speaker: NightSpeaker, text: string, clip: string): NightLine {
+function line(speaker: AppleSpeaker, text: string, clip: string): AppleLine {
   return { speaker, text, clip, audio: clip in clips ? clip : undefined };
 }
 const teller = (text: string, clip: string) => line('La conteuse', text, clip);
 const milo = (text: string, clip: string) => line('Milo', text, clip);
 const mouse = (text: string, clip: string) => line('La souris', text, clip);
 
-export const nightStory: { id: string; title: string; pages: NightPage[] } = {
-  id: 'garden-sleep-mouse',
-  title: 'Dors, petite souris !',
+const tooHigh = () => teller('La pomme est trop haute.', 'narrator-apple-high');
+
+export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
+  id: 'garden-apple-too-high',
+  title: 'La pomme est trop haute !',
   pages: [
     {
-      scene: 'evening',
+      scene: 'tree',
       lines: [
-        teller('C’est le soir dans le jardin.', 'narrator-story-evening'),
-        milo('Je dors.', 'garden-story-sleep'),
+        teller('Dans le jardin, il y a une pomme.', 'narrator-apple-garden'),
+        mouse('J’ai faim.', 'mouse-hungry'),
+        mouse('Je voudrais la pomme.', 'mouse-want-apple'),
       ],
     },
+    { scene: 'walk', lines: [mouse('Je marche !', 'mouse-move-walk')], pause: 1800 },
+    { scene: 'mouse-jump', lines: [mouse('Je saute !', 'mouse-move-jump'), tooHigh()] },
+    { scene: 'run', lines: [mouse('Je cours !', 'mouse-move-run')], pause: 1500 },
+    // Leave time to see her fall and get up.
     {
-      scene: 'dance',
-      lines: [mouse('Je danse !', 'mouse-move-dance'), milo('Chut ! Je dors !', 'garden-story-hush')],
-    },
-    // Leave time to see her land on Milo's tummy.
-    { scene: 'jump', lines: [mouse('Je saute !', 'mouse-move-jump')], pause: 2000 },
-    {
-      scene: 'turn',
-      lines: [mouse('Je tourne !', 'mouse-move-turn'), milo('Dors, petite souris !', 'garden-story-title')],
-    },
-    {
-      scene: 'run',
-      lines: [mouse('Non ! Je cours !', 'mouse-story-run'), milo('Je cours aussi !', 'garden-story-chase')],
-    },
-    {
-      scene: 'thirsty',
+      scene: 'fall',
       lines: [
-        mouse('J’ai soif.', 'mouse-thirsty'),
-        milo('Tu veux du lait ?', 's3-offer-milk'),
+        teller('Oh ! La souris tombe.', 'narrator-mouse-falls'),
+        mouse('Je tombe !', 'mouse-move-fall'),
+      ],
+      pause: 1800,
+    },
+    {
+      scene: 'milo',
+      lines: [
+        teller('Milo arrive.', 'narrator-milo-arrives'),
+        milo('Tu veux la pomme ?', 'garden-story-want-apple'),
         mouse('Oui, s’il te plaît.', 'mouse-yes'),
       ],
     },
-    { scene: 'drink', lines: [mouse('Je bois.', 'mouse-drinking')], pause: 1800 },
+    { scene: 'milo-jump', lines: [milo('Je saute !', 'garden-say-jump'), tooHigh()] },
     {
-      scene: 'mouse-asleep',
+      scene: 'climb',
       lines: [
-        teller('La souris dort.', 'narrator-mouse-sleep'),
-        milo('Bonne nuit, petite souris.', 'garden-story-night'),
+        mouse('Je monte sur Milo !', 'mouse-climb'),
+        teller('La souris a la pomme !', 'narrator-mouse-has-apple'),
+      ],
+      pause: 1500,
+    },
+    {
+      scene: 'party',
+      lines: [
+        mouse('Merci, Milo !', 'mouse-thanks-milo'),
+        milo('Je danse !', 'garden-say-dance'),
+        mouse('Je tourne !', 'mouse-move-turn'),
       ],
     },
     {
-      scene: 'both-asleep',
-      lines: [teller('Milo dort.', 'narrator-milo-sleep'), teller('Bonne nuit !', 'narrator-good-night')],
+      scene: 'eat',
+      lines: [teller('Milo et la souris mangent la pomme.', 'narrator-eat-apple')],
+      pause: 1500,
+    },
+    {
+      scene: 'night',
+      lines: [
+        teller('C’est le soir dans le jardin.', 'narrator-story-evening'),
+        teller('Milo dort.', 'narrator-milo-sleep'),
+        teller('La souris dort.', 'narrator-mouse-sleep'),
+        teller('Bonne nuit !', 'narrator-good-night'),
+      ],
     },
   ],
 };

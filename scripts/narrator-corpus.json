@@ -45,5 +45,11 @@
   "narrator-yes": "Oui, s’il te plaît.",
   "narrator-no": "Non, merci.",
   "narrator-eating": "Je mange.",
-  "narrator-drinking": "Je bois."
+  "narrator-drinking": "Je bois.",
+  "narrator-apple-garden": "Dans le jardin, il y a une pomme.",
+  "narrator-apple-high": "La pomme est trop haute.",
+  "narrator-mouse-falls": "Oh ! La souris tombe.",
+  "narrator-milo-arrives": "Milo arrive.",
+  "narrator-mouse-has-apple": "La souris a la pomme !",
+  "narrator-eat-apple": "Milo et la souris mangent la pomme."
 }

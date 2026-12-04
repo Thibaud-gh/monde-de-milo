@@ -24,7 +24,7 @@ The home screen has two places, each with its own scene and chapters, side by si
 
 | Garden chapter | Language | Game with the parent |
 |---|---|---|
-| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors*; *Milo saute*, *Je saute* | *Que fait Milo ?* (live): Milo moves, the narrator asks, she answers *Milo danse.* Story: *Dors, petite souris !* |
+| 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors*; *Milo saute*, *Je saute* | *Que fait Milo ?* (live): Milo moves, the narrator asks, she answers *Milo danse.* Story: *La pomme est trop haute !* |
 | 2 · De la tête aux pieds | *La tête, le nez, la main, le pied, le ventre* | Speaking, still to be designed |
 | 3 · Touche ton nez ! | The moves and the body together: *Jacques a dit : touche ton nez !* | Jacques a dit, the iPad put down |
 | 4 · Le pique-nique | Nothing new: the garden and café language together | — |
@@ -51,7 +51,7 @@ Numbers are left for a later theme.
 
 Observations from all three games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
 
-**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *Dors, petite souris !*, Milo wants to sleep and the mouse keeps him awake by dancing, jumping, spinning and running, until a glass of milk sends them both to sleep; the narrator tells it. The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
+**Stories** have prepared narration, optional autoplay and replay, and no quiz. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *La pomme est trop haute !*, the mouse cannot reach an apple by jumping or running, nor can Milo, until she climbs onto him; the narrator tells it. The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
 
 ### Screen-free parent lesson
 
