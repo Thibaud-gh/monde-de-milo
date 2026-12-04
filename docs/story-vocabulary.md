@@ -16,7 +16,7 @@ These are the best candidates for a game: she has met them in more than one stor
 | *partager* | *Je partage.* (café 3), *Je partage.* and *La souris partage la pomme.* (garden 1) | Reused on purpose: the same line in the mouse’s voice, then in the third person. |
 | *mon, ma* | *ma pomme* (café 1), *mon fromage* (café 3) | |
 | *Oh !*, *Ah !* | Cafés 1, 2 and 3, garden 1 | Exclamations; nothing to teach. |
-| *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2), *Milo et la souris* (garden 1) | |
+| *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2) | |
 
 ## By story
 
@@ -71,7 +71,5 @@ The games teach seven moves (*marche, cours, saute, danse, dors, tourne, tombe*)
 | *je monte sur* | *Je monte sur Milo !* |
 | *a* (from *J’ai*) | *La souris a la pomme !* |
 | *partage* | *Je partage.*, *La souris partage la pomme.* |
-| *mangent* (from *Je mange*) | *Milo et la souris mangent la pomme.* |
-| *et* | *Milo et la souris* |
 
-From the café games and heard again here: *J’ai faim.*, *Je voudrais la pomme.*, *Tu veux la pomme ?*, *Oui, s’il te plaît.*, *Merci !*, *Miam, miam !*
+From the café games and heard again here: *J’ai faim.*, *Je voudrais la pomme.*, *Tu veux la pomme ?*, *Oui, s’il te plaît.*, *Merci !*, and the last line, *Je mange la pomme. Miam, miam !*

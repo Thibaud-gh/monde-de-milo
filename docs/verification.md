@@ -154,3 +154,9 @@ Simulator and local browser observations from development review are preserved; 
 - Played in real time in headless Chrome, sampling her position every frame: she crosses 237 scene units in 2.3 s at a steady speed, the dive starts 50 ms after the run ends and from the same spot, she is down 0.9 s later and does not move again.
 - Not checked: Safari and the iPad (no WebKit browser here, and the simulator needs an approval on the desktop). If the mouse still stays in place there, that is where to look.
 
+## The last line: « Je mange la pomme. Miam, miam ! » — 4 December 2026
+
+- The story now ends on Milo's « Merci ! » and the mouse's « Je mange la pomme. Miam, miam ! », in place of the narrator's sentence. The halves are whole on the first line and bitten on the second. Seen in headless Chrome.
+- One new clip, in the mouse's voice. Of its two takes Whisper heard one as written and one without « Miam, miam »; the first is installed. Not heard by ear.
+- The narrator's « Milo et la souris mangent la pomme. » stays recorded but is no longer used.
+

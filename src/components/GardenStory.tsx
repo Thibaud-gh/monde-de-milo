@@ -354,11 +354,11 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
         <MouseAt x={190} flip>
           <StandingMouse arms="forward" eyes="happy" />
         </MouseAt>
-        <HalfApple x={301} y={299} bitten />
+        <HalfApple x={301} y={299} bitten={line > 0} />
         <MiloAt x={350}>
-          <StandingMilo expression="eating" waving />
+          <StandingMilo expression={line > 0 ? 'eating' : undefined} happy={line === 0} waving />
         </MiloAt>
-        <HalfApple x={490} y={229} size={52} bitten />
+        <HalfApple x={490} y={229} size={52} bitten={line > 0} />
       </>
     ),
   };
