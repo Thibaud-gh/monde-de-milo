@@ -235,10 +235,11 @@ export function SideFigure({
   );
 }
 
-// How fast the ground goes by under their run, in the figure's units per second: a figure
-// that really crosses a picture has to move at this speed for its feet not to slip.
-export function runSpeed(who: Mover) {
-  const { front, back, stance, seconds } = gaits.run;
+// How fast the ground goes by under their walk or their run, in the figure's units per
+// second: a figure that really crosses a picture has to move at this speed for its feet
+// not to slip.
+export function groundSpeed(who: Mover, gait: GaitName) {
+  const { front, back, stance, seconds } = gaits[gait];
   return ((front + back) * builds[who].leg) / (stance * seconds);
 }
 

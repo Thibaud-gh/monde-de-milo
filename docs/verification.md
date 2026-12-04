@@ -160,3 +160,9 @@ Simulator and local browser observations from development review are preserved; 
 - One new clip, in the mouse's voice. Of its two takes Whisper heard one as written and one without « Miam, miam »; the first is installed. Not heard by ear.
 - The narrator's « Milo et la souris mangent la pomme. » stays recorded but is no longer used.
 
+## Milo walks in; the mouse's walk page is gone — 4 December 2026
+
+- The mouse's « Je marche ! » page is removed: nine pages. Milo now says « Je marche ! » himself as he arrives.
+- He used to walk on the spot while the grass slid under him. He now crosses the garden from the right at the speed of his steps and stops beside the mouse. Played in real time in headless Chrome: about 51 scene units a second for the two lines, then he stands and talks.
+- Not seen on the iPad.
+

@@ -5759,21 +5759,23 @@ tbody tr:last-child td {
     animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4);
   }
 }
-/* Her run, her dive at the apple and her fall: each part plays once and stays where it
+/* A walk or a run that crosses the picture (`story-travel`) comes in from the right by
+   `--travel` scene units in `--travel-seconds`, once, and stays where it arrives.
+   Her run, her dive at the apple and her fall: each part plays once and stays where it
    ends, so that the next one starts from there. The run-in lasts as long as its line
    (« Je cours ! » and the gap after it); the dive starts with the narrator's « Oh ! ».
    Without animation each part shows its end: arrived, then lying on the grass.
    Distances are in scene units times `--u`: her figure has its own units, her shadow
    the scene's. */
-.story-run-in {
-  animation: story-run-in var(--run-seconds, 2.3s) linear both;
+.story-travel {
+  animation: story-travel var(--travel-seconds, 2.3s) linear both;
 }
-.story-run-in .gait-tuft {
+.story-travel .gait-tuft {
   display: none;
 }
-@keyframes story-run-in {
+@keyframes story-travel {
   from {
-    transform: translateX(calc(var(--u, 1px) * var(--run-in)));
+    transform: translateX(calc(var(--u, 1px) * var(--travel)));
   }
 }
 /* Across: at her running speed while she is in the air, then a short slide. */
@@ -5892,7 +5894,7 @@ tbody tr:last-child td {
 @media (prefers-reduced-motion: reduce) {
   .story-leap,
   .story-leap-shadow,
-  .story-run-in,
+  .story-travel,
   .story-dive-x,
   .story-dive-y,
   .story-dive-turn,
