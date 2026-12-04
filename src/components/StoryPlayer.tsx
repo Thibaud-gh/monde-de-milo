@@ -3,7 +3,8 @@ import { playAudio, stopAudio } from '../lib/audio';
 import { getStore, record } from '../lib/store';
 import { Icon } from './Icon';
 
-export type StoryLine = { speaker?: string; text: string; audio?: string };
+// `gap` is the silence after a line, when the picture needs longer than the voice.
+export type StoryLine = { speaker?: string; text: string; audio?: string; gap?: number };
 export type StoryPage = { lines: readonly StoryLine[]; pause?: number };
 
 // A line without a recording stays on screen long enough to be read aloud by an adult.
@@ -53,7 +54,7 @@ export function StoryPlayer({
       setLine(index);
       const spoken = lines[index];
       const next = () => {
-        if (index + 1 < lines.length) nextTimer.current = setTimeout(() => say(index + 1), 350);
+        if (index + 1 < lines.length) nextTimer.current = setTimeout(() => say(index + 1), spoken.gap ?? 350);
         else if (autoPlayRef.current && !isLastPage)
           nextTimer.current = setTimeout(() => changePage(page + 1), pause);
       };
