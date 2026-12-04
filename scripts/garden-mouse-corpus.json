@@ -15,5 +15,8 @@
   "mouse-oui-run": "Oui ! Je cours !",
   "mouse-oui-sleep": "Oui ! Je dors !",
   "mouse-oui-walk": "Oui ! Je marche !",
-  "mouse-oui-fall": "Oui ! Je tombe !"
+  "mouse-oui-fall": "Oui ! Je tombe !",
+  "mouse-want-apple": "Je voudrais la pomme.",
+  "mouse-climb": "Je monte sur Milo !",
+  "mouse-thanks-milo": "Merci, Milo !"
 }

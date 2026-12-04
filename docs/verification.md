@@ -130,3 +130,8 @@ Simulator and local browser observations from development review are preserved; 
 - Sleeping (lying on the back), falling (forward onto the nose, then up again), turning (front, side, back, other side) and dancing (hips, head, arms and feet each moving) were looked at for Milo and for the mouse in a browser at 1180×820, frozen at several moments of each cycle.
 - In the game: the line is written above the cards and repeats when touched; finishing stage 1 showed « Étape suivante », which opened stage 2 with its examples.
 - Not yet seen moving on the iPad. The story « Dors, petite souris ! » now shows the new figures, but only its first page was looked at.
+
+## The garden's story rewritten: « La pomme est trop haute ! » — 4 December 2026
+
+- The eleven pages were looked at in a browser at 1180×820: the tree and its apple, the mouse walking, jumping, running and falling under it, Milo arriving and jumping, the mouse on his head with the apple, the dance, the snack and the night.
+- Fifteen of its lines reuse recordings; ten are new and are shown without sound until their clips are installed.

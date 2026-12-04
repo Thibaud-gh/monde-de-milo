@@ -92,7 +92,7 @@ export const chapters: ChapterContent[] = [
       stageTitles: moveTitles,
     },
     speaking: { title: 'Que fait Milo ?', description: 'Milo bouge. Dis ce qu’il fait !' },
-    story: { title: 'Dors, petite souris !', teaser: 'Milo veut dormir, mais la souris danse…' },
+    story: { title: 'La pomme est trop haute !', teaser: 'Une belle pomme, tout en haut de l’arbre…' },
   },
   {
     id: 'corps',
