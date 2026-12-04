@@ -1,13 +1,13 @@
 import catalog from '../../public/audio/catalog.json';
 
-// Garden chapter 1's story. The mouse wants the apple at the top of the tree. She walks
-// to it, jumps, then runs, leaps and falls: it is too high. Milo comes and jumps: too high for him
+// Garden chapter 1's story. The mouse wants the apple at the top of the tree. She jumps,
+// then runs, leaps and falls: it is too high. Milo walks up and jumps: too high for him
 // as well. So she climbs onto Milo, and together they get it. They dance, the mouse shares
 // the apple as she shared the cheese in « Pas mon fromage ! », and she eats it at last. The
 // narrator tells what happens; Milo and the mouse say what they do in the first person.
 // Words the games have not taught are listed in docs/story-vocabulary.md.
 export type AppleScene =
-  'tree' | 'walk' | 'mouse-jump' | 'dash' | 'milo' | 'milo-jump' | 'climb' | 'party' | 'share' | 'eat';
+  'tree' | 'mouse-jump' | 'dash' | 'milo' | 'milo-jump' | 'climb' | 'party' | 'share' | 'eat';
 export type AppleSpeaker = 'La conteuse' | 'Milo' | 'La souris';
 export type AppleLine = { speaker: AppleSpeaker; text: string; clip: string; audio?: string; gap?: number };
 export type ApplePage = { scene: AppleScene; lines: AppleLine[]; pause?: number };
@@ -35,7 +35,6 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
         mouse('Je voudrais la pomme.', 'mouse-want-apple'),
       ],
     },
-    { scene: 'walk', lines: [mouse('Je marche !', 'mouse-move-walk')], pause: 1800 },
     { scene: 'mouse-jump', lines: [mouse('Je saute !', 'mouse-move-jump'), tooHigh()] },
     // One picture for the run, the leap and the fall. She runs in while she says « Je
     // cours ! » and for a moment after it (`gap`); the narrator's « Oh ! » starts the leap.
@@ -51,7 +50,9 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
     {
       scene: 'milo',
       lines: [
+        // He walks in across the garden during these two lines, and stops for the third.
         teller('Milo arrive.', 'narrator-milo-arrives'),
+        { ...milo('Je marche !', 'garden-say-walk'), gap: 600 },
         milo('Tu veux la pomme ?', 'garden-story-want-apple'),
         mouse('Oui, s’il te plaît.', 'mouse-yes'),
       ],

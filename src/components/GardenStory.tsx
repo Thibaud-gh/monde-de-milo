@@ -1,17 +1,16 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { appleStory, type AppleScene } from '../content/gardenStory';
 import { FoodArt, Milo } from './Art';
-import { SideFigure, runSpeed, sideTips } from './GaitArt';
+import { SideFigure, groundSpeed, sideTips } from './GaitArt';
 import { MoveFigure } from './GardenArt';
 import { Mouse, type MouseArms, type MouseEyes } from './MouseStory';
 import { StoryPlayer } from './StoryPlayer';
 
 const sceneLabels: Record<AppleScene, string> = {
   tree: 'Dans le jardin, la souris regarde une pomme tout en haut de l’arbre',
-  walk: 'La souris marche vers l’arbre',
   'mouse-jump': 'La souris saute très haut sous la pomme, qui est encore trop haute',
   dash: 'La souris court vers l’arbre, bondit vers la pomme et tombe à plat ventre',
-  milo: 'Milo arrive et parle à la souris',
+  milo: 'Milo arrive en marchant et parle à la souris',
   'milo-jump': 'Milo saute sous la pomme, qui est encore trop haute',
   climb: 'La souris est montée sur la tête de Milo et attrape la pomme',
   party: 'Milo danse et la souris tourne, la pomme posée dans l’herbe',
@@ -60,10 +59,11 @@ const grass = 372;
 const miloWidth = 182;
 const mouseWidth = 142;
 const mouseScale = mouseWidth / 320;
+const miloScale = miloWidth / 320;
 const top = (width: number) => grass - (380 * width) / 320;
-function MiloAt({ x, children }: { x: number; children: ReactNode }) {
+function MiloAt({ x, groups, children }: { x: number; groups?: Group[]; children: ReactNode }) {
   return (
-    <At x={x} y={top(miloWidth)} width={miloWidth}>
+    <At x={x} y={top(miloWidth)} width={miloWidth} groups={groups}>
       {children}
     </At>
   );
@@ -90,9 +90,16 @@ function MouseAt({
     </g>
   );
 }
-// One unit of the scene, in the mouse's own units: the keyframes count in scene units and
-// multiply by `--u`, which is 1px for what is drawn in the scene itself (her shadow).
+// One unit of the scene, in the figure's own units: the keyframes count in scene units and
+// multiply by `--u`, which is 1px for what is drawn in the scene itself (a shadow).
 const mouseUnit = { '--u': `${(1 / mouseScale).toFixed(3)}px` } as CSSProperties;
+const miloUnit = { '--u': `${(1 / miloScale).toFixed(3)}px` } as CSSProperties;
+// A walk or a run that really crosses the picture: how far it comes in `seconds`, at the
+// speed the feet push the grass back, so that they do not slip.
+function travel(who: 'milo' | 'mouse', gait: 'walk' | 'run', seconds: number) {
+  const distance = groundSpeed(who, gait) * (who === 'milo' ? miloScale : mouseScale) * seconds;
+  return { '--travel': distance.toFixed(0), '--travel-seconds': `${seconds}s` } as CSSProperties;
+}
 function StandingMilo(props: Parameters<typeof Milo>[0]) {
   return (
     <svg x="0" y="34" width="320" height="350" viewBox="0 0 320 350" overflow="visible">
@@ -116,8 +123,6 @@ function Shadow({ x, className }: { x: number; className?: string }) {
 // her feet push the grass back, takes off where the run ends, dives at the apple, passes
 // under it and lands flat on her nose and her toes, where she stays, seeing stars.
 const dashStart = 337;
-const runSeconds = 2.3;
-const runIn = runSpeed('mouse') * mouseScale * runSeconds;
 const dashToes = sideTips('mouse');
 const dashTurn =
   180 -
@@ -127,9 +132,9 @@ const dashFeet = dashStart + dashToes.toes.x * mouseScale;
 function Dash({ line }: { line: number }) {
   if (line === 0)
     return (
-      <g style={{ '--run-in': runIn.toFixed(0), '--run-seconds': `${runSeconds}s` } as CSSProperties}>
-        <Shadow x={dashFeet + 5} className="story-run-in" />
-        <MouseAt x={dashStart} groups={[{ className: 'story-run-in', style: mouseUnit }]}>
+      <g style={travel('mouse', 'run', 2.3)}>
+        <Shadow x={dashFeet + 5} className="story-travel" />
+        <MouseAt x={dashStart} groups={[{ className: 'story-travel', style: mouseUnit }]}>
           <SideFigure who="mouse" pose="run" />
         </MouseAt>
       </g>
@@ -261,11 +266,6 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
         </MouseAt>
       </>
     ),
-    walk: (
-      <MouseAt x={390}>
-        <MoveFigure who="mouse" move="walk" />
-      </MouseAt>
-    ),
     // She crouches, leaps far above her own height with her arms up, and still comes
     // down without the apple.
     'mouse-jump': (
@@ -291,12 +291,16 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
     milo: (
       <>
         <MouseAt x={197}>
-          <StandingMouse arms={line === 2 ? 'cheer' : 'down'} eyes={line === 2 ? 'happy' : 'open'} />
+          <StandingMouse arms={line === 3 ? 'cheer' : 'down'} eyes={line === 3 ? 'happy' : 'open'} />
         </MouseAt>
-        {line === 0 ? (
-          <MiloAt x={430}>
-            <MoveFigure who="milo" move="walk" />
-          </MiloAt>
+        {/* He walks in from the right for as long as « Milo arrive. » and « Je marche ! »
+            take, a little over so that he never treads on the spot, and stops to talk. */}
+        {line < 2 ? (
+          <g style={travel('milo', 'walk', 3.75)}>
+            <MiloAt x={380} groups={[{ className: 'story-travel', style: miloUnit }]}>
+              <SideFigure who="milo" pose="walk" />
+            </MiloAt>
+          </g>
         ) : (
           <MiloAt x={380}>
             <StandingMilo waving happy />
