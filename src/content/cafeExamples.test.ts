@@ -34,9 +34,8 @@ describe('the café’s example cards', () => {
     );
     expect(first.intro.find.at(-1)?.kind).toBe('show');
     expect(first.intro.give.map(example => example.kind)).toEqual(['give']);
-    // Chapter 2: « J’ai… », « Je voudrais… », both together as the level says them;
-    // then milk and cheese.
-    expect(second.intro.find.map(example => example.kind)).toEqual(['have', 'want', 'have-want']);
+    // Chapter 2: « J’ai… », « Je voudrais… »; then milk and cheese.
+    expect(second.intro.find.map(example => example.kind)).toEqual(['have', 'want']);
     expect(second.intro.give.map(example => [example.kind, example.food])).toEqual([
       ['food', 'milk'],
       ['food', 'cheese'],
@@ -56,17 +55,17 @@ describe('the café’s example cards', () => {
     }
   });
 
-  it('go through the whole chapter again from level 3', () => {
-    const kinds = (list: CafeExample[]) => new Set(list.map(example => example.kind));
-    expect(kinds(cafeExamples['bonjour-milo'].review)).toEqual(new Set(['show', 'give']));
-    expect(foodsOf(cafeExamples['bonjour-milo'].review)).toEqual(new Set(weekOneFoods));
-    expect(kinds(cafeExamples['jai-faim'].review)).toEqual(new Set(['have-want', 'food', 'have-give']));
-    expect(cafeExamples['je-voudrais'].review.map(example => 'scene' in example && example.scene)).toEqual([
-      'hungry',
-      'thirsty',
-      'eating',
-      'drinking',
-    ]);
+  it('go through levels 1 and 2 again from level 3', () => {
+    for (const { intro, review } of Object.values(cafeExamples))
+      expect(review).toEqual([...intro.find, ...intro.give]);
+  });
+
+  it('show each phrase once, each with a food of its own', () => {
+    const phrases = all.filter(example => ['show', 'give', 'have', 'want'].includes(example.kind));
+    const once = new Map(phrases.map(example => [example.kind, example.food]));
+    expect([...once.keys()].sort()).toEqual(['give', 'have', 'show', 'want']);
+    for (const example of phrases) expect(example.food).toBe(once.get(example.kind));
+    expect(new Set(once.values()).size).toBe(4);
   });
 
   it('give every card of a level its own key', () => {

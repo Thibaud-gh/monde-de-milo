@@ -196,9 +196,10 @@ Simulator and local browser observations from development review are preserved; 
 
 ## Example cards before each café level — 5 December 2026
 
-- In headless Chrome on the local server, each café game's levels 1 and 2 opened on their cards (5, 1; 3, 2; 2, 2), each card said its line and enabled *Suivant* once it had been heard, and *On joue !* opened the level at its first turn. Each level 3 opened straight on its game; its *Exemples* button showed the chapter's cards over the game, and *On reprend !* went back to the same turn.
-- The 19 pictures checked frozen at seven moments, start to end: the finger reaches the food before it lifts or moves, the cloth covers the food until Milo says « J’ai… », the bubble opens before the food reaches his paw. With animations off each picture shows its last pose.
+- In headless Chrome on the local server, each café game's levels 1 and 2 opened on their cards (5, 1; 2, 2; 2, 2), each card said its line and enabled *Suivant* once it had been heard, and *On joue !* opened the level at its first turn. Each level 3 opened straight on its game; its *Exemples* button showed the chapter's cards over the game, and *On reprend !* went back to the same turn.
+- The pictures checked frozen at seven moments, start to end: the finger reaches the food before it lifts or moves, the cloth covers the food until Milo says « J’ai… », the bubble opens before the food reaches his paw. With animations off each picture shows its last pose.
 - The garden's two games, whose examples now use the same screen, played their cards as before.
+- Changed the same day at the parent's request: one card per phrase, each with its own food, and no combined card. Checked again frozen at seven moments and through each level in headless Chrome.
 - Not played on the iPad, not played by Éva, nothing heard.
 
 ## Garden chapter 2's story, « Sur mon nez ! » — 5 December 2026
@@ -206,4 +207,3 @@ Simulator and local browser observations from development review are preserved; 
 - Played in real time in headless Chrome with its voices, a frame every 300 ms: each page's movement ends before the next line (the ladybird lands before Milo names the part, the mouse stops walking before Milo asks her, the ladybird is on the flower before « Merci ! »). No console error. Each page was also checked frozen at its end, mid-flight, and with animations off.
 - Two fixes after watching it: the « ? » beside the part Milo checks stands off his body, where it can be read, and the mouse keeps her hands up while the ladybird sits on them.
 - 15 new clips; 137 tests pass, including that every line is recorded in its speaker's voice. **« Ma main ? Non. » has not been judged by ear.** Not played on the iPad, not played by Éva.
-
