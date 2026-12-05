@@ -16,17 +16,16 @@ import { FoodArt, Milo } from './Art';
 import { ExampleCards } from './ExampleCards';
 import { ServiceArt } from './ServiceArt';
 
-// The café's example cards (see content/cafeExamples.ts for what each one shows). Every
-// picture is drawn in its last pose and animated from its first, so that without
-// animation it still shows what the line means: the food lifted, in Milo's paw, under no
-// cloth, in his bubble.
+// The café's example cards (see content/cafeExamples.ts for what each one shows). Only
+// « Donne-moi » moves; it is drawn in its last pose and animated from its first, so that
+// without animation the food is simply in Milo's paw.
 
 type Spot = { x: number; y: number; size: number };
-// Milo stands behind the counter with his paws held out, as in chapter 2's game: the
-// left one holds what he has, the right one takes what she gives him.
+// Milo stands behind the counter with his paws held out, as in chapter 2's game; what he
+// has, or is given, is in his right paw.
 const counter: Spot = { x: 380, y: 228, size: 106 };
 const named: Spot = { x: 362, y: 208, size: 132 };
-const held: Spot = { x: 48, y: 176, size: 84 };
+const held: Spot = { x: 252, y: 172, size: 96 };
 const given: Spot = { x: 250, y: 176, size: 84 };
 const thought: Spot = { x: 374, y: 74, size: 82 };
 
@@ -49,7 +48,7 @@ function Finger({
 }: {
   x: number;
   y: number;
-  className: string;
+  className?: string;
   style?: CSSProperties;
 }) {
   return (
@@ -63,30 +62,6 @@ function Finger({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-      </svg>
-    </g>
-  );
-}
-
-// The cloth of chapter 2's game, over the paw: it lifts off once Milo says « J’ai… ».
-function Cloth({ delay }: { delay: number }) {
-  const { x, y, size } = held;
-  return (
-    <g className="cx-cloth" style={{ '--cx-delay': `${delay}s` } as CSSProperties}>
-      <svg
-        x={x - size / 2 - 6}
-        y={y - size / 2 - 6}
-        width={size + 12}
-        height={size + 12}
-        viewBox="0 0 100 100"
-      >
-        <path
-          d="M16 28Q50 0 84 28L96 83 75 75 60 92 43 77 24 89 5 78Z"
-          fill="#E4F0ED"
-          stroke="#6D929D"
-          strokeWidth="3"
-        />
-        <path d="m24 30-8 45m34-54-5 55m27-44 12 43" stroke="#A9C8D0" strokeWidth="3" />
       </svg>
     </g>
   );
@@ -110,12 +85,9 @@ function Given({ food, delay }: { food: Food; delay: number }) {
 }
 
 // A thought bubble above his head, with the food in it.
-function Bubble({ food, delay }: { food: Food; delay: number }) {
+function Bubble({ food }: { food: Food }) {
   return (
-    <g
-      className="cx-bubble"
-      style={{ '--cx-delay': `${delay}s`, transformOrigin: '262px 104px' } as CSSProperties}
-    >
+    <g>
       <g fill="#fffdf6" stroke="#9db2c1" strokeWidth="3">
         <circle cx="236" cy="112" r="7" />
         <circle cx="258" cy="94" r="11" />
@@ -133,11 +105,11 @@ function CafeCard({ example }: { example: CafeExample }) {
       props = <Food food={example.food} at={named} className="cx-named" />;
       break;
     case 'show':
+      // A finger, hers, points at the food on the counter.
       props = (
         <>
-          <ellipse className="cx-halo" cx={counter.x} cy={counter.y - 24} rx="58" ry="54" fill="#F8D767" />
-          <Food food={example.food} at={counter} className="cx-lift" />
-          <Finger x={counter.x} y={counter.y + 8} className="cx-tap" />
+          <Food food={example.food} at={counter} />
+          <Finger x={counter.x - 4} y={counter.y + 40} />
         </>
       );
       break;
@@ -145,20 +117,10 @@ function CafeCard({ example }: { example: CafeExample }) {
       props = <Given food={example.food} delay={0.4} />;
       break;
     case 'have':
-      props = (
-        <>
-          <Food food={example.food} at={held} />
-          <Cloth delay={0.8} />
-        </>
-      );
+      props = <Food food={example.food} at={held} />;
       break;
     case 'want':
-      props = (
-        <>
-          <Bubble food={example.food} delay={0.6} />
-          <Given food={example.food} delay={2.4} />
-        </>
-      );
+      props = <Bubble food={example.food} />;
       break;
     case 'scene':
       return <SceneCard {...example} />;

@@ -5,13 +5,11 @@ import { foods, type ActivityId, type Food } from './week1';
 // way the garden's games do. A card says a line the level itself uses, or names a new
 // food, and its picture shows what that line asks for:
 // - a food alone on the counter, named (« Une pomme. »);
-// - « Montre-moi… »: a finger taps the food on the counter, which lifts up, as when she
-//   touches it in the game;
+// - « Montre-moi… »: a finger, hers, points at the food on the counter;
 // - « Donne-moi… »: the finger slides the food from the counter into Milo's paw, as when
-//   she drags it to him;
-// - « J’ai… »: the cloth that hides what Milo holds in the game lifts off his paw;
-// - « Je voudrais… »: the food appears in a thought bubble, then slides into his paw,
-//   since she gives him what he would like;
+//   she drags it to him (the only card that moves, with the foods' gentle beat);
+// - « J’ai… »: Milo with the food in his paw;
+// - « Je voudrais… »: Milo with the food in a thought bubble;
 // - Chapter 3's scenes: the picture the level shows (« J’ai faim. », « Je mange. »); when
 //   he is hungry or thirsty, something to eat or drink slides to him, as she will do.
 // All of these lines are already recorded in Milo's voice.
@@ -108,13 +106,13 @@ export function exampleLabel(example: CafeExample) {
     case 'food':
       return foods[example.food].label;
     case 'show':
-      return `Un doigt touche ${the(example.food)}, qui se soulève`;
+      return `Un doigt montre ${the(example.food)}`;
     case 'give':
       return `Un doigt glisse ${the(example.food)} jusqu’à Milo`;
     case 'have':
-      return `Le tissu se soulève : Milo a ${the(example.food)} dans la patte`;
+      return `Milo a ${the(example.food)} dans la patte`;
     case 'want':
-      return `Milo pense à ${the(example.food)}, puis il l’a dans la patte`;
+      return `Milo pense à ${the(example.food)}`;
     case 'scene':
       return sceneLabels[example.scene];
   }
