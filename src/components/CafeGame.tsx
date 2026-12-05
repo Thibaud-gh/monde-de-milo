@@ -17,7 +17,7 @@ import { activityKey, checkpoint, listeningResetId, stageNumber } from '../lib/p
 import { useActivitySession } from '../lib/useActivitySession';
 import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
 import { narrationFor } from '../content/narration';
 import { FoodArt, Milo } from './Art';
@@ -35,6 +35,13 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     saved?.trials.every(t => t.cafe) ? (saved.trials as CafeTrial[]) : makeCafeTrials(activity),
   );
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
+  useHeldAudio([
+    ...trials.flatMap(t => [
+      cafeClip(t),
+      ...(t.cafe.kind === 'contrast' ? [cafeHavePairClip(t.cafe.held, t.food)] : []),
+    ]),
+    ...['s2-fini', 'merci', 'bravo', 'encore'].map(id => narrationFor(id).audio),
+  ]);
   const [player] = useState(() => new Audio());
   const contentId = activityKey(1, activity, 'understanding');
   const complete = index >= trials.length;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { describe } from '../content/garden';
+import { describe, speakingMoves } from '../content/garden';
 import { narrationFor } from '../content/narration';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { useCafeAccount, useCafeChannel } from '../lib/liveCafe';
 import {
   advanceMoves,
@@ -39,6 +39,10 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
   const [player] = useState(() => new Audio());
+  useHeldAudio([
+    ...speakingMoves.flatMap(move => [`garden-yes-${move}`, `garden-look-${move}`, `narrator-milo-${move}`]),
+    ...['narrator-what', 'narrator-your-turn', 'narrator-milo-starter'],
+  ]);
   const parentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const startedAt = useRef<number | undefined>(undefined);
   const lastLine = useRef<string | undefined>(undefined);

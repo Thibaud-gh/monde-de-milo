@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { storyForLearner } from '../content/week1';
 import { record, getStore, useProgress } from '../lib/store';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { StoryScene } from './Art';
 import { Icon } from './Icon';
 export function Story({ onHome }: { onHome: () => void }) {
   const name = useProgress().learnerName || 'Éva';
   const [story] = useState(() => storyForLearner(name));
+  useHeldAudio(story.pages.map(each => each.audio));
   const [page, setPage] = useState(0);
   const [autoplay, setAutoplay] = useState(false);
   const [playing, setPlaying] = useState(false);

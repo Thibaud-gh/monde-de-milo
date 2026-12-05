@@ -11,7 +11,7 @@ import {
 } from '../content/session3';
 import { foods, type ActivityId, type Food } from '../content/week1';
 import { narrationFor } from '../content/narration';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
 import { activityKey, listeningResetId, serviceCheckpoint } from '../lib/progression';
 import { useActivitySession } from '../lib/useActivitySession';
@@ -27,6 +27,13 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
     return { saved: serviceCheckpoint(events, activity), resetId: listeningResetId(events, 2) };
   });
   const [turns] = useState(() => saved?.trials ?? makeServiceTurns(activity));
+  useHeldAudio([
+    ...turns.flatMap(t => [
+      `s3-${t.scene}`,
+      ...(t.kind === 'combined' ? [serviceRequestClip(t.request)] : []),
+    ]),
+    ...['encore', 'bravo', 's3-drinking', 's3-eating'],
+  ]);
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
   const [player] = useState(() => new Audio());
   const [ready, setReady] = useState(false);

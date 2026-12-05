@@ -85,12 +85,12 @@ describe('clips kept in memory', () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:clip');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const audio = await import('./audio');
-    audio.preloadAudio([id]);
+    const release = audio.holdAudio([id]);
     await vi.waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
-    return { audio, fetched };
+    return { audio, fetched, release };
   }
   afterEach(() => vi.restoreAllMocks());
-  it('plays a preloaded clip from memory instead of fetching it again', async () => {
+  it('plays a held clip from memory instead of fetching it again', async () => {
     const { audio, fetched } = await preloaded('show-apple');
     expect(fetched[0]).toContain('show-apple.mp3');
     audio.playAudio('show-apple', 'Apple');
@@ -110,5 +110,23 @@ describe('clips kept in memory', () => {
     expect(failed).not.toHaveBeenCalled();
     first.onplaying?.();
     expect(ready).toHaveBeenCalledTimes(1);
+  });
+  it('lets a clip go a little after its screen closes, unless another screen holds it', async () => {
+    const { audio, release } = await preloaded('show-apple');
+    vi.useFakeTimers();
+    const releaseOther = audio.holdAudio(['show-apple']);
+    release();
+    vi.advanceTimersByTime(30_000);
+    audio.playAudio('show-apple', 'Apple');
+    expect(instances[0].src).toBe('blob:clip');
+    releaseOther();
+    vi.advanceTimersByTime(29_000);
+    audio.playAudio('show-apple', 'Apple');
+    expect(instances[1].src).toBe('blob:clip');
+    audio.stopAudio();
+    vi.advanceTimersByTime(1_000);
+    audio.playAudio('show-apple', 'Apple');
+    expect(instances[2].src).toContain('show-apple.mp3');
+    vi.useRealTimers();
   });
 });

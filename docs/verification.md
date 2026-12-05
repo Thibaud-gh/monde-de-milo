@@ -175,8 +175,8 @@ Simulator and local browser observations from development review are preserved; 
 
 ## Voice clips kept in memory — 5 December 2026
 
-- A recording used to be fetched only when its line was played, so each line started late, most of all on the website. Now every clip is fetched into memory a moment after the app opens, three at a time, and a story asks for its own lines first. A line plays from memory when its clip is there, and from the file otherwise; if the copy in memory will not play, the file is played instead.
-- In Chrome on the local server, all 276 clips were in memory a few seconds after opening, every one of them played from memory, and a clip played from memory to its end. The website now loads about 9 MB of voices in the background on each visit; after the first visit the browser mostly checks its cached copies instead of downloading them again.
-- Two new tests: a preloaded clip plays from memory, and a copy that will not play falls back to the file.
+- A recording used to be fetched only when its line was played, so each line started late, most of all on the website. Now each game or story loads the clips it can play when it opens, three at a time, and lets them go 30 seconds after it closes unless another open screen still uses them. A line plays from memory when its clip is there, and from the file otherwise; if the copy in memory will not play, the file is played instead.
+- In Chrome on the local server: the home screen fetched only its greeting; the garden story fetched its 22 lines (the first one also from the file, since it starts before its copy arrives); level 1 of the garden listening game fetched only its moves and « encore ».
+- Three new tests: a held clip plays from memory, a copy that will not play falls back to the file, and a clip is let go only after the last screen holding it has closed.
 - The delay was not measured, before or after. Installed on the iPad, not heard there.
 
