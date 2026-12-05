@@ -102,14 +102,15 @@ export const chapters: ChapterContent[] = [
     subtitle: 'La tête, le nez, la main…',
     available: true,
     picture: 'body',
-    // Its speaking game (« Qu’est-ce que c’est ? ») and its story are still to come.
-    summary: '1 jeu',
-    welcome: 'Un jeu pour commencer',
+    // Its speaking game (« Qu’est-ce que c’est ? ») is still to come.
+    summary: '1 jeu · 1 histoire',
+    welcome: 'Un jeu et une histoire',
     listening: {
       title: 'Où est mon nez ?',
       description: 'Écoute Milo et la souris. Montre la tête, la main, le pied…',
       stageTitles: partTitles,
     },
+    story: { title: 'Sur mon nez !', teaser: 'Une coccinelle se pose sur Milo…' },
   },
   {
     id: 'jacques',

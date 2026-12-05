@@ -5926,3 +5926,136 @@ tbody tr:last-child td {
     animation: none;
   }
 }
+
+/* ---------- Garden chapter 2's story, « Sur mon nez ! » ----------
+   The ladybird is drawn where it lands; a flight starts it where it was and brings it
+   home in an arc, once, so that without animation it simply sits where it has landed.
+   Across at a steady speed, up and down on its own curve, as the mouse's dive is. */
+.bug-x {
+  animation: bug-x var(--bug-seconds, 0.8s) linear var(--bug-delay, 0s) both;
+}
+.bug-y {
+  animation: bug-y var(--bug-seconds, 0.8s) var(--bug-delay, 0s) both;
+}
+@keyframes bug-x {
+  from {
+    transform: translateX(var(--bug-x));
+  }
+}
+@keyframes bug-y {
+  0% {
+    transform: translateY(var(--bug-y));
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(var(--bug-peak));
+    animation-timing-function: ease-in;
+  }
+}
+.bug-wiggle {
+  animation: bug-wiggle 0.5s ease-in-out infinite alternate;
+}
+@keyframes bug-wiggle {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+/* The ring around the part Milo names: it comes once the ladybird is there, and beats. */
+.story-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    story-ring-in 0.25s var(--ring-delay, 0s) both,
+    body-beat 1.5s ease-in-out var(--ring-delay, 0s) infinite;
+}
+@keyframes story-ring-in {
+  from {
+    opacity: 0;
+  }
+}
+.story-giggle {
+  animation: story-giggle 0.36s ease-in-out 0.9s 6 alternate;
+}
+@keyframes story-giggle {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+/* « Atchoum ! »: he rears back, then his whole body jerks forward and down. */
+.story-sneeze {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: story-sneeze 0.7s both;
+}
+@keyframes story-sneeze {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.97, 1.06);
+  }
+  48% {
+    transform: scale(1.07, 0.9);
+  }
+  70% {
+    transform: scale(0.99, 1.03);
+  }
+}
+.story-puff {
+  animation: story-puff 0.7s both;
+}
+@keyframes story-puff {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* « Milo tombe. »: a wobble back, then over onto his side, where he stays. */
+.story-topple {
+  transform: rotate(90deg);
+  animation: story-topple 1.2s both;
+}
+@keyframes story-topple {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  22% {
+    transform: rotate(-7deg);
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: rotate(94deg);
+    animation-timing-function: ease-out;
+  }
+  90% {
+    transform: rotate(86deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bug-x,
+  .bug-y,
+  .bug-wiggle,
+  .story-ring,
+  .story-giggle,
+  .story-sneeze,
+  .story-puff,
+  .story-topple {
+    animation: none;
+  }
+  .story-puff {
+    opacity: 0;
+  }
+}
