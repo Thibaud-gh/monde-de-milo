@@ -168,8 +168,15 @@ Simulator and local browser observations from development review are preserved; 
 
 ## Milo stops when he arrives — 5 December 2026
 
-- On the iPad Milo went on stepping on the spot after his walk, because the next line starts later there than on a computer. The standing pose now comes when the walk itself ends, and the walk is shorter than the two lines spoken over it; the mouse's run hands over to her dive in the same way.
+- On the website Milo went on stepping on the spot after his walk, because each recording was fetched only when it was played, so the next line started late. The standing pose now comes when the walk itself ends, and the walk is shorter than the two lines spoken over it; the mouse's run hands over to her dive in the same way.
 - Played in real time in headless Chrome: he walks for 3.2 s, stands facing us, and waves when he speaks. Her dive still starts from where her run ends.
 - The README has a new section, « Animating a story: what made it work », with what these rounds taught.
 - Not seen on the iPad yet.
+
+## Voice clips kept in memory — 5 December 2026
+
+- A recording used to be fetched only when its line was played, so each line started late, most of all on the website. Now every clip is fetched into memory a moment after the app opens, three at a time, and a story asks for its own lines first. A line plays from memory when its clip is there, and from the file otherwise; if the copy in memory will not play, the file is played instead.
+- In Chrome on the local server, all 276 clips were in memory a few seconds after opening, every one of them played from memory, and a clip played from memory to its end. The website now loads about 9 MB of voices in the background on each visit; after the first visit the browser mostly checks its cached copies instead of downloading them again.
+- Two new tests: a preloaded clip plays from memory, and a copy that will not play falls back to the file.
+- The delay was not measured, before or after. Installed on the iPad, not heard there.
 
