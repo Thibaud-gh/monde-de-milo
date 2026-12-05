@@ -187,3 +187,10 @@ Simulator and local browser observations from development review are preserved; 
 - In Chrome, the apple story's first line played through the audio element (its clip was still loading) and the rest through Web Audio, each ending at its exact length, with the next line 352 ms later.
 - Three new tests: a held clip plays at once and reports its end, a new line stops the previous one, and the audio element is used until Web Audio is unlocked.
 - Kept in a commit of its own so it can be reverted. Installed on the iPad, not heard there.
+
+## Garden chapter 2's listening game, « Où est mon nez ? » — 5 December 2026
+
+- Played through its three stages in Chrome on the local server, with a wrong answer, the examples and their review: the right cards, the saved turns and answers (`corps:understanding:*`), the unlocking of each stage. Chapter 1's game, which now shares the same screen, was played one turn and stores its answers as before.
+- 30 new clips (15 Milo, 15 mouse), each fetched and played without an audio warning. Whisper agreed with all of them except the hand lines (see the voice notes): **« ma main » has not been judged by ear.**
+- 127 tests pass. Not played on the iPad, not played by Éva.
+

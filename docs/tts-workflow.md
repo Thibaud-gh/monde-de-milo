@@ -57,3 +57,9 @@ The rebuilt speaking game, *À toi de servir !*, has Milo ask a question before 
 - 47 narrator lines (`scripts/narrator-corpus.json`): the garden's orders and sentences for Milo and the mouse, « Que fait Milo ? », « À toi de parler ! », the starter « Milo… », two story lines, and her own copies of every hint in the café speaking games. Milo keeps his clips for what he says in character.
 - 15 new Milo lines (`scripts/garden-corpus.json`) and 8 new mouse lines (`scripts/garden-mouse-corpus.json`, through `scripts/mouse-voice.py`). `phrases.json` now has 179 clip IDs.
 - One CPU batch with two threads, without stopping the live assistant. Before the voice was chosen, speech recognition (Whisper small, run on the Mac) was used to catch cut or wrong words in the three samples; the chosen voice's lines all came back as written.
+
+## Garden chapter 2, « Où est mon nez ? » — 5 December 2026
+
+- 15 Milo lines (`scripts/body-corpus.json`) and the same 15 in the mouse's voice (`scripts/body-mouse-corpus.json`, through `scripts/mouse-voice.py`): « Où est… ? », « C’est… ! » and « Oui ! C’est… ! » for *ma tête, ma main, mon pied, mon nez, mon ventre*. One CPU batch, without stopping the live assistant; Milo's approved reference at seed 42, the mouse's at seed 314.
+- **« ma main » may be heard as « maman ».** Whisper small wrote « maman » for five of the six hand lines. Second takes (seed 101) of those six did no better by its measure (it found « maman » the likelier wording in all twelve takes), so the first takes are installed and the second are kept with the raw audio. Whisper is not a good judge here: on the Mac's own French voices it told the two apart for one voice only. **The parent has to judge these six lines by ear.**
+

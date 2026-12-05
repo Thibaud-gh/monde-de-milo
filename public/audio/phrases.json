@@ -187,5 +187,20 @@
   "garden-say-fall": "Je tombe !",
   "garden-yes-walk": "Oui ! Je marche !",
   "garden-yes-fall": "Oui ! Je tombe !",
-  "garden-story-want-apple": "Tu veux la pomme ?"
+  "garden-story-want-apple": "Tu veux la pomme ?",
+  "body-ask-head": "Où est ma tête ?",
+  "body-ask-hand": "Où est ma main ?",
+  "body-ask-foot": "Où est mon pied ?",
+  "body-ask-nose": "Où est mon nez ?",
+  "body-ask-belly": "Où est mon ventre ?",
+  "body-show-head": "C’est ma tête !",
+  "body-show-hand": "C’est ma main !",
+  "body-show-foot": "C’est mon pied !",
+  "body-show-nose": "C’est mon nez !",
+  "body-show-belly": "C’est mon ventre !",
+  "body-yes-head": "Oui ! C’est ma tête !",
+  "body-yes-hand": "Oui ! C’est ma main !",
+  "body-yes-foot": "Oui ! C’est mon pied !",
+  "body-yes-nose": "Oui ! C’est mon nez !",
+  "body-yes-belly": "Oui ! C’est mon ventre !"
 }
