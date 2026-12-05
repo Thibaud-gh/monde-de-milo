@@ -152,7 +152,7 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
 - Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
 - Local progress with optional duplicate-safe cloud sync.
-- Locally bundled Delius and Nunito fonts, 179 offline Milo voice MP3s, 47 narrator lines, 17 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
+- Locally bundled Delius and Nunito fonts, 204 offline Milo voice MP3s, 54 narrator lines, 45 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
 
 The web build is currently a browser app, not an offline-installable PWA: native iOS bundles its content for offline use. A service worker and web install manifest can be added separately. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
@@ -169,7 +169,7 @@ The web build is currently a browser app, not an offline-installable PWA: native
 
 The current audio uses the parent-selected synthetic **Milo - On compte** voice with VoxCPM2. The supplied `~/bin/milo` helper sends text to the parent’s generation machine and copies a WAV back. No model or GPU is needed on the Mac for generation. Its private connection instructions are saved locally.
 
-The catalog now holds 179 Milo clips, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
+The catalog now holds 204 Milo clips, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
 
 `public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript.
 
