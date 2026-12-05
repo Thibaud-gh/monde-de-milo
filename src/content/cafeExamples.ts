@@ -5,9 +5,9 @@ import { foods, type ActivityId, type Food } from './week1';
 // way the garden's games do. A card says a line the level itself uses, or names a new
 // food, and its picture shows what that line asks for:
 // - a food alone on the counter, named (« Une pomme. »);
-// - « Montre-moi… »: a finger, hers, points at the food on the counter;
+// - « Montre-moi… »: a finger, hers, keeps pointing at the food on the counter, in a loop;
 // - « Donne-moi… »: the finger slides the food from the counter into Milo's paw, as when
-//   she drags it to him (the only card that moves, with the foods' gentle beat);
+//   she drags it to him, again and again;
 // - « J’ai… »: Milo with the food in his paw;
 // - « Je voudrais… »: Milo with the food in a thought bubble;
 // - Chapter 3's scenes: the picture the level shows (« J’ai faim. », « Je mange. »); when
