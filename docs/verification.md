@@ -180,3 +180,10 @@ Simulator and local browser observations from development review are preserved; 
 - Three new tests: a held clip plays from memory, a copy that will not play falls back to the file, and a clip is let go only after the last screen holding it has closed.
 - The delay was not measured, before or after. Installed on the iPad, not heard there.
 
+## Voices through Web Audio — 5 December 2026
+
+- Measured in the Mac's WebKit, the engine of the iPad app, with the clips served the way the app serves them: the audio element started a line about 100 ms after it was asked to, from memory or from the file alike, and reported its end 340–420 ms after the sound stopped. With the next line's 350 ms pause, that made about 0.85 s of silence between lines, against about 0.4 s in Chrome. Web Audio in the same WebKit reported the end within 2 ms, with about 20 ms of output latency.
+- Voices now play through Web Audio once a first tap has unlocked it, from the decoded clips a screen holds. A clip not loaded yet, or one that will not decode, plays through the audio element as before. On the iPad the voices are set to play even in silent mode, as the audio element did; this also applies to the menu music.
+- In Chrome, the apple story's first line played through the audio element (its clip was still loading) and the rest through Web Audio, each ending at its exact length, with the next line 352 ms later.
+- Three new tests: a held clip plays at once and reports its end, a new line stops the previous one, and the audio element is used until Web Audio is unlocked.
+- Kept in a commit of its own so it can be reverted. Installed on the iPad, not heard there.

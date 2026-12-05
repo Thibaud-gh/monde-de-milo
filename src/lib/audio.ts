@@ -4,7 +4,36 @@ import catalog from '../../public/audio/catalog.json';
 const clips: Record<string, { file: string; signature: string; contentHash?: string }> = catalog.clips;
 // Play prepared voice clips only. Missing audio never falls back to system TTS.
 let current: HTMLAudioElement | null = null;
+let currentSource: AudioBufferSourceNode | null = null;
 let generation = 0;
+
+// Voices play through Web Audio when they can: in WebKit (the iPad) the audio element
+// takes about 0.1 s to start and reports the end about 0.4 s late, which left long
+// silences between lines. Web Audio starts at once and ends on time. The audio element
+// stays as the fallback, until a first tap has unlocked Web Audio or when a clip will
+// not decode.
+let voiceContext: AudioContext | null | undefined;
+function voice() {
+  if (voiceContext === undefined) {
+    try {
+      voiceContext = typeof AudioContext === 'function' ? new AudioContext() : null;
+    } catch {
+      voiceContext = null;
+    }
+  }
+  return voiceContext;
+}
+function unlockVoice() {
+  // On the iPad, play voices even in silent mode, as the audio element does.
+  const session = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+  const context = voice();
+  if (context && context.state !== 'running') void context.resume().catch(() => {});
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', unlockVoice, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockVoice, true);
+}
 
 function clipUrl(id: string) {
   const clip = clips[id];
@@ -14,7 +43,8 @@ function clipUrl(id: string) {
 // A game or story keeps its own clips in memory while it is open, so a line starts
 // without waiting for the network (or, in the iPad app, for the file to be read).
 // When the last screen holding a clip closes, the clip is let go a little later.
-const inMemory = new Map<string, string>();
+// A decoded sound for Web Audio, or a blob URL for the audio element.
+const inMemory = new Map<string, AudioBuffer | string>();
 const loading = new Set<string>();
 const holders = new Map<string, number>();
 let queue: string[] = [];
@@ -35,8 +65,17 @@ function pump() {
         if (!response.ok) throw new Error(`${response.status}`);
         return response.arrayBuffer();
       })
-      .then(bytes => {
-        if (holders.get(id)) inMemory.set(id, URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })));
+      .then(async bytes => {
+        const asUrl = () => URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+        const context = voice();
+        let kept: AudioBuffer | string;
+        try {
+          kept = context ? await context.decodeAudioData(bytes.slice(0)) : asUrl();
+        } catch {
+          kept = asUrl();
+        }
+        if (holders.get(id)) inMemory.set(id, kept);
+        else if (typeof kept === 'string') URL.revokeObjectURL(kept);
       })
       .catch(() => {
         // Not fatal: playAudio falls back to the file itself.
@@ -49,15 +88,15 @@ function pump() {
   }
 }
 function forget(id: string) {
-  const url = inMemory.get(id);
-  if (!url || holders.get(id)) return;
+  const kept = inMemory.get(id);
+  if (!kept || holders.get(id)) return;
   // Never pull a clip from under the line that is playing it.
-  if (current?.src === url) {
+  if (current?.src === kept || currentSource?.buffer === kept) {
     setTimeout(() => forget(id), keepAfterClose);
     return;
   }
   inMemory.delete(id);
-  URL.revokeObjectURL(url);
+  if (typeof kept === 'string') URL.revokeObjectURL(kept);
 }
 // Keep these clips in memory until the returned function is called. They are fetched
 // ahead of clips other screens asked for earlier.
@@ -89,6 +128,15 @@ export function useHeldAudio(ids: readonly string[]) {
 export function stopAudio() {
   generation++;
   setMusicNarrating(false);
+  if (currentSource) {
+    currentSource.onended = null;
+    try {
+      currentSource.stop();
+    } catch {
+      /* Already stopped. */
+    }
+    currentSource = null;
+  }
   if (current) {
     current.pause();
     current.onended = null;
@@ -107,8 +155,30 @@ export function playAudio(
 ) {
   stopAudio();
   const token = generation;
+  const kept = inMemory.get(id);
+  const context = voice();
+  if (kept && typeof kept !== 'string' && context?.state === 'running') {
+    const source = context.createBufferSource();
+    source.buffer = kept;
+    source.connect(context.destination);
+    source.onended = () => {
+      if (token !== generation) return;
+      currentSource = null;
+      setMusicNarrating(false);
+      onEnd?.();
+    };
+    currentSource = source;
+    setMusicNarrating(true);
+    source.start();
+    queueMicrotask(() => {
+      if (token === generation) onStart?.();
+    });
+    return;
+  }
+  // Ask again for Web Audio, for the next line: an interrupted or locked context.
+  if (context && context.state !== 'running') void context.resume().catch(() => {});
   const audio = player ?? new Audio();
-  let fromMemory = inMemory.get(id);
+  let fromMemory = typeof kept === 'string' ? kept : undefined;
   current = audio;
   setMusicNarrating(true);
   audio.onended = () => {

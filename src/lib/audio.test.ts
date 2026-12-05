@@ -130,3 +130,85 @@ describe('clips kept in memory', () => {
     vi.useRealTimers();
   });
 });
+describe('voices through Web Audio', () => {
+  class FakeSource {
+    buffer: unknown = null;
+    onended: null | (() => void) = null;
+    connect = vi.fn();
+    start = vi.fn();
+    stop = vi.fn();
+  }
+  let sources: FakeSource[];
+  let state: 'suspended' | 'running';
+  const decoded = { duration: 1 };
+  beforeEach(() => {
+    sources = [];
+    state = 'running';
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        get state() {
+          return state;
+        }
+        destination = {};
+        resume = vi.fn(async () => {
+          state = 'running';
+        });
+        decodeAudioData = vi.fn(async () => decoded);
+        createBufferSource() {
+          const source = new FakeSource();
+          sources.push(source);
+          return source;
+        }
+      },
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })),
+    );
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:clip');
+  });
+  afterEach(() => vi.restoreAllMocks());
+  async function held(id: string) {
+    const audio = await import('./audio');
+    audio.holdAudio([id]);
+    await vi.waitFor(() => {
+      audio.playAudio(id, id);
+      audio.stopAudio();
+      expect(sources.length).toBeGreaterThan(0);
+    });
+    sources = [];
+    instances = [];
+    return audio;
+  }
+  it('plays a held clip at once and reports its end', async () => {
+    const audio = await held('show-apple');
+    const started = vi.fn();
+    const ended = vi.fn();
+    audio.playAudio('show-apple', 'Apple', ended, undefined, started);
+    expect(instances).toHaveLength(0);
+    expect(sources[0].buffer).toBe(decoded);
+    expect(sources[0].start).toHaveBeenCalled();
+    await Promise.resolve();
+    expect(started).toHaveBeenCalledTimes(1);
+    sources[0].onended?.();
+    expect(ended).toHaveBeenCalledTimes(1);
+  });
+  it('stops the line when another one starts', async () => {
+    const audio = await held('show-apple');
+    const firstEnded = vi.fn();
+    audio.playAudio('show-apple', 'Apple', firstEnded);
+    const first = sources[0];
+    audio.playAudio('show-apple', 'Apple again');
+    expect(first.stop).toHaveBeenCalled();
+    first.onended?.();
+    expect(firstEnded).not.toHaveBeenCalled();
+  });
+  it('uses the audio element until a tap has unlocked Web Audio', async () => {
+    const audio = await held('show-apple');
+    state = 'suspended';
+    audio.playAudio('show-apple', 'Apple');
+    expect(sources).toHaveLength(0);
+    expect(instances[0].src).toContain('show-apple.mp3');
+  });
+});
