@@ -31,7 +31,7 @@ The home screen has two places, each with its own scene and chapters, side by si
 
 Numbers are left for a later theme.
 
-**Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
+**Listening games** need only a touch response. Each has three stages on one card: Stages 1 and 2 are one-time introductions that resume if interrupted, and Stage 3 can be replayed. Each completed stage earns one star; a star shows participation, not mastery. At the end of Stage 1 or 2, *Étape suivante* opens the next stage directly, without going back to the chapter screen. The ↻ button on a chapter screen restarts that chapter’s listening game from Stage 1 after a confirmation.
 
 Every listening game opens Stages 1 and 2 with their new words as example cards, one at a time: the picture shows what the line means, Milo says it, she can hear it again and goes on. Each phrase has one card, with a food of its own, rather than a card for every food. Stage 3 brings nothing new and keeps an *Exemples* button that goes through Stages 1 and 2's cards again; the game waits underneath and says its line again afterwards. The café's cards are in `src/content/cafeExamples.ts` and only use lines Milo already says.
 

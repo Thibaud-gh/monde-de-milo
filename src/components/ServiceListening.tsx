@@ -19,15 +19,17 @@ import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
+import { LevelEndActions } from './LevelEndActions';
 import type { ReviewProps } from './CafeExamples';
 import { ServiceArt } from './ServiceArt';
 
 export function ServiceListening({
   activity,
   onHome,
+  onNext,
   onReview,
   reviewed = 0,
-}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
+}: { activity: ActivityId; onHome: () => void; onNext?: () => void } & Partial<ReviewProps>) {
   const [{ saved, resetId }] = useState(() => {
     const { events } = getStore();
     return { saved: serviceCheckpoint(events, activity), resetId: listeningResetId(events, 2) };
@@ -211,11 +213,9 @@ export function ServiceListening({
         <p>
           {activity === 'mission'
             ? 'Tu peux refaire le dernier service quand tu veux.'
-            : 'Une étoile de plus ! Retrouve la suite au chapitre.'}
+            : 'Une étoile de plus ! On continue ?'}
         </p>
-        <button className="primary" onClick={onHome}>
-          <Icon name="book" /> Au chapitre
-        </button>
+        <LevelEndActions onHome={onHome} onNext={onNext} />
       </main>
     );
   const actionScene =

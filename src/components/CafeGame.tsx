@@ -23,15 +23,17 @@ import { narrationFor } from '../content/narration';
 import { FoodArt, Milo } from './Art';
 import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
+import { LevelEndActions } from './LevelEndActions';
 
 const emptyChoices: CafeChoices = { held: null, given: null };
 
 export function CafeGame({
   activity,
   onHome,
+  onNext,
   onReview,
   reviewed = 0,
-}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
+}: { activity: ActivityId; onHome: () => void; onNext?: () => void } & Partial<ReviewProps>) {
   const [{ saved, resetId }] = useState(() => {
     const { events } = getStore();
     // A reset that syncs while this round is open must not inherit its progress.
@@ -234,11 +236,9 @@ export function CafeGame({
         <p>
           {activity === 'mission'
             ? 'Le café reste ouvert. Reviens quand tu veux !'
-            : 'Une étoile de plus ! La suite t’attend sur le même carré.'}
+            : 'Une étoile de plus ! On continue ?'}
         </p>
-        <button className="primary" onClick={onHome}>
-          <Icon name="book" /> Au chapitre
-        </button>
+        <LevelEndActions onHome={onHome} onNext={onNext} />
       </main>
     );
   return (
