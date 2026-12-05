@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { setMusicNarrating } from './menuMusic';
 import catalog from '../../public/audio/catalog.json';
 const clips: Record<string, { file: string; signature: string; contentHash?: string }> = catalog.clips;
@@ -10,20 +11,23 @@ function clipUrl(id: string) {
   return `${import.meta.env.BASE_URL}audio/${clip?.file ?? `${id}.mp3`}?v=${(clip?.contentHash ?? clip?.signature)?.slice(0, 12) ?? 'missing'}`;
 }
 
-// Clips are kept in memory once fetched, so a line starts without waiting for the
-// network (or, in the iPad app, for the file to be opened and read).
+// A game or story keeps its own clips in memory while it is open, so a line starts
+// without waiting for the network (or, in the iPad app, for the file to be read).
+// When the last screen holding a clip closes, the clip is let go a little later.
 const inMemory = new Map<string, string>();
 const loading = new Set<string>();
+const holders = new Map<string, number>();
 let queue: string[] = [];
 let active = 0;
 const atOnce = 3;
+const keepAfterClose = 30_000;
 function canPreload() {
   return typeof fetch === 'function' && typeof URL.createObjectURL === 'function';
 }
 function pump() {
   while (active < atOnce && queue.length) {
     const id = queue.shift()!;
-    if (inMemory.has(id) || loading.has(id)) continue;
+    if (inMemory.has(id) || loading.has(id) || !holders.get(id)) continue;
     active++;
     loading.add(id);
     fetch(clipUrl(id))
@@ -31,7 +35,9 @@ function pump() {
         if (!response.ok) throw new Error(`${response.status}`);
         return response.arrayBuffer();
       })
-      .then(bytes => inMemory.set(id, URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))))
+      .then(bytes => {
+        if (holders.get(id)) inMemory.set(id, URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })));
+      })
       .catch(() => {
         // Not fatal: playAudio falls back to the file itself.
       })
@@ -42,20 +48,42 @@ function pump() {
       });
   }
 }
-// Fetch these clips ahead of the ones already waiting: the screen that opens asks
-// for its own lines first.
-export function preloadAudio(ids: readonly string[]) {
-  if (!canPreload()) return;
-  const wanted = ids.filter(id => clips[id] && !inMemory.has(id) && !loading.has(id));
-  queue = [...new Set(wanted), ...queue.filter(id => !wanted.includes(id))];
-  pump();
+function forget(id: string) {
+  const url = inMemory.get(id);
+  if (!url || holders.get(id)) return;
+  // Never pull a clip from under the line that is playing it.
+  if (current?.src === url) {
+    setTimeout(() => forget(id), keepAfterClose);
+    return;
+  }
+  inMemory.delete(id);
+  URL.revokeObjectURL(url);
 }
-// Fetch every clip, behind anything a screen asked for.
-export function preloadAllAudio() {
-  if (!canPreload()) return;
-  const waiting = new Set(queue);
-  queue = [...queue, ...Object.keys(clips).filter(id => !inMemory.has(id) && !waiting.has(id))];
+// Keep these clips in memory until the returned function is called. They are fetched
+// ahead of clips other screens asked for earlier.
+export function holdAudio(ids: readonly string[]) {
+  const held = [...new Set(ids)].filter(id => clips[id]);
+  if (!canPreload()) return () => {};
+  for (const id of held) holders.set(id, (holders.get(id) ?? 0) + 1);
+  const wanted = held.filter(id => !inMemory.has(id) && !loading.has(id));
+  queue = [...wanted, ...queue.filter(id => !wanted.includes(id))];
   pump();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    for (const id of held) {
+      const left = (holders.get(id) ?? 1) - 1;
+      if (left > 0) holders.set(id, left);
+      else holders.delete(id);
+    }
+    setTimeout(() => held.forEach(forget), keepAfterClose);
+  };
+}
+// A screen's clips, held while it is open. Pass every clip the screen can play.
+export function useHeldAudio(ids: readonly string[]) {
+  const key = ids.join('\n');
+  useEffect(() => holdAudio(key ? key.split('\n') : []), [key]);
 }
 
 export function stopAudio() {

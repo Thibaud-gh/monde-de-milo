@@ -9,7 +9,7 @@ import { activityKey, checkpoint, listeningResetId, stageNumber } from '../lib/p
 import { useActivitySession } from '../lib/useActivitySession';
 import { useFoodDrag } from '../lib/useFoodDrag';
 import { record, useProgress } from '../lib/store';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
 // Chapter 1's listening game. Its records keep the identifiers first stored on devices.
@@ -23,6 +23,12 @@ export function Game({ activity, onHome }: { activity: ActivityId; onHome: () =>
     resetId: listeningResetId(profile.events, chapter),
   }));
   const [trials] = useState(() => saved?.trials ?? makeTrials(activity));
+  useHeldAudio(
+    [
+      ...trials.map(t => `${t.action}-${t.food}`),
+      ...['showHint', 'giveHint', 'merci', 'bravo', 'encore', 'fini'],
+    ].map(id => narrationFor(id, name).audio),
+  );
   const [layout] = useState(() => foodLayout());
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
   const [hint, setHint] = useState(trials[0].guided);

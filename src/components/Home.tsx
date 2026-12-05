@@ -4,7 +4,7 @@ import { narrationFor } from '../content/narration';
 import { useProgress } from '../lib/store';
 import { learner } from '../content/learner';
 import { chapterNumber, chapters, themes, type ThemeId } from '../content/chapters';
-import { playAudio } from '../lib/audio';
+import { playAudio, useHeldAudio } from '../lib/audio';
 import { CafeScene } from './Art';
 import { ChapterArt, GardenScene, PlaceArt } from './ThemeArt';
 import { Icon } from './Icon';
@@ -41,6 +41,7 @@ export function Home({
   }
   const name = useProgress().learnerName || learner.firstName;
   const greeting = narrationFor('bonjour', name);
+  useHeldAudio([greeting.audio]);
   return (
     <main className="home child-screen">
       <header className="home-header">

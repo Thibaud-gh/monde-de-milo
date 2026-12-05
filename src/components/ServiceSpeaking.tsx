@@ -11,7 +11,7 @@ import {
   type Serving,
 } from '../content/session3';
 import { foods, type Food } from '../content/week1';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { useCafeAccount, useCafeChannel } from '../lib/liveCafe';
 import {
   actionOf,
@@ -157,6 +157,22 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
   const [player] = useState(() => new Audio());
+  useHeldAudio([
+    ...['hungry', 'thirsty', 'yes', 'no', 'eating', 'drinking'].flatMap(line => [
+      `s3-${line}`,
+      `mouse-${line}`,
+      `narrator-${line}`,
+    ]),
+    ...[...Object.keys(foods), ...Object.keys(oddities)].flatMap(item => [
+      `s3-offer-${item}`,
+      `narrator-offer-${item}`,
+      `cafe-menu-${item}`,
+    ]),
+    ...['narrator-offer-starter', 'narrator-have-starter', 's3-ask-need', 's3-serve-turn', 's3-swap'],
+    ...['s2-voila', 's3-ask-doing', 's3-berk', 'mouse-request-cheese', 'cafe-snack-sip', 'cafe-snack-crunch'],
+    ...cheers,
+    ...Object.values(snackSounds),
+  ]);
   const parentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const startedAt = useRef<number | undefined>(undefined);
   const lastLine = useRef<string | undefined>(undefined);

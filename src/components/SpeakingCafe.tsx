@@ -3,7 +3,7 @@ import { cafeFoods, cheers, snackSounds } from '../content/cafe';
 import { narrationFor } from '../content/narration';
 import { have, request } from '../content/session2';
 import { foods, type Food } from '../content/week1';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import {
   advanceCafe,
   cafeRounds,
@@ -46,6 +46,16 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
   const [leftovers, setLeftovers] = useState<Food[]>([]);
   const latest = useRef(cafe);
   const [player] = useState(() => new Audio());
+  useHeldAudio([
+    ...(Object.keys(foods) as Food[]).flatMap(food => [
+      `narrator-have-${food}`,
+      `narrator-want-${food}`,
+      `cafe-menu-${food}`,
+    ]),
+    ...['narrator-have-starter', 'narrator-want-starter', 'cafe-have-question', 's2-question', 's2-voila'],
+    ...cheers,
+    ...Object.values(snackSounds),
+  ]);
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
   const parentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

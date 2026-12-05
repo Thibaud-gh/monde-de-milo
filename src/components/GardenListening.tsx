@@ -13,7 +13,7 @@ import {
 } from '../content/garden';
 import { narrationFor } from '../content/narration';
 import type { ActivityId } from '../content/week1';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { activityKey, listeningResetId, moveCheckpoint } from '../lib/progression';
 import { getStore, record } from '../lib/store';
 import { useActivitySession } from '../lib/useActivitySession';
@@ -56,6 +56,9 @@ export function GardenListening({
     };
   });
   const [turns] = useState(() => saved?.trials ?? makeMoveTurns(activity));
+  useHeldAudio(
+    [...turns.flatMap(t => [sayClip(t), cheerClip(t)]), 'encore'].map(id => narrationFor(id).audio),
+  );
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
   // Levels 1 and 2 show their examples whenever they start; level 3 only the first time.
   const [showing, setShowing] = useState<'intro' | 'review' | undefined>(
@@ -290,6 +293,7 @@ function MoveExamples({
   const [heard, setHeard] = useState(false);
   const [player] = useState(() => new Audio());
   const item = items[index];
+  useHeldAudio(items.map(each => narrationFor(sayClip(each)).audio));
   const last = index === items.length - 1;
 
   function play() {
