@@ -166,3 +166,10 @@ Simulator and local browser observations from development review are preserved; 
 - He used to walk on the spot while the grass slid under him. He now crosses the garden from the right at the speed of his steps and stops beside the mouse. Played in real time in headless Chrome: about 51 scene units a second for the two lines, then he stands and talks.
 - Not seen on the iPad.
 
+## Milo stops when he arrives — 5 December 2026
+
+- On the iPad Milo went on stepping on the spot after his walk, because the next line starts later there than on a computer. The standing pose now comes when the walk itself ends, and the walk is shorter than the two lines spoken over it; the mouse's run hands over to her dive in the same way.
+- Played in real time in headless Chrome: he walks for 3.2 s, stands facing us, and waves when he speaks. Her dive still starts from where her run ends.
+- The README has a new section, « Animating a story: what made it work », with what these rounds taught.
+- Not seen on the iPad yet.
+
