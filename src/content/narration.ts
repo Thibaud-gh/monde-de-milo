@@ -1,5 +1,7 @@
 import catalog from '../../public/audio/catalog.json';
 import phrases from '../../public/audio/phrases.json';
+import bodyLines from '../../scripts/body-corpus.json';
+import bodyMouseLines from '../../scripts/body-mouse-corpus.json';
 import gardenLines from '../../scripts/garden-corpus.json';
 import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
@@ -10,7 +12,13 @@ const transcripts: Record<string, string> = phrases;
 const others = catalog.clips as Record<string, { text?: string }>;
 // Lines written but not recorded yet keep their text: they are shown without sound
 // until their clips are installed, as story lines are.
-const written: Record<string, string> = { ...gardenLines, ...gardenMouseLines, ...narratorLines };
+const written: Record<string, string> = {
+  ...gardenLines,
+  ...gardenMouseLines,
+  ...narratorLines,
+  ...bodyLines,
+  ...bodyMouseLines,
+};
 const genericAlternatives: Record<string, string> = {
   bonjour: 'bonjour-generic',
   'story-1': 'story-1-generic',

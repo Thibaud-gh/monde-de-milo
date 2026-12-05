@@ -1,3 +1,4 @@
+import { partTitles } from './body';
 import { moveTitles } from './garden';
 import { serviceTitles } from './session3';
 import type { ActivityId, Food } from './week1';
@@ -99,13 +100,16 @@ export const chapters: ChapterContent[] = [
     theme: 'garden',
     title: 'De la tête aux pieds',
     subtitle: 'La tête, le nez, la main…',
-    available: false,
+    available: true,
     picture: 'body',
-    summary: '2 jeux · 1 histoire',
-    welcome: 'Deux jeux et une histoire',
-    listening: { title: 'Où est le nez ?', description: 'Écoute Milo. Montre la tête, le nez, le pied…' },
-    speaking: { title: 'Qu’est-ce que c’est ?', description: 'Milo montre. Dis ce que c’est !' },
-    story: { title: 'Cache-cache au café', teaser: 'Un pied, une main… Qui se cache ?' },
+    // Its speaking game (« Qu’est-ce que c’est ? ») and its story are still to come.
+    summary: '1 jeu',
+    welcome: 'Un jeu pour commencer',
+    listening: {
+      title: 'Où est mon nez ?',
+      description: 'Écoute Milo et la souris. Montre la tête, la main, le pied…',
+      stageTitles: partTitles,
+    },
   },
   {
     id: 'jacques',

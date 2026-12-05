@@ -1,4 +1,5 @@
 import { chapters } from '../content/chapters';
+import { isPartTurn, knownParts } from '../content/body';
 import { isMoveTurn, knownMoves } from '../content/garden';
 import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
@@ -80,6 +81,20 @@ export function moveCheckpoint(events: LearningEvent[], chapter: number, activit
       : undefined,
   );
 }
+export function partCheckpoint(events: LearningEvent[], chapter: number, activity: ActivityId) {
+  return savedTurns(events, chapter, activity, 'understanding', ({ partTurns }) =>
+    partTurns?.every(
+      turn => isPartTurn(turn) && turn.choices.every(part => knownParts(activity).includes(part)),
+    )
+      ? partTurns
+      : undefined,
+  );
+}
+// The garden's card games keep their turns under their own field.
+const cardCheckpoints: Record<string, typeof moveCheckpoint | typeof partCheckpoint> = {
+  bouge: moveCheckpoint,
+  corps: partCheckpoint,
+};
 function savedTurns<T>(
   events: LearningEvent[],
   chapter: number,
@@ -121,8 +136,8 @@ export function activityState(
   const saved =
     chapter === 2 && kind === 'understanding'
       ? serviceCheckpoint(events, activity)
-      : chapters[chapter]?.id === 'bouge' && kind === 'understanding'
-        ? moveCheckpoint(events, chapter, activity)
+      : kind === 'understanding' && cardCheckpoints[chapters[chapter]?.id]
+        ? cardCheckpoints[chapters[chapter].id](events, chapter, activity)
         : checkpoint(events, chapter, activity, kind);
   return saved ? 'resume' : 'ready';
 }
