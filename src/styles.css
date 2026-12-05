@@ -5479,7 +5479,7 @@ tbody tr:last-child td {
   }
 }
 
-/* ---------- Garden chapter 1's listening game ---------- */
+/* ---------- The garden's listening games (CardListening) ---------- */
 .garden-game {
   display: flex;
   flex-direction: column;
@@ -5614,6 +5614,28 @@ tbody tr:last-child td {
 }
 @media (prefers-reduced-motion: reduce) {
   .garden-star {
+    animation: none;
+  }
+}
+
+/* ---------- Garden chapter 2: a part of the body, lit on a pale figure ---------- */
+.body-rest {
+  opacity: 0.5;
+}
+.body-part {
+  animation: body-beat 1.5s ease-in-out infinite;
+}
+@keyframes body-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.09);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .body-part {
     animation: none;
   }
 }

@@ -1,4 +1,5 @@
-import { shuffled, type ActivityId } from './week1';
+import { makeCardTurns, takeTurns } from './cardTurns';
+import type { ActivityId } from './week1';
 
 // Garden chapter 1's moves. In the listening game Milo or the mouse says « Je saute ! » and
 // she finds the picture; in the speaking game she says « Milo saute. » herself.
@@ -61,36 +62,15 @@ export function cheerClip({ who, move }: Mime) {
 }
 // The examples alternate between Milo and the mouse.
 export function examples(list: Move[]): Mime[] {
-  return list.map((move, i) => ({ who: i % 2 === 0 ? 'milo' : 'mouse', move }));
+  return takeTurns(list).map(({ who, item }) => ({ who, move: item }));
 }
 
 // Every move she knows comes up; extra turns go to the new ones, and the same move
-// never comes twice in a row.
-function targets(activity: ActivityId, random: () => number) {
-  const { fresh, turns } = moveLevels[activity];
-  const known = knownMoves(activity);
-  const pool = [...known];
-  while (pool.length < turns) pool.push(...shuffled(fresh, random));
-  let list = shuffled(pool.slice(0, Math.max(turns, known.length)), random).slice(0, turns);
-  for (let tries = 0; tries < 20 && list.some((move, i) => move === list[i - 1]); tries++)
-    list = shuffled(list, random);
-  return list;
-}
-
+// never comes twice in a row (see cardTurns.ts, shared with chapter 2).
 export function makeMoveTurns(activity: ActivityId, random = Math.random): MoveTurn[] {
-  const { cards, turns } = moveLevels[activity];
-  const known = knownMoves(activity);
-  const who = shuffled(
-    Array.from({ length: turns }, (_, i): Mover => (i % 2 === 0 ? 'milo' : 'mouse')),
-    random,
+  return makeCardTurns({ ...moveLevels[activity], known: knownMoves(activity) }, random).map(
+    ({ id, who, target, choices }) => ({ id, who, move: target, choices }),
   );
-  return targets(activity, random).map((move, i) => {
-    const others = shuffled(
-      known.filter(each => each !== move),
-      random,
-    ).slice(0, cards - 1);
-    return { id: crypto.randomUUID(), who: who[i], move, choices: shuffled([move, ...others], random) };
-  });
 }
 
 // Turns saved by an earlier version of the game are not resumed.

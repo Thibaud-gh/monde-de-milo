@@ -19,7 +19,7 @@ const sceneLabels: Record<CheeseScene, string> = {
   feast: 'Milo et la souris mangent le fromage ensemble',
 };
 
-export type MouseArms = 'down' | 'hello' | 'up' | 'cheer' | 'crossed' | 'forward';
+export type MouseArms = 'down' | 'hello' | 'up' | 'cheer' | 'crossed' | 'forward' | 'show';
 export type MouseEyes = 'open' | 'shut' | 'happy';
 
 // The mouse's head, facing left, in the 140 × 150 box she is drawn in.
@@ -84,6 +84,8 @@ export function Mouse({
     cheer: 'M54 95q-22-5-29-32M95 97q22-5 29-32',
     crossed: 'M51 99q17 14 39 3M93 99q-17 14-39 3',
     forward: 'M55 95q-14 3-28-5M58 105q-14 5-28 1',
+    // One hand held up beside her, away from her face, to show it.
+    show: 'M54 96q-8 10-6 20M95 97q22-5 29-32',
   };
   return (
     <>

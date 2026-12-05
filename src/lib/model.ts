@@ -2,6 +2,7 @@ import type { Action, ActivityId, Food, Trial } from '../content/week1';
 import { phrase } from '../content/week1';
 import type { ServiceAnswer, ServiceScene, ServiceTurn } from '../content/session3';
 import type { Mime, Move, MoveTurn } from '../content/garden';
+import type { Part, PartTurn, Shown } from '../content/body';
 export type PerformedAction = Action | 'tap' | 'incomplete';
 export type Attempt = {
   kind: 'attempt';
@@ -38,7 +39,7 @@ export type Engagement = {
     | 'activity_close'
     | 'activity_reset'
     | 'listening_response'
-    // Garden chapter 1: she went through a level's examples to the end.
+    // The garden's listening games: she went through a level's examples to the end.
     | 'examples_complete'
     | 'story_open'
     | 'story_page'
@@ -58,6 +59,10 @@ export type Engagement = {
   moves?: Move[];
   // Garden chapter 1's listening game: what she heard and which figure she chose.
   moveResponse?: { phrase: string; target: Mime; answer: Mime; correct: boolean; assisted: boolean };
+  // Garden chapter 2, the same three records for the body parts.
+  partTurns?: PartTurn[];
+  parts?: Part[];
+  partResponse?: { phrase: string; target: Shown; answer: Shown; correct: boolean; assisted: boolean };
   listening?: {
     phrase: string;
     targetScene: ServiceScene;
