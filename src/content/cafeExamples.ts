@@ -15,89 +15,63 @@ import { foods, type ActivityId, type Food } from './week1';
 // - Chapter 3's scenes: the picture the level shows (« J’ai faim. », « Je mange. »); when
 //   he is hungry or thirsty, something to eat or drink slides to him, as she will do.
 // All of these lines are already recorded in Milo's voice.
+// Each phrase has one card, with a food of its own, so that the phrase is what changes
+// from card to card: « Montre-moi la pomme », « Donne-moi la banane », « J’ai du pain »,
+// « Je voudrais de l’eau ».
 export type CafeExample =
   | { kind: 'food'; food: Food }
   | { kind: 'show'; food: Food }
   | { kind: 'give'; food: Food }
   | { kind: 'have'; food: Food }
   | { kind: 'want'; food: Food }
-  | { kind: 'have-want'; held: Food; food: Food }
-  | { kind: 'have-give'; held: Food; food: Food }
   | { kind: 'scene'; scene: ServiceScene; food: Food };
 
 export type CafeChapterId = 'bonjour-milo' | 'jai-faim' | 'je-voudrais';
 type Examples = {
   // Before each level: only what it brings that is new. Level 3 brings nothing new.
   intro: Record<ActivityId, CafeExample[]>;
-  // Level 3's « Exemples » button: everything the chapter has taught, once.
+  // Level 3's « Exemples » button: levels 1 and 2's cards again, in order.
   review: CafeExample[];
 };
+function chapter(find: CafeExample[], give: CafeExample[]): Examples {
+  return { intro: { find, give, mission: [] }, review: [...find, ...give] };
+}
 
 export const cafeExamples: Record<CafeChapterId, Examples> = {
   // « Trouve ! » teaches the four foods and « Montre-moi », « Donne à Milo ! »
   // « Donne-moi », and « La mission » mixes both.
-  'bonjour-milo': {
-    intro: {
-      find: [
-        { kind: 'food', food: 'apple' },
-        { kind: 'food', food: 'banana' },
-        { kind: 'food', food: 'bread' },
-        { kind: 'food', food: 'water' },
-        { kind: 'show', food: 'apple' },
-      ],
-      give: [{ kind: 'give', food: 'banana' }],
-      mission: [],
-    },
-    review: [
+  'bonjour-milo': chapter(
+    [
+      { kind: 'food', food: 'apple' },
+      { kind: 'food', food: 'banana' },
+      { kind: 'food', food: 'bread' },
+      { kind: 'food', food: 'water' },
       { kind: 'show', food: 'apple' },
-      { kind: 'give', food: 'banana' },
-      { kind: 'show', food: 'bread' },
-      { kind: 'give', food: 'water' },
     ],
-  },
-  // Level 1 says what Milo has and what he would like, together; level 2 brings milk and
-  // cheese; level 3 adds « Donne-moi » to « J’ai ».
-  'jai-faim': {
-    intro: {
-      find: [
-        { kind: 'have', food: 'apple' },
-        { kind: 'want', food: 'banana' },
-        // The level says both at once: this is how it will sound.
-        { kind: 'have-want', held: 'apple', food: 'banana' },
-      ],
-      give: [
-        { kind: 'food', food: 'milk' },
-        { kind: 'food', food: 'cheese' },
-      ],
-      mission: [],
-    },
-    review: [
-      { kind: 'have-want', held: 'bread', food: 'water' },
+    [{ kind: 'give', food: 'banana' }],
+  ),
+  // Level 1 says what Milo has and what he would like; level 2 brings milk and cheese.
+  'jai-faim': chapter(
+    [
+      { kind: 'have', food: 'bread' },
+      { kind: 'want', food: 'water' },
+    ],
+    [
       { kind: 'food', food: 'milk' },
       { kind: 'food', food: 'cheese' },
-      { kind: 'have-give', held: 'milk', food: 'cheese' },
     ],
-  },
-  // « Faim ou soif ? », then « Que fait Milo ? », then both with a request.
-  'je-voudrais': {
-    intro: {
-      find: [
-        { kind: 'scene', scene: 'hungry', food: 'bread' },
-        { kind: 'scene', scene: 'thirsty', food: 'water' },
-      ],
-      give: [
-        { kind: 'scene', scene: 'eating', food: 'apple' },
-        { kind: 'scene', scene: 'drinking', food: 'milk' },
-      ],
-      mission: [],
-    },
-    review: [
+  ),
+  // « Faim ou soif ? », then « Que fait Milo ? »; level 3 puts both with a request.
+  'je-voudrais': chapter(
+    [
       { kind: 'scene', scene: 'hungry', food: 'bread' },
       { kind: 'scene', scene: 'thirsty', food: 'water' },
+    ],
+    [
       { kind: 'scene', scene: 'eating', food: 'apple' },
       { kind: 'scene', scene: 'drinking', food: 'milk' },
     ],
-  },
+  ),
 };
 
 // The clip each card plays.
@@ -112,24 +86,13 @@ export function exampleClip(example: CafeExample) {
       return `cafe-have-${example.food}`;
     case 'want':
       return `s2-request-${example.food}`;
-    case 'have-want':
-      return `cafe-${example.held}-${example.food}-have-first`;
-    case 'have-give':
-      return `cafe-${example.held}-${example.food}-give-have-first`;
     case 'scene':
       return `s3-${example.scene}`;
   }
 }
 
 export function exampleKey(example: CafeExample) {
-  return [
-    example.kind,
-    'scene' in example ? example.scene : '',
-    'held' in example ? example.held : '',
-    example.food,
-  ]
-    .filter(Boolean)
-    .join('-');
+  return [example.kind, 'scene' in example ? example.scene : '', example.food].filter(Boolean).join('-');
 }
 
 const the = (food: Food) => foods[food].name;
@@ -151,11 +114,7 @@ export function exampleLabel(example: CafeExample) {
     case 'have':
       return `Le tissu se soulève : Milo a ${the(example.food)} dans la patte`;
     case 'want':
-      return `Milo pense à ${the(example.food)}, puis on la lui donne`;
-    case 'have-want':
-      return `Milo a ${the(example.held)} dans la patte et pense à ${the(example.food)}, qu’on lui donne`;
-    case 'have-give':
-      return `Milo a ${the(example.held)} dans la patte, et on lui donne ${the(example.food)}`;
+      return `Milo pense à ${the(example.food)}, puis il l’a dans la patte`;
     case 'scene':
       return sceneLabels[example.scene];
   }

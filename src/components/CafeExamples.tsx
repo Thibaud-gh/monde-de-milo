@@ -160,17 +160,6 @@ function CafeCard({ example }: { example: CafeExample }) {
         </>
       );
       break;
-    case 'have-want':
-    case 'have-give':
-      props = (
-        <>
-          <Food food={example.held} at={held} />
-          <Cloth delay={0.8} />
-          {example.kind === 'have-want' && <Bubble food={example.food} delay={2.1} />}
-          <Given food={example.food} delay={example.kind === 'have-want' ? 3.4 : 2.1} />
-        </>
-      );
-      break;
     case 'scene':
       return <SceneCard {...example} />;
   }
