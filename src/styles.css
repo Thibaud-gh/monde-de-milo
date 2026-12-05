@@ -3981,9 +3981,8 @@ tbody tr:last-child td {
   margin: auto;
   padding: 16px;
 }
-.service-room-scene {
-  align-items: end;
-  gap: clamp(24px, 5vw, 62px);
+.service-room-scene .service-scenes {
+  width: min(100%, 640px);
 }
 .service-room-combined {
   display: grid;
@@ -4040,9 +4039,6 @@ tbody tr:last-child td {
   right: 12%;
   bottom: 18%;
   width: 23%;
-}
-.service-room-scene .service-customer {
-  flex-basis: 200px;
 }
 .service-thought {
   position: relative;
@@ -4146,16 +4142,6 @@ tbody tr:last-child td {
   }
   .service-game .game-header > .round:last-child {
     display: grid;
-  }
-  .service-room-scene {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 20px;
-  }
-  .service-room-scene .service-customer {
-    flex-basis: auto;
-    width: min(158px, 38vw);
-    margin-left: 4%;
   }
   .service-thought {
     flex-basis: auto;

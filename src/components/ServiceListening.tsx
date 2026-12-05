@@ -8,6 +8,7 @@ import {
   serviceScenes,
   serviceTitles,
   type ServiceAnswer,
+  type ServiceTurn,
 } from '../content/session3';
 import { foods, type ActivityId, type Food } from '../content/week1';
 import { narrationFor } from '../content/narration';
@@ -231,7 +232,7 @@ export function ServiceListening({
     turn.kind === 'need'
       ? 'Glisse vers Milo de quoi manger ou boire.'
       : turn.kind === 'scene'
-        ? 'Écoute Milo et choisis une image dans sa bulle.'
+        ? 'Écoute Milo et choisis la bonne image.'
         : 'Choisis une image dans la bulle. Touche un aliment pour le montrer, ou glisse-le vers Milo pour le donner.';
 
   const counter = turn.kind !== 'scene' && (
@@ -264,6 +265,31 @@ export function ServiceListening({
           aria-keyshortcuts={turn.kind === 'need' ? 'Enter Space' : 'Enter Space G'}
         >
           <FoodArt food={food} />
+        </button>
+      ))}
+    </div>
+  );
+
+  // The pictures to choose from. In level 2 they are on their own, as in the garden's
+  // games; in level 3 they are in Milo's thought bubble, beside him and the counter.
+  const sceneChoices = (choosing: Extract<ServiceTurn, { kind: 'scene' | 'combined' }>) => (
+    <div
+      className="service-scenes"
+      role={choosing.kind === 'scene' ? 'group' : undefined}
+      aria-label={choosing.kind === 'scene' ? 'Les images' : undefined}
+    >
+      {choosing.scenes.map(scene => (
+        <button
+          key={scene}
+          disabled={!ready || !!feedback}
+          aria-label={serviceScenes[scene].label}
+          aria-pressed={answer.scene === scene}
+          data-result={
+            feedback && answer.scene === scene ? (feedback.sceneCorrect ? 'correct' : 'wrong') : undefined
+          }
+          onClick={() => choose({ scene })}
+        >
+          <ServiceArt scene={scene} food={scene === 'drinking' ? choosing.sip : choosing.bite} />
         </button>
       ))}
     </div>
@@ -302,38 +328,22 @@ export function ServiceListening({
         </p>
       )}
       <div className={`service-room service-room-${turn.kind}`}>
-        <div
-          className={`service-customer${overMilo ? ' service-receiving' : drag && turn.kind === 'combined' ? ' service-ready-for-drop' : ''}`}
-          ref={turn.kind !== 'scene' ? miloTarget : undefined}
-          aria-label={turn.kind !== 'scene' ? 'Donner à Milo' : undefined}
-        >
-          <ServiceArt scene={actionScene} food={answer.food} />
-          {turn.kind === 'combined' && answer.action === 'give' && answer.food && (
-            <FoodArt food={answer.food} className="service-served" />
-          )}
-        </div>
-        {turn.kind !== 'need' && (
+        {turn.kind !== 'scene' && (
+          <div
+            className={`service-customer${overMilo ? ' service-receiving' : drag && turn.kind === 'combined' ? ' service-ready-for-drop' : ''}`}
+            ref={miloTarget}
+            aria-label="Donner à Milo"
+          >
+            <ServiceArt scene={actionScene} food={answer.food} />
+            {turn.kind === 'combined' && answer.action === 'give' && answer.food && (
+              <FoodArt food={answer.food} className="service-served" />
+            )}
+          </div>
+        )}
+        {turn.kind === 'scene' && sceneChoices(turn)}
+        {turn.kind === 'combined' && (
           <div className="service-thought" role="group" aria-label="La bulle de pensée de Milo">
-            <div className="service-scenes">
-              {turn.scenes.map(scene => (
-                <button
-                  key={scene}
-                  disabled={!ready || !!feedback}
-                  aria-label={serviceScenes[scene].label}
-                  aria-pressed={answer.scene === scene}
-                  data-result={
-                    feedback && answer.scene === scene
-                      ? feedback.sceneCorrect
-                        ? 'correct'
-                        : 'wrong'
-                      : undefined
-                  }
-                  onClick={() => choose({ scene })}
-                >
-                  <ServiceArt scene={scene} food={scene === 'drinking' ? turn.sip : turn.bite} />
-                </button>
-              ))}
-            </div>
+            {sceneChoices(turn)}
           </div>
         )}
         {turn.kind === 'combined' && counter}
