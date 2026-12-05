@@ -200,6 +200,7 @@ Simulator and local browser observations from development review are preserved; 
 - The pictures checked frozen at seven moments, start to end: the finger reaches the food before it lifts or moves, the cloth covers the food until Milo says « J’ai… », the bubble opens before the food reaches his paw. With animations off each picture shows its last pose.
 - The garden's two games, whose examples now use the same screen, played their cards as before.
 - Changed the same day at the parent's request: one card per phrase, each with its own food, and no combined card. Checked again frozen at seven moments and through each level in headless Chrome.
+- Changed again the same day at the parent's request: « Montre-moi », « J’ai » and « Je voudrais » are still pictures (a finger pointing, the food in Milo's paw, the food in his bubble, nothing on the counter); only « Donne-moi » moves. The four cards checked frame by frame.
 - Not played on the iPad, not played by Éva, nothing heard.
 
 ## Garden chapter 2's story, « Sur mon nez ! » — 5 December 2026
