@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { playAudio, stopAudio } from '../lib/audio';
+import { playAudio, preloadAudio, stopAudio } from '../lib/audio';
 import { getStore, record } from '../lib/store';
 import { Icon } from './Icon';
 
@@ -67,6 +67,9 @@ export function StoryPlayer({
     };
     say(0);
   }
+  useEffect(() => {
+    preloadAudio(pages.flatMap(each => each.lines.flatMap(spoken => (spoken.audio ? [spoken.audio] : []))));
+  }, [pages]);
   function toggleAutoPlay() {
     const enabled = !autoPlayRef.current;
     autoPlayRef.current = enabled;

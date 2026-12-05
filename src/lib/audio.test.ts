@@ -72,3 +72,43 @@ describe('responsive voice playback', () => {
     expect(nextEnded).toHaveBeenCalledTimes(1);
   });
 });
+describe('clips kept in memory', () => {
+  async function preloaded(id: string) {
+    const fetched: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        fetched.push(url);
+        return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+      }),
+    );
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:clip');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const audio = await import('./audio');
+    audio.preloadAudio([id]);
+    await vi.waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
+    return { audio, fetched };
+  }
+  afterEach(() => vi.restoreAllMocks());
+  it('plays a preloaded clip from memory instead of fetching it again', async () => {
+    const { audio, fetched } = await preloaded('show-apple');
+    expect(fetched[0]).toContain('show-apple.mp3');
+    audio.playAudio('show-apple', 'Apple');
+    expect(instances[0].src).toBe('blob:clip');
+  });
+  it('falls back to the file when the copy in memory will not play', async () => {
+    const { audio } = await preloaded('show-apple');
+    const ready = vi.fn();
+    const failed = vi.fn();
+    audio.playAudio('show-apple', 'Apple', undefined, failed, ready);
+    const first = instances[0];
+    const rejectFromMemory = first.reject;
+    first.onerror?.();
+    expect(first.src).toContain('show-apple.mp3');
+    rejectFromMemory(new Error('aborted'));
+    await Promise.resolve();
+    expect(failed).not.toHaveBeenCalled();
+    first.onplaying?.();
+    expect(ready).toHaveBeenCalledTimes(1);
+  });
+});
