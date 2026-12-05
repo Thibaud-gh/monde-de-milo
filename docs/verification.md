@@ -214,3 +214,8 @@ Simulator and local browser observations from development review are preserved; 
 
 - The café games' levels 1 and 2 now end with *Au chapitre* and *Étape suivante*, as the garden's already did; level 3 keeps only *Au chapitre*. The buttons are one shared component for all listening games.
 - In headless Chrome, café chapter 1's level 1 was played through with the keyboard (8 turns): its end screen read « On continue ? » with both buttons, and *Étape suivante* asked for the next level. Chapters 2 and 3 have the same wiring, but this check did not play them through. Not yet tried on the iPad.
+
+## Café chapter 3, level 2: the pictures alone — 5 December 2026
+
+- At the parent's request, *Que fait Milo ?* shows only the pictures to choose from, as the garden's games do: no small Milo beside them, no thought bubble around them. The instruction now reads « Écoute Milo et choisis la bonne image. » Level 3 is unchanged (Milo, the counter, the pictures in his bubble).
+- In headless Chrome the level was played to turn 6: its first four turns showed two pictures, its fifth four, none with a bubble or the small Milo; checked at 1180×820 and 820×1180. Level 3 still shows its bubble. Not yet tried on the iPad.
