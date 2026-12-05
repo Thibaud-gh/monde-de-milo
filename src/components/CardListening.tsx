@@ -11,6 +11,7 @@ import { getStore, record } from '../lib/store';
 import { useActivitySession } from '../lib/useActivitySession';
 import { ExampleCards } from './ExampleCards';
 import { Icon } from './Icon';
+import { LevelEndActions } from './LevelEndActions';
 
 // The garden's listening games, answered by touch. Milo or the mouse says a line and she
 // finds the card that shows it. Every card shows the one who speaks, so only what is said
@@ -240,16 +241,7 @@ export function CardListening<Item extends string>({
         {game.bravo.figure}
         <h1>{game.bravo.title}</h1>
         <p>{activity === 'mission' ? game.bravo.replay : 'Une étoile de plus ! On continue ?'}</p>
-        <div className="garden-completion-actions">
-          <button className={onNext ? 'secondary' : 'primary'} onClick={onHome}>
-            <Icon name="book" /> Au chapitre
-          </button>
-          {onNext && (
-            <button className="primary" onClick={onNext}>
-              Étape suivante <Icon name="right" />
-            </button>
-          )}
-        </div>
+        <LevelEndActions onHome={onHome} onNext={onNext} />
       </main>
     );
 

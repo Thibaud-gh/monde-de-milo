@@ -13,14 +13,16 @@ import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { FoodArt, Milo } from './Art';
 import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
+import { LevelEndActions } from './LevelEndActions';
 // Chapter 1's listening game. Its records keep the identifiers first stored on devices.
 const chapter = 0;
 export function Game({
   activity,
   onHome,
+  onNext,
   onReview,
   reviewed = 0,
-}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
+}: { activity: ActivityId; onHome: () => void; onNext?: () => void } & Partial<ReviewProps>) {
   const contentId = activityKey(chapter, activity, 'understanding');
   const profile = useProgress();
   const [name] = useState(() => profile.learnerName || 'Prénom');
@@ -248,14 +250,8 @@ export function Game({
         </button>
         <Milo happy waving />
         <h1>Merci pour ton aide !</h1>
-        <p>
-          {activity === 'mission'
-            ? 'Tu peux revenir jouer quand tu veux.'
-            : 'L’étape suivante t’attend sur le même carré.'}
-        </p>
-        <button className="primary" onClick={onHome}>
-          <Icon name="book" /> Au chapitre
-        </button>
+        <p>{activity === 'mission' ? 'Tu peux revenir jouer quand tu veux.' : 'On continue ?'}</p>
+        <LevelEndActions onHome={onHome} onNext={onNext} />
       </main>
     );
   return (
