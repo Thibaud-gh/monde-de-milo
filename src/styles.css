@@ -6061,8 +6061,9 @@ tbody tr:last-child td {
 }
 
 /* ---------- The café's example cards (CafeExamples) ----------
-   Only « Donne-moi » moves (and the foods beat gently): drawn in its last pose, it is
-   animated from its first, so that without animation the food is in Milo's paw. */
+   « Montre-moi » and « Donne-moi » move, in a loop (and the foods beat gently). Each is
+   drawn in its pose at the end, so that without animation the finger points at the food
+   and the food given is in Milo's paw. */
 .cafe-examples .game-header {
   min-height: 88px;
   height: auto;
@@ -6083,39 +6084,67 @@ tbody tr:last-child td {
     transform: scale(1.1);
   }
 }
-/* « Donne-moi… »: the finger pushes the food from the counter into his paw, then lets
-   go. */
+/* « Montre-moi… »: the finger keeps pointing at the food, rising to it and drawing back
+   a little, over and over. */
+.cx-point {
+  animation: cx-point 1.4s ease-in-out infinite;
+}
+@keyframes cx-point {
+  0%,
+  100% {
+    transform: translate(10px, 22px);
+  }
+  45%,
+  70% {
+    transform: none;
+  }
+}
+/* « Donne-moi… »: the finger pushes the food from the counter into his paw and lets go;
+   the food fades from his paw and the giving starts again, over and over. */
 .cx-carry {
-  animation: cx-carry 1.5s ease-in-out var(--cx-delay, 0s) both;
+  animation: cx-carry 3s ease-in-out var(--cx-delay, 0s) infinite both;
 }
 @keyframes cx-carry {
-  0%,
-  30% {
+  0% {
+    opacity: 0;
     transform: translate(var(--cx-dx), var(--cx-dy));
   }
-  85%,
+  8%,
+  28% {
+    opacity: 1;
+    transform: translate(var(--cx-dx), var(--cx-dy));
+  }
+  62%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  96%,
   100% {
+    opacity: 0;
     transform: none;
   }
 }
 .cx-carry-finger {
   opacity: 0;
-  animation: cx-carry-finger 1.5s ease-in-out var(--cx-delay, 0s) both;
+  animation: cx-carry-finger 3s ease-in-out var(--cx-delay, 0s) infinite both;
 }
 @keyframes cx-carry-finger {
-  0% {
+  0%,
+  6% {
     opacity: 0;
     transform: translate(calc(var(--cx-dx) + 40px), calc(var(--cx-dy) + 90px));
   }
-  25%,
-  30% {
+  20%,
+  28% {
     opacity: 1;
     transform: translate(var(--cx-dx), var(--cx-dy));
   }
-  85% {
+  62% {
     opacity: 1;
     transform: none;
   }
+  76%,
   100% {
     opacity: 0;
     transform: translate(0, 30px);
@@ -6142,6 +6171,7 @@ tbody tr:last-child td {
 }
 @media (prefers-reduced-motion: reduce) {
   .cx-named,
+  .cx-point,
   .cx-carry,
   .cx-carry-finger,
   .cx-arrive,

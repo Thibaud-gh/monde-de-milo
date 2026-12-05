@@ -16,9 +16,9 @@ import { FoodArt, Milo } from './Art';
 import { ExampleCards } from './ExampleCards';
 import { ServiceArt } from './ServiceArt';
 
-// The café's example cards (see content/cafeExamples.ts for what each one shows). Only
-// « Donne-moi » moves; it is drawn in its last pose and animated from its first, so that
-// without animation the food is simply in Milo's paw.
+// The café's example cards (see content/cafeExamples.ts for what each one shows).
+// « Montre-moi » and « Donne-moi » move, in a loop; each is drawn in its last pose, so
+// that without animation the finger points at the food and the food is in Milo's paw.
 
 type Spot = { x: number; y: number; size: number };
 // Milo stands behind the counter with his paws held out, as in chapter 2's game; what he
@@ -105,11 +105,11 @@ function CafeCard({ example }: { example: CafeExample }) {
       props = <Food food={example.food} at={named} className="cx-named" />;
       break;
     case 'show':
-      // A finger, hers, points at the food on the counter.
+      // A finger, hers, keeps pointing at the food on the counter.
       props = (
         <>
           <Food food={example.food} at={counter} />
-          <Finger x={counter.x - 4} y={counter.y + 40} />
+          <Finger x={counter.x - 4} y={counter.y + 40} className="cx-point" />
         </>
       );
       break;
