@@ -63,3 +63,8 @@ The rebuilt speaking game, *À toi de servir !*, has Milo ask a question before 
 - 15 Milo lines (`scripts/body-corpus.json`) and the same 15 in the mouse's voice (`scripts/body-mouse-corpus.json`, through `scripts/mouse-voice.py`): « Où est… ? », « C’est… ! » and « Oui ! C’est… ! » for *ma tête, ma main, mon pied, mon nez, mon ventre*. One CPU batch, without stopping the live assistant; Milo's approved reference at seed 42, the mouse's at seed 314.
 - **« ma main » may be heard as « maman ».** Whisper small wrote « maman » for five of the six hand lines. Second takes (seed 101) of those six did no better by its measure (it found « maman » the likelier wording in all twelve takes), so the first takes are installed and the second are kept with the raw audio. Whisper is not a good judge here: on the Mac's own French voices it told the two apart for one voice only. **The parent has to judge these six lines by ear.**
 
+## Garden chapter 2's story, « Sur mon nez ! » — 5 December 2026
+
+- 15 lines from `scripts/ladybird-corpus.json`: 9 for Milo, 5 for the narrator, 1 for the mouse (through `scripts/mouse-voice.py`). Two lines are reused from earlier: « Je dors. » and « Merci ! ». One CPU batch; five lines got a second take (seed 101) because they looked risky: the laugh, the sneeze and the three with « ma main ».
+- Whisper heard the second takes of « Hi hi hi ! Sur mon ventre ! » and « Sur ma main ! » as written, and those are installed. « Atchoum ! » is the first take (« Attchoum », 0.8 s; the second was twice as long). **« Ma main ? Non. » was heard as « Maman, non » in both takes**; the first is installed and has to be judged by ear. « coxinelle » and « Milo d’Or » are Whisper's spellings of the right sounds. `phrases.json` now has 213 clip IDs.
+

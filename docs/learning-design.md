@@ -49,11 +49,13 @@ Chapter 1 teaches five moves, *saute, danse, tourne, cours, dors*, in three form
 
 ## The garden, chapter 2: the body
 
-Five parts: *la tête, la main, le pied, le nez, le ventre*. The speaking game and the story are not made yet.
+Five parts: *la tête, la main, le pied, le nez, le ventre*. The speaking game is not made yet.
 
 - **Listening, « Où est mon nez ? ».** The same game as chapter 1's, on the same screen: Milo or the mouse says a line, every card shows the one who speaks, and she touches the right card. Here the line is a question about their own body, « Où est mon nez ? », and each card shows the whole figure, pale, with one part in its colours inside a yellow ring. The whole figure stays so that she sees where the part is; the ring is what she compares.
 - **« Mon » and « ma », not « le » and « la ».** Milo and the mouse only speak as themselves, and nobody says « le nez » of their own nose. The gender is heard all the same (*ma tête, ma main; mon pied, mon nez, mon ventre*), and chapter 3's « Touche ton nez ! » then only changes *mon* to *ton*.
 - **A question, so the examples need their own line.** In chapter 1 the example and the turn say the same thing (« Je saute ! »). A question cannot name the part it asks for, so each new part is first shown and named, « C’est mon nez ! », and the cheer says it once more: « Oui ! C’est mon nez ! ».
 - **Levels.** Stage 1 takes three parts far from each other on the body (head, hand, foot), on two cards. Stage 2 adds the two in the middle, the nose and the belly, on four cards: the nose is on the head, so the two rings differ only in size and place. Stage 3 mixes all five and brings nothing new; chapter 1 had seven moves to spread over three stages, this one has five words and keeps to them.
 - **Drawn for this game.** Milo has no apron here, a paler tummy, toes on his feet and a palm on his raised hand; the mouse has toes and a pink hand. A plain brown oval in a ring did not read as a foot or a belly.
+- **Story, « Sur mon nez ! ».** The problem: a ladybird will not let Milo nap. The tries: each time he finds it (*Sur mon pied ! Sur mon ventre ! Sur ma main ! Sur mon nez !*) it has moved on, and after his sneeze it is on his head, the one place he cannot see; he looks where it has been (*Mon pied ? Non.*). The solution is the mouse's: she can see it. The parent chose the ending: Milo asks « Montre-moi la coccinelle ! », the request the café's first game taught her, the mouse answers « Ici ! Sur ta tête ! », takes it and puts it on a flower, and he thanks her. Each part is said at the moment the ladybird lands on it, with the game's yellow ring around it, so the word and the place arrive together. *Ta tête* is the only « your »: chapter 3 will teach it.
+
 

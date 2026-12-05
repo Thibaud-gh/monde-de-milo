@@ -9,8 +9,8 @@ import { Mouse } from './MouseStory';
 // ring, and beats gently. The ring alone tells the part when animations are turned off.
 
 // Where each part is, in the figure's 320 × 400 box: the ring's centre and radii.
-type Ring = { cx: number; cy: number; rx: number; ry: number };
-const rings: Record<Mover, Record<Part, Ring>> = {
+export type Ring = { cx: number; cy: number; rx: number; ry: number };
+export const rings: Record<Mover, Record<Part, Ring>> = {
   milo: {
     head: { cx: 160, cy: 150, rx: 146, ry: 124 },
     nose: { cx: 161, cy: 171, rx: 31, ry: 25 },
@@ -27,15 +27,16 @@ const rings: Record<Mover, Record<Part, Ring>> = {
   },
 };
 
-// They face us as in the garden's other pictures, and raise a hand to show it. Here
-// their feet have toes, the raised hand shows its palm and Milo has a paler tummy, so
-// that each part looks like itself even alone in the ring.
-function Facing({ who, part }: { who: Mover; part: Part }) {
-  const raised = part === 'hand';
-  return who === 'milo' ? (
+// Milo as this chapter draws him, in the figure's 320 × 400 box: no apron, a paler tummy
+// with its button, toes on his feet and, when he raises his hand, its palm. The other
+// props are Milo's own (his eyes, his mouth, his arms).
+export function BodyMilo({
+  raised = false,
+  ...props
+}: Omit<Parameters<typeof Milo>[0], 'outfit' | 'waving'> & { raised?: boolean }) {
+  return (
     <svg x="0" y="34" width="320" height="350">
-      <Milo outfit="none" happy waving={raised} />
-      {/* A paler tummy, with its button. */}
+      <Milo outfit="none" waving={raised} {...props} />
       <ellipse cx="160" cy="249" rx="45" ry="39" fill="#D9AE82" />
       <path d="M155 262q5 5 10 0" fill="none" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
       <g fill="#E8C7A0">
@@ -57,6 +58,16 @@ function Facing({ who, part }: { who: Mover; part: Part }) {
         )}
       </g>
     </svg>
+  );
+}
+
+// They face us as in the garden's other pictures, and raise a hand to show it. Here
+// their feet have toes, the raised hand shows its palm and Milo has a paler tummy, so
+// that each part looks like itself even alone in the ring.
+function Facing({ who, part }: { who: Mover; part: Part }) {
+  const raised = part === 'hand';
+  return who === 'milo' ? (
+    <BodyMilo happy raised={raised} />
   ) : (
     <svg x="58" y="164" width="204" height="218" viewBox="0 0 140 150">
       <Mouse arms={raised ? 'show' : 'down'} eyes="open" />

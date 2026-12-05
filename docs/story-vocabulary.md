@@ -10,12 +10,15 @@ These are the best candidates for a game: she has met them in more than one stor
 
 | Word | Where | Notes |
 |---|---|---|
-| *sur* | *Sur la table ?* (café 1), *sur la tête* (café 2), *Je monte sur Milo !* (garden 1) | Three stories. Garden chapter 3 (*touche ton nez*) could place things *sur la tête*. |
-| *dans* | *dans le panier* (café 1), *Dans le jardin* (garden 1) | |
+| *sur* | *Sur la table ?* (café 1), *sur la tête* (café 2), *Je monte sur Milo !* (garden 1), *Sur mon nez !* (garden 2) | Four stories, and the whole of garden 2's: ready for a game. Garden chapter 3 (*touche ton nez*) could place things *sur la tête*. |
+| *dans* | *dans le panier* (café 1), *Dans le jardin* (gardens 1 and 2) | |
 | *c’est* | *Non, c’est de l’eau !* (café 1), *C’est l’heure du goûter.* (café 2), *C’est mon fromage !* (café 3) | Three stories. |
 | *partager* | *Je partage.* (café 3), *Je partage.* and *La souris partage la pomme.* (garden 1) | Reused on purpose: the same line in the mouse’s voice, then in the third person. |
 | *mon, ma* | *ma pomme* (café 1), *mon fromage* (café 3) | |
-| *Oh !*, *Ah !* | Cafés 1, 2 and 3, garden 1 | Exclamations; nothing to teach. |
+| *Oh !*, *Ah !* | Cafés 1, 2 and 3, gardens 1 and 2 | Exclamations; nothing to teach. |
+| *arrive* | *Milo arrive.* (garden 1), *Une coccinelle arrive.*, *La souris arrive.* (garden 2) | The narrator's word for someone coming in; it could join the moves. |
+| *a* (from *J’ai*) | *La souris a la pomme !* (garden 1), *La souris a la coccinelle !* (garden 2) | The same sentence, reused on purpose. |
+| *non* (alone) | *Sur la table ? Non, c’est de l’eau !* (café 1), *Mon pied ? Non.* (garden 2) | The same pattern of looking and not finding. The games only teach *Non, merci*. |
 | *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2) | |
 
 ## By story
@@ -43,7 +46,7 @@ The games teach *J’ai…*, *Je voudrais…*, *Tu voudrais quoi ?*, milk and ch
 | *c’est l’heure du…* | *C’est l’heure du goûter.* |
 | *maintenant* | *Maintenant, j’ai une pomme.*, *Maintenant, j’ai soif.* |
 | *et toi* | *Et toi, tu voudrais quoi ?* |
-| *sur la tête* | *J’ai du fromage sur la tête !* (*la tête* is planned for garden chapter 2) |
+| *sur la tête* | *J’ai du fromage sur la tête !* (garden chapter 2 now teaches *ma tête*) |
 | *drôle*, *un chapeau* | *Quel drôle de chapeau !* |
 
 *J’ai faim* and *J’ai soif* were story-only here; café chapter 3 now teaches them.
@@ -73,3 +76,20 @@ The games teach seven moves (*marche, cours, saute, danse, dors, tourne, tombe*)
 | *partage* | *Je partage.*, *La souris partage la pomme.* |
 
 From the café games and heard again here: *J’ai faim.*, *Je voudrais la pomme.*, *Tu veux la pomme ?*, *Oui, s’il te plaît.*, *Merci !*, and the last line, *Je mange la pomme. Miam, miam !*
+
+### Garden 2 · « Sur mon nez ! »
+
+The game teaches five parts of the body as *ma tête, ma main, mon pied, mon nez, mon ventre*, with *Où est mon nez ?* and *C’est mon nez !*.
+
+| Story only | Line |
+|---|---|
+| *une coccinelle*, *la coccinelle* | *Une coccinelle arrive.*, *Montre-moi la coccinelle !*, *La souris a la coccinelle !* (the picture carries it) |
+| *sur* | *Oh ! Sur mon pied !*, *Sur mon ventre !*, *Sur ma main !*, *Sur mon nez !*, *Sur ta tête !* |
+| *Hi hi hi !*, *Atchoum !* | *Hi hi hi ! Sur mon ventre !*, *Atchoum !* (sounds; nothing to teach) |
+| *non* (alone) | *Mon pied ? Non. Mon ventre ? Non. Ma main ? Non.* |
+| *ici* | *Ici ! Sur ta tête !* |
+| *ta* | *ta tête* (« your »: garden chapter 3's *Touche ton nez !* will teach it) |
+| *dans le jardin*, *arrive*, *a* | *Dans le jardin, Milo dort.*, *La souris arrive.*, *La souris a la coccinelle !* (all three from garden 1's story) |
+
+From the games and heard again here: *Milo dort.* and *Je dors.*, *Milo tombe.* (garden chapter 1), *Montre-moi…* (café chapter 1) and *Merci !*
+

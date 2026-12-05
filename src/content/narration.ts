@@ -4,6 +4,7 @@ import bodyLines from '../../scripts/body-corpus.json';
 import bodyMouseLines from '../../scripts/body-mouse-corpus.json';
 import gardenLines from '../../scripts/garden-corpus.json';
 import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
+import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
 import { learner } from './learner';
 
@@ -18,6 +19,9 @@ const written: Record<string, string> = {
   ...narratorLines,
   ...bodyLines,
   ...bodyMouseLines,
+  ...ladybirdLines.narrator,
+  ...ladybirdLines.milo,
+  ...ladybirdLines.mouse,
 };
 const genericAlternatives: Record<string, string> = {
   bonjour: 'bonjour-generic',

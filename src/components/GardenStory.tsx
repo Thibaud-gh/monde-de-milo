@@ -23,12 +23,12 @@ const sceneLabels: Record<AppleScene, string> = {
 // nested inside the box, the first outermost: whatever moves a figure is animated there,
 // in the figure's own coordinates (feet at 160, 380), as the game's cards do. Animating a
 // group around the box instead is not something the iPad has been seen to do.
-type Group = {
+export type Group = {
   className?: string;
   style?: CSSProperties;
   onAnimationEnd?: (event: AnimationEvent<SVGGElement>) => void;
 };
-function At({
+export function At({
   x,
   y,
   width,
@@ -108,7 +108,7 @@ function travel(who: 'milo' | 'mouse', gait: 'walk' | 'run', seconds: number) {
 // ends, not when the voice does: the iPad starts a recording later than a computer, and
 // someone waiting for the next line would tread on the spot. Replaying the page from its
 // first line sends them back to the start.
-function useArrival(line: number) {
+export function useArrival(line: number) {
   const [arrived, setArrived] = useState(false);
   const [last, setLast] = useState(line);
   if (last !== line) {
@@ -128,14 +128,14 @@ function StandingMilo(props: Parameters<typeof Milo>[0]) {
   );
 }
 // Drawn a little larger than on her game cards, to stand as tall as she does from the side.
-function StandingMouse({ arms = 'down', eyes = 'open' }: { arms?: MouseArms; eyes?: MouseEyes }) {
+export function StandingMouse({ arms = 'down', eyes = 'open' }: { arms?: MouseArms; eyes?: MouseEyes }) {
   return (
     <svg x="46" y="139" width="228" height="243" viewBox="0 0 140 150">
       <Mouse arms={arms} eyes={eyes} />
     </svg>
   );
 }
-function Shadow({ x, className }: { x: number; className?: string }) {
+export function Shadow({ x, className }: { x: number; className?: string }) {
   return <ellipse className={className} cx={x} cy="375" rx="34" ry="5" fill="#65885C" opacity=".4" />;
 }
 
@@ -267,7 +267,7 @@ function HalfApple({
 // The garden with its apple tree on the left; Milo and the mouse come from the right.
 // The top of Milo's head, where the mouse stands to reach the apple.
 const miloHead = top(miloWidth) + (58 * miloWidth) / 320;
-function Garden({ apple, children }: { apple: boolean; children: ReactNode }) {
+export function Garden({ apple, children }: { apple: boolean; children: ReactNode }) {
   return (
     <>
       <rect x="-80" width="800" height="400" fill="#cce5ea" />

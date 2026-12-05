@@ -194,3 +194,8 @@ Simulator and local browser observations from development review are preserved; 
 - 30 new clips (15 Milo, 15 mouse), each fetched and played without an audio warning. Whisper agreed with all of them except the hand lines (see the voice notes): **« ma main » has not been judged by ear.**
 - 127 tests pass. Not played on the iPad, not played by Prénom.
 
+## Garden chapter 2's story, « Sur mon nez ! » — 5 December 2026
+
+- Played in real time in headless Chrome with its voices, a frame every 300 ms: each page's movement ends before the next line (the ladybird lands before Milo names the part, the mouse stops walking before Milo asks her, the ladybird is on the flower before « Merci ! »). No console error. Each page was also checked frozen at its end, mid-flight, and with animations off.
+- Two fixes after watching it: the « ? » beside the part Milo checks stands off his body, where it can be read, and the mouse keeps her hands up while the ladybird sits on them.
+- 15 new clips; 137 tests pass, including that every line is recorded in its speaker's voice. **« Ma main ? Non. » has not been judged by ear.** Not played on the iPad, not played by Prénom.

@@ -1,0 +1,84 @@
+import catalog from '../../public/audio/catalog.json';
+
+// Garden chapter 2's story. Milo naps in the garden and a ladybird lands on him: on his
+// foot, his belly, his hand, his nose. Each time he reaches for it, it moves on. A sneeze
+// sends it onto his head, where he cannot see it, and he looks for it everywhere else.
+// The mouse arrives; he asks her to show him (« Montre-moi… », from the café), she does,
+// takes it and puts it on a flower. Milo names each part of his body as the ladybird
+// lands on it. Words the games have not taught are listed in docs/story-vocabulary.md.
+export type LadybirdScene = 'nap' | 'foot' | 'belly' | 'hand' | 'nose' | 'search' | 'mouse' | 'flower';
+export type LadybirdSpeaker = 'La conteuse' | 'Milo' | 'La souris';
+export type LadybirdLine = {
+  speaker: LadybirdSpeaker;
+  text: string;
+  clip: string;
+  audio?: string;
+  gap?: number;
+};
+export type LadybirdPage = { scene: LadybirdScene; lines: LadybirdLine[]; pause?: number };
+
+const clips = catalog.clips as Record<string, { text?: string }>;
+// A line is spoken once its clip is in the catalog; until then it is shown without sound.
+function line(speaker: LadybirdSpeaker, text: string, clip: string): LadybirdLine {
+  return { speaker, text, clip, audio: clip in clips ? clip : undefined };
+}
+const teller = (text: string, clip: string) => line('La conteuse', text, clip);
+const milo = (text: string, clip: string) => line('Milo', text, clip);
+const mouse = (text: string, clip: string) => line('La souris', text, clip);
+
+export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] } = {
+  id: 'garden-ladybird',
+  title: 'Sur mon nez !',
+  pages: [
+    {
+      scene: 'nap',
+      lines: [
+        teller('Dans le jardin, Milo dort.', 'narrator-ladybird-nap'),
+        milo('Je dors.', 'garden-story-sleep'),
+      ],
+    },
+    {
+      scene: 'foot',
+      // The ladybird flies in during the narrator's line and a moment after it.
+      lines: [
+        { ...teller('Une coccinelle arrive.', 'narrator-ladybird-arrives'), gap: 900 },
+        milo('Oh ! Sur mon pied !', 'ladybird-foot'),
+      ],
+    },
+    { scene: 'belly', lines: [milo('Hi hi hi ! Sur mon ventre !', 'ladybird-belly')], pause: 1500 },
+    { scene: 'hand', lines: [milo('Sur ma main !', 'ladybird-hand')], pause: 1500 },
+    {
+      scene: 'nose',
+      lines: [
+        { ...milo('Sur mon nez !', 'ladybird-nose'), gap: 700 },
+        { ...milo('Atchoum !', 'ladybird-sneeze'), gap: 700 },
+        teller('Oh ! Milo tombe.', 'narrator-milo-falls'),
+      ],
+      pause: 1500,
+    },
+    {
+      scene: 'search',
+      lines: [
+        { ...milo('Mon pied ? Non.', 'ladybird-not-foot'), gap: 500 },
+        { ...milo('Mon ventre ? Non.', 'ladybird-not-belly'), gap: 500 },
+        milo('Ma main ? Non.', 'ladybird-not-hand'),
+      ],
+    },
+    {
+      scene: 'mouse',
+      lines: [
+        { ...teller('La souris arrive.', 'narrator-mouse-arrives'), gap: 900 },
+        milo('Montre-moi la coccinelle !', 'ladybird-show'),
+        mouse('Ici ! Sur ta tête !', 'mouse-ladybird-here'),
+      ],
+    },
+    {
+      scene: 'flower',
+      // She takes it during the narrator's line and puts it down before Milo thanks her.
+      lines: [
+        { ...teller('La souris a la coccinelle !', 'narrator-mouse-has-ladybird'), gap: 1600 },
+        milo('Merci !', 'merci'),
+      ],
+    },
+  ],
+};

@@ -1,0 +1,23 @@
+{
+  "narrator": {
+    "narrator-ladybird-nap": "Dans le jardin, Milo dort.",
+    "narrator-ladybird-arrives": "Une coccinelle arrive.",
+    "narrator-milo-falls": "Oh ! Milo tombe.",
+    "narrator-mouse-arrives": "La souris arrive.",
+    "narrator-mouse-has-ladybird": "La souris a la coccinelle !"
+  },
+  "milo": {
+    "ladybird-foot": "Oh ! Sur mon pied !",
+    "ladybird-belly": "Hi hi hi ! Sur mon ventre !",
+    "ladybird-hand": "Sur ma main !",
+    "ladybird-nose": "Sur mon nez !",
+    "ladybird-sneeze": "Atchoum !",
+    "ladybird-not-foot": "Mon pied ? Non.",
+    "ladybird-not-belly": "Mon ventre ? Non.",
+    "ladybird-not-hand": "Ma main ? Non.",
+    "ladybird-show": "Montre-moi la coccinelle !"
+  },
+  "mouse": {
+    "mouse-ladybird-here": "Ici ! Sur ta tête !"
+  }
+}
