@@ -39,7 +39,7 @@ export type Engagement = {
     | 'activity_close'
     | 'activity_reset'
     | 'listening_response'
-    // The garden's listening games: she went through a level's examples to the end.
+    // A listening game: she went through a level's examples to the end.
     | 'examples_complete'
     | 'story_open'
     | 'story_page'
@@ -55,6 +55,8 @@ export type Engagement = {
   trials?: Trial[];
   serviceTurns?: ServiceTurn[];
   moveTurns?: MoveTurn[];
+  // The café's listening games: the example cards a level showed (content/cafeExamples.ts).
+  examples?: string[];
   // Garden chapter 1: the new moves a level's examples showed.
   moves?: Move[];
   // Garden chapter 1's listening game: what she heard and which figure she chose.

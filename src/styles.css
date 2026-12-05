@@ -6059,3 +6059,170 @@ tbody tr:last-child td {
     opacity: 0;
   }
 }
+
+/* ---------- The café's example cards (CafeExamples) ----------
+   Each picture is drawn in its last pose; the animations start from the first one and
+   end on it, once. Without animation the card shows the end: the food lifted, in Milo's
+   paw, uncovered, in his bubble. */
+.cafe-examples .game-header {
+  min-height: 88px;
+  height: auto;
+}
+.garden-example > .cafe-example-picture {
+  width: min(88vw, 620px);
+  height: auto;
+  max-height: min(52dvh, 440px);
+}
+/* A new food, named: it beats gently on the counter. */
+.cx-named {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: cx-beat 1.4s ease-in-out 0.5s 3;
+}
+@keyframes cx-beat {
+  50% {
+    transform: scale(1.1);
+  }
+}
+/* « Montre-moi… »: the finger comes up, taps, and the food lifts with a glow. */
+.cx-tap {
+  opacity: 0;
+  animation: cx-tap 1.7s ease-in-out 0.3s both;
+}
+@keyframes cx-tap {
+  0% {
+    opacity: 0;
+    transform: translate(40px, 90px);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(0, 0) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, 40px);
+  }
+}
+.cx-lift {
+  transform: translateY(-24px);
+  animation: cx-lift 0.4s ease-out 1.15s both;
+}
+@keyframes cx-lift {
+  from {
+    transform: none;
+  }
+}
+.cx-halo {
+  opacity: 0.45;
+  animation: cx-appear 0.4s ease-out 1.15s both;
+}
+@keyframes cx-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* « Donne-moi… » and « Je voudrais… »: the finger pushes the food from the counter into
+   his paw, then lets go. */
+.cx-carry {
+  animation: cx-carry 1.5s ease-in-out var(--cx-delay, 0s) both;
+}
+@keyframes cx-carry {
+  0%,
+  30% {
+    transform: translate(var(--cx-dx), var(--cx-dy));
+  }
+  85%,
+  100% {
+    transform: none;
+  }
+}
+.cx-carry-finger {
+  opacity: 0;
+  animation: cx-carry-finger 1.5s ease-in-out var(--cx-delay, 0s) both;
+}
+@keyframes cx-carry-finger {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--cx-dx) + 40px), calc(var(--cx-dy) + 90px));
+  }
+  25%,
+  30% {
+    opacity: 1;
+    transform: translate(var(--cx-dx), var(--cx-dy));
+  }
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 30px);
+  }
+}
+/* « J’ai… »: the cloth lifts off his paw and is gone. */
+.cx-cloth {
+  opacity: 0;
+  transform: translate(-10px, -60px) rotate(-18deg);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: cx-cloth 0.7s ease-in var(--cx-delay, 0s) both;
+}
+@keyframes cx-cloth {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+/* « Je voudrais… »: a thought bubble grows out of his head. */
+.cx-bubble {
+  animation: cx-bubble 0.5s ease-out var(--cx-delay, 0s) both;
+}
+@keyframes cx-bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+/* Chapter 3: something to eat or drink comes up from her side; eating or drinking, he
+   bobs as he chews or swallows. */
+.cx-arrive {
+  animation: cx-arrive 0.8s ease-out 1.1s both;
+}
+@keyframes cx-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+}
+.cx-chew {
+  animation: cx-chew 0.45s ease-in-out 0.6s 4 alternate;
+}
+@keyframes cx-chew {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-named,
+  .cx-tap,
+  .cx-lift,
+  .cx-halo,
+  .cx-carry,
+  .cx-carry-finger,
+  .cx-cloth,
+  .cx-bubble,
+  .cx-arrive,
+  .cx-chew {
+    animation: none;
+  }
+}

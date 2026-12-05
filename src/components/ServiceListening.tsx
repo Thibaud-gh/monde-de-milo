@@ -19,9 +19,15 @@ import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
 import { FoodArt, Milo } from './Art';
 import { Icon } from './Icon';
+import type { ReviewProps } from './CafeExamples';
 import { ServiceArt } from './ServiceArt';
 
-export function ServiceListening({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
+export function ServiceListening({
+  activity,
+  onHome,
+  onReview,
+  reviewed = 0,
+}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
   const [{ saved, resetId }] = useState(() => {
     const { events } = getStore();
     return { saved: serviceCheckpoint(events, activity), resetId: listeningResetId(events, 2) };
@@ -97,6 +103,11 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
+  // Back from level 3's examples: the same line again.
+  useEffect(() => {
+    if (reviewed && !complete) playPrompt();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewed]);
   function choose(choice: ServiceAnswer) {
     if (blocked.current || !ready || complete) return;
     const next = { ...response.current, ...choice };
@@ -278,6 +289,11 @@ export function ServiceListening({ activity, onHome }: { activity: ActivityId; o
         >
           <Icon name="sound" />
         </button>
+        {onReview && (
+          <button className="secondary garden-review" disabled={!!feedback} onClick={onReview}>
+            <Icon name="book" /> Exemples
+          </button>
+        )}
       </header>
       <p className="service-instructions">{instructions}</p>
       {audioError && (

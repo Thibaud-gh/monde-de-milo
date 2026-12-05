@@ -11,10 +11,16 @@ import { useFoodDrag } from '../lib/useFoodDrag';
 import { record, useProgress } from '../lib/store';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { FoodArt, Milo } from './Art';
+import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
 // Chapter 1's listening game. Its records keep the identifiers first stored on devices.
 const chapter = 0;
-export function Game({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
+export function Game({
+  activity,
+  onHome,
+  onReview,
+  reviewed = 0,
+}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
   const contentId = activityKey(chapter, activity, 'understanding');
   const profile = useProgress();
   const [name] = useState(() => profile.learnerName || 'Prénom');
@@ -145,6 +151,11 @@ export function Game({ activity, onHome }: { activity: ActivityId; onHome: () =>
     const timeout = setTimeout(() => setDemoVisible(false), trial.action === 'show' ? 2500 : 3000);
     return () => clearTimeout(timeout);
   }, [demoVisible, audioReady, demoRun, trial.action]);
+  // Back from level 3's examples: the same line again.
+  useEffect(() => {
+    if (reviewed && !isComplete) speak();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewed]);
   function revealHint() {
     setHint(true);
     setDemoVisible(true);
@@ -272,6 +283,11 @@ export function Game({ activity, onHome }: { activity: ActivityId; onHome: () =>
         <button className="round" aria-label="Un petit coup de main" onClick={showHint} disabled={busy}>
           <Icon name="help" />
         </button>
+        {onReview && (
+          <button className="secondary garden-review" disabled={busy} onClick={onReview}>
+            <Icon name="book" /> Exemples
+          </button>
+        )}
       </header>
       {audioError && (
         <button className="audio-notice" onClick={speak}>

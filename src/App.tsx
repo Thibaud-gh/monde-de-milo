@@ -12,9 +12,7 @@ import { getStore, record } from './lib/store';
 import { SessionTwoStory } from './components/SessionTwo';
 import { MouseStory } from './components/MouseStory';
 import { SpeakingCafe } from './components/SpeakingCafe';
-import { CafeGame } from './components/CafeGame';
-import { Game } from './components/Game';
-import { ServiceListening } from './components/ServiceListening';
+import { BonjourListening, ServiceListeningGame, SnackListening } from './components/CafeListening';
 import { ServiceSpeaking } from './components/ServiceSpeaking';
 import { GardenListening } from './components/GardenListening';
 import { BodyListening } from './components/BodyListening';
@@ -37,9 +35,9 @@ const chapterScreens: Record<
     Story?: GameScreen;
   }
 > = {
-  'bonjour-milo': { Listening: Game, Story },
-  'jai-faim': { Listening: CafeGame, Speaking: SpeakingCafe, Story: SessionTwoStory },
-  'je-voudrais': { Listening: ServiceListening, Speaking: ServiceSpeaking, Story: MouseStory },
+  'bonjour-milo': { Listening: BonjourListening, Story },
+  'jai-faim': { Listening: SnackListening, Speaking: SpeakingCafe, Story: SessionTwoStory },
+  'je-voudrais': { Listening: ServiceListeningGame, Speaking: ServiceSpeaking, Story: MouseStory },
   bouge: { Listening: GardenListening, Speaking: MovesSpeaking, Story: GardenStory },
   corps: { Listening: BodyListening, Story: LadybirdStory },
 };

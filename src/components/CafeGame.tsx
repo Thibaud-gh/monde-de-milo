@@ -21,11 +21,17 @@ import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
 import { narrationFor } from '../content/narration';
 import { FoodArt, Milo } from './Art';
+import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
 
 const emptyChoices: CafeChoices = { held: null, given: null };
 
-export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: () => void }) {
+export function CafeGame({
+  activity,
+  onHome,
+  onReview,
+  reviewed = 0,
+}: { activity: ActivityId; onHome: () => void } & Partial<ReviewProps>) {
   const [{ saved, resetId }] = useState(() => {
     const { events } = getStore();
     // A reset that syncs while this round is open must not inherit its progress.
@@ -110,6 +116,11 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
+  // Back from level 3's examples: the same line again.
+  useEffect(() => {
+    if (reviewed && !complete) speak();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewed]);
   function respond(food: Food, performed: PerformedAction) {
     if (blocked.current || !ready || complete) return;
     if (guessAndGive) {
@@ -248,6 +259,11 @@ export function CafeGame({ activity, onHome }: { activity: ActivityId; onHome: (
         <button className="round" aria-label="Un petit coup de main" disabled={!!feedback} onClick={hint}>
           <Icon name="help" />
         </button>
+        {onReview && (
+          <button className="secondary garden-review" disabled={!!feedback} onClick={onReview}>
+            <Icon name="book" /> Exemples
+          </button>
+        )}
       </header>
       {audioError && (
         <button className="audio-notice" onClick={speak}>
