@@ -36,6 +36,15 @@ Chapter 2’s live café worked with the child; the first chapter 3 speaking gam
 
 The first version of part one was still read as “Milo serves us again”: he wore his apron and stood beside the menu, as in Chapter 2. Roles now have to be visible without words. Whoever wears the apron serves: Milo hands it to her at the start (« À toi de servir ! ») and takes it back at « On échange ! ». The customer sits behind the table with a napkin and his plate in front of him, and the things she can offer lie on a tray on her side of the screen, next to the apron.
 
+## Example cards before each café level
+
+The garden's games open each level with its new words, and the café's games now do the same (5 December 2026, at the parent's request). The rules the cards follow:
+
+- **One card per new thing, in the level's own words.** A new food is named alone on the counter (« Une pomme. »); a new sentence is the level's own line (« Montre-moi la pomme ! »). Where a level puts two new sentences together, a last card says them together, as the level will (« J’ai une pomme. Je voudrais une banane. »). Level 3 brings nothing new and has no cards first, only a button to see the whole chapter again.
+- **The picture shows what the line asks her to do, the way the game shows it.** « Montre-moi » is a finger that taps the food, which lifts, as it does when she touches it; « Donne-moi » is the finger sliding it into Milo's paw, as when she drags it. « J’ai » lifts the very cloth that hides what Milo holds in chapter 2's game, so she learns that what is under the cloth is what he has. « Je voudrais » puts the food in a thought bubble (the parent's idea), then slides it into his paw, since in the game she gives him what he would like. Chapter 3's cards are the scenes the level shows.
+- **Nothing new to record.** Every card uses a line Milo already says in the games or the menu.
+- **One thing to watch.** Chapter 3's second level also uses a bubble, as a frame around the pictures she chooses from (« Que fait Milo ? »), not as a wish. The two have not been seen to clash; if they do, the « Je voudrais » bubble can change shape.
+
 ## The garden, chapter 1: moving
 
 The garden is the second theme. It stays on one topic for several chapters and adds about one word family per chapter, which the next chapter combines: the moves here, body parts in chapter 2, both together in « Jacques a dit » in chapter 3, and everything with the café language in chapter 4.
@@ -57,5 +66,4 @@ Five parts: *la tête, la main, le pied, le nez, le ventre*. The speaking game i
 - **Levels.** Stage 1 takes three parts far from each other on the body (head, hand, foot), on two cards. Stage 2 adds the two in the middle, the nose and the belly, on four cards: the nose is on the head, so the two rings differ only in size and place. Stage 3 mixes all five and brings nothing new; chapter 1 had seven moves to spread over three stages, this one has five words and keeps to them.
 - **Drawn for this game.** Milo has no apron here, a paler tummy, toes on his feet and a palm on his raised hand; the mouse has toes and a pink hand. A plain brown oval in a ring did not read as a foot or a belly.
 - **Story, « Sur mon nez ! ».** The problem: a ladybird will not let Milo nap. The tries: each time he finds it (*Sur mon pied ! Sur mon ventre ! Sur ma main ! Sur mon nez !*) it has moved on, and after his sneeze it is on his head, the one place he cannot see; he looks where it has been (*Mon pied ? Non.*). The solution is the mouse's: she can see it. The parent chose the ending: Milo asks « Montre-moi la coccinelle ! », the request the café's first game taught her, the mouse answers « Ici ! Sur ta tête ! », takes it and puts it on a flower, and he thanks her. Each part is said at the moment the ladybird lands on it, with the game's yellow ring around it, so the word and the place arrive together. *Ta tête* is the only « your »: chapter 3 will teach it.
-
 

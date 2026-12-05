@@ -9,6 +9,7 @@ import type { Engagement, LearningEvent } from '../lib/model';
 import { activityKey, listeningResetId } from '../lib/progression';
 import { getStore, record } from '../lib/store';
 import { useActivitySession } from '../lib/useActivitySession';
+import { ExampleCards } from './ExampleCards';
 import { Icon } from './Icon';
 
 // The garden's listening games, answered by touch. Milo or the mouse says a line and she
@@ -316,15 +317,11 @@ export function CardListening<Item extends string>({
   );
 }
 
-// The new things one by one: Milo or the mouse shows it and says it. She can hear it
-// again, then goes on to the next one.
+// The new things one by one: Milo or the mouse shows it and says it.
 function CardExamples<Item extends string>({
   game,
-  title,
   items,
-  doneLabel,
-  onDone,
-  onBack,
+  ...props
 }: {
   game: CardGame<Item>;
   title: string;
@@ -333,71 +330,16 @@ function CardExamples<Item extends string>({
   onDone: () => void;
   onBack: () => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const [heard, setHeard] = useState(false);
-  const [player] = useState(() => new Audio());
-  const { who, item } = items[index];
-  const lineOf = (each: { who: Mover; item: Item }) => narrationFor(game.show(each.who, each.item));
-  useHeldAudio(items.map(each => lineOf(each).audio));
-  const last = index === items.length - 1;
-
-  function play() {
-    const { audio, text } = lineOf(items[index]);
-    const done = () => setHeard(true);
-    playAudio(audio, text, done, done, undefined, player);
-  }
-
-  useEffect(() => {
-    setHeard(false);
-    // Leave a moment to look at the picture before it is named.
-    const wait = setTimeout(play, 500);
-    return () => {
-      clearTimeout(wait);
-      stopAudio();
-    };
-    // Each example plays its own line once it appears.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
-
   return (
-    <main className="garden-game garden-examples child-screen">
-      <header className="game-header">
-        <button className="round" aria-label="Retour" onClick={onBack}>
-          <Icon name="left" />
-        </button>
-        <div className="prompt">
-          <span className="game-name">
-            {title} · {index + 1} / {items.length}
-          </span>
-          <h1>Regarde et écoute !</h1>
-        </div>
-        <span className="round garden-header-spacer" aria-hidden="true" />
-      </header>
-      <div className="garden-example">
-        <game.Figure
-          key={`${who}-${item}`}
-          who={who}
-          item={item}
-          className="garden-star"
-          label={game.label(who, item)}
-          close
-        />
-        <p className="garden-example-says" lang="fr">
-          {lineOf(items[index]).text}
-        </p>
-      </div>
-      <div className="garden-example-actions">
-        <button className="secondary" onClick={play}>
-          <Icon name="sound" /> Encore
-        </button>
-        <button
-          className="primary"
-          disabled={!heard}
-          onClick={() => (last ? onDone() : setIndex(i => i + 1))}
-        >
-          {last ? doneLabel : 'Suivant'} <Icon name="right" />
-        </button>
-      </div>
-    </main>
+    <ExampleCards
+      {...props}
+      cards={items.map(({ who, item }) => ({
+        key: `${who}-${item}`,
+        clip: game.show(who, item),
+        picture: (
+          <game.Figure who={who} item={item} className="garden-star" label={game.label(who, item)} close />
+        ),
+      }))}
+    />
   );
 }
