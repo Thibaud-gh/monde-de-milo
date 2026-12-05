@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react';
 import { appleStory, type AppleScene } from '../content/gardenStory';
 import { FoodArt, Milo } from './Art';
 import { SideFigure, groundSpeed, sideTips } from './GaitArt';
@@ -23,7 +23,11 @@ const sceneLabels: Record<AppleScene, string> = {
 // nested inside the box, the first outermost: whatever moves a figure is animated there,
 // in the figure's own coordinates (feet at 160, 380), as the game's cards do. Animating a
 // group around the box instead is not something the iPad has been seen to do.
-type Group = { className?: string; style?: CSSProperties };
+type Group = {
+  className?: string;
+  style?: CSSProperties;
+  onAnimationEnd?: (event: AnimationEvent<SVGGElement>) => void;
+};
 function At({
   x,
   y,
@@ -39,7 +43,7 @@ function At({
 }) {
   const inside = groups.reduceRight<ReactNode>(
     (content, group) => (
-      <g className={group.className} style={group.style}>
+      <g className={group.className} style={group.style} onAnimationEnd={group.onAnimationEnd}>
         {content}
       </g>
     ),
@@ -100,6 +104,22 @@ function travel(who: 'milo' | 'mouse', gait: 'walk' | 'run', seconds: number) {
   const distance = groundSpeed(who, gait) * (who === 'milo' ? miloScale : mouseScale) * seconds;
   return { '--travel': distance.toFixed(0), '--travel-seconds': `${seconds}s` } as CSSProperties;
 }
+// Whether the one who walks or runs in has arrived. The picture changes when the crossing
+// ends, not when the voice does: the iPad starts a recording later than a computer, and
+// someone waiting for the next line would tread on the spot. Replaying the page from its
+// first line sends them back to the start.
+function useArrival(line: number) {
+  const [arrived, setArrived] = useState(false);
+  const [last, setLast] = useState(line);
+  if (last !== line) {
+    setLast(line);
+    if (line === 0) setArrived(false);
+  }
+  const onAnimationEnd = (event: AnimationEvent<SVGGElement>) => {
+    if (event.animationName === 'story-travel') setArrived(true);
+  };
+  return [arrived, onAnimationEnd] as const;
+}
 function StandingMilo(props: Parameters<typeof Milo>[0]) {
   return (
     <svg x="0" y="34" width="320" height="350" viewBox="0 0 320 350" overflow="visible">
@@ -119,6 +139,26 @@ function Shadow({ x, className }: { x: number; className?: string }) {
   return <ellipse className={className} cx={x} cy="375" rx="34" ry="5" fill="#65885C" opacity=".4" />;
 }
 
+// Milo walks in from the right while the narrator says « Milo arrive. » and he says « Je
+// marche ! », stops where his walk ends, facing us, and waves when he speaks to the mouse.
+// The walk is a little shorter than the two lines, so that he is there before the third.
+function MiloArrives({ line }: { line: number }) {
+  const [arrived, onAnimationEnd] = useArrival(line);
+  if (line < 2 && !arrived)
+    return (
+      <g style={travel('milo', 'walk', 3.2)}>
+        <MiloAt x={380} groups={[{ className: 'story-travel', style: miloUnit, onAnimationEnd }]}>
+          <SideFigure who="milo" pose="walk" />
+        </MiloAt>
+      </g>
+    );
+  return (
+    <MiloAt x={380}>
+      <StandingMilo happy waving={line >= 2} />
+    </MiloAt>
+  );
+}
+
 // The run, the leap and the fall, in one picture. She runs in from the right at the speed
 // her feet push the grass back, takes off where the run ends, dives at the apple, passes
 // under it and lands flat on her nose and her toes, where she stays, seeing stars.
@@ -130,11 +170,13 @@ const dashTurn =
   360;
 const dashFeet = dashStart + dashToes.toes.x * mouseScale;
 function Dash({ line }: { line: number }) {
-  if (line === 0)
+  const [arrived, onAnimationEnd] = useArrival(line);
+  // She takes off as her run ends, or on the narrator's « Oh ! » if that comes first.
+  if (line === 0 && !arrived)
     return (
       <g style={travel('mouse', 'run', 2.3)}>
         <Shadow x={dashFeet + 5} className="story-travel" />
-        <MouseAt x={dashStart} groups={[{ className: 'story-travel', style: mouseUnit }]}>
+        <MouseAt x={dashStart} groups={[{ className: 'story-travel', style: mouseUnit, onAnimationEnd }]}>
           <SideFigure who="mouse" pose="run" />
         </MouseAt>
       </g>
@@ -293,19 +335,7 @@ function Scene({ scene, line }: { scene: AppleScene; line: number }) {
         <MouseAt x={197}>
           <StandingMouse arms={line === 3 ? 'cheer' : 'down'} eyes={line === 3 ? 'happy' : 'open'} />
         </MouseAt>
-        {/* He walks in from the right for as long as « Milo arrive. » and « Je marche ! »
-            take, a little over so that he never treads on the spot, and stops to talk. */}
-        {line < 2 ? (
-          <g style={travel('milo', 'walk', 3.75)}>
-            <MiloAt x={380} groups={[{ className: 'story-travel', style: miloUnit }]}>
-              <SideFigure who="milo" pose="walk" />
-            </MiloAt>
-          </g>
-        ) : (
-          <MiloAt x={380}>
-            <StandingMilo waving happy />
-          </MiloAt>
-        )}
+        <MiloArrives line={line} />
       </>
     ),
     'milo-jump': (
