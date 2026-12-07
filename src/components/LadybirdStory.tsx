@@ -4,8 +4,17 @@ import { ladybirdStory, type LadybirdScene } from '../content/ladybirdStory';
 import { rings } from './BodyArt';
 import { Garden } from './GardenStory';
 import { BugPuppet, BugRig, type Place } from './rig/BugRig';
-import { EYES, MOUTH, MiloPuppet, MiloRig, miloRest, type MiloAnchor, type MiloPose } from './rig/MiloRig';
-import { MOUSE_EYES, MousePuppet, MouseRig, mouseRest, type MousePose } from './rig/MouseRig';
+import {
+  EYES,
+  MOUTH,
+  MiloPuppet,
+  MiloRig,
+  miloRest,
+  miloWhole,
+  type MiloAnchor,
+  type MiloPose,
+} from './rig/MiloRig';
+import { MOUSE_EYES, MousePuppet, MouseRig, mouseRest, mouseWhole, type MousePose } from './rig/MouseRig';
 import { StoryPlayer } from './StoryPlayer';
 
 // « Sur mon nez ! », played by puppets. Milo, the mouse and the ladybird are each drawn
@@ -106,11 +115,6 @@ const starts: Record<LadybirdScene, Start> = {
   flower: { milo: lookUp, mouse: mousePointing, bug: 'head', props: { ringHead: 1 } },
 };
 const scenes = ladybirdStory.pages.map(page => page.scene);
-// A pose is set whole, except his breathing, which never stops.
-const miloWhole: MiloPose = { ...miloRest };
-delete miloWhole.breath;
-const mouseWhole: MousePose = { ...mouseRest };
-delete mouseWhole.breath;
 
 const pop = { duration: 0.35, ease: 'back.out(2.5)' };
 const spring = (seconds = 0.45) => ({ duration: seconds, ease: 'elastic.out(1.1, 0.4)' });
@@ -188,8 +192,8 @@ class Stage {
     this.timeline?.kill();
     this.timeline = undefined;
     const start = starts[scene];
-    this.milo.set({ ...miloWhole, ...start.milo });
-    this.mouse.set({ ...mouseWhole, x: mouseAway, ...start.mouse });
+    this.milo.set({ ...miloWhole, talk: 0, ...start.milo });
+    this.mouse.set({ ...mouseWhole, talk: 0, x: mouseAway, ...start.mouse });
     if (start.mouse) this.mouse.set({ x: 0 });
     gsap.killTweensOf(this.p);
     Object.assign(this.p, propsRest, { ask: scene === 'search' ? 1 : 0 }, start.props);

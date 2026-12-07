@@ -1,11 +1,55 @@
 import { useEffect } from 'react';
 import { setMusicNarrating } from './menuMusic';
 import catalog from '../../public/audio/catalog.json';
-const clips: Record<string, { file: string; signature: string; contentHash?: string }> = catalog.clips;
+const clips: Record<string, { file: string; signature: string; contentHash?: string; voice?: string }> =
+  catalog.clips;
 // Play prepared voice clips only. Missing audio never falls back to system TTS.
 let current: HTMLAudioElement | null = null;
 let currentSource: AudioBufferSourceNode | null = null;
 let generation = 0;
+
+// Who is speaking, and how open their mouth is right now: the puppets (components/rig)
+// move their mouths with their own voice.
+export type Voice = 'milo' | 'mouse' | 'narrator';
+const voiceNames: Record<string, Voice> = {
+  [catalog.voice.name]: 'milo',
+  [catalog.mouseVoice.name]: 'mouse',
+  [catalog.narratorVoice.name]: 'narrator',
+};
+export function voiceOf(id: string): Voice | undefined {
+  const name = clips[id]?.voice;
+  return name ? voiceNames[name] : undefined;
+}
+let said: { voice: Voice; level: () => number } | null = null;
+// 0 while `voice` is silent, up to 1 on its loudest syllables.
+export function voiceLevel(voice: Voice) {
+  if (said?.voice !== voice) return 0;
+  const level = said.level();
+  return level > 0.08 ? Math.min(1, level) ** 0.7 : 0;
+}
+// How loud a decoded clip is, sixty times a second, against its own loudest moment.
+const envelopeRate = 60;
+const envelopes = new WeakMap<AudioBuffer, Float32Array>();
+function envelope(buffer: AudioBuffer) {
+  let made = envelopes.get(buffer);
+  if (made) return made;
+  const samples = buffer.getChannelData(0);
+  const hop = Math.max(1, Math.floor(buffer.sampleRate / envelopeRate));
+  made = new Float32Array(Math.ceil(samples.length / hop));
+  let peak = 0;
+  for (let i = 0; i < made.length; i++) {
+    // Two hops wide, so that the pitch of the voice does not show.
+    const from = Math.max(0, (i - 1) * hop);
+    const to = Math.min(samples.length, (i + 1) * hop);
+    let sum = 0;
+    for (let j = from; j < to; j++) sum += samples[j] * samples[j];
+    made[i] = Math.sqrt(sum / Math.max(1, to - from));
+    peak = Math.max(peak, made[i]);
+  }
+  if (peak > 0) for (let i = 0; i < made.length; i++) made[i] /= peak * 0.55;
+  envelopes.set(buffer, made);
+  return made;
+}
 
 // Voices play through Web Audio when they can: in WebKit (the iPad) the audio element
 // takes about 0.1 s to start and reports the end about 0.4 s late, which left long
@@ -127,6 +171,7 @@ export function useHeldAudio(ids: readonly string[]) {
 
 export function stopAudio() {
   generation++;
+  said = null;
   setMusicNarrating(false);
   if (currentSource) {
     currentSource.onended = null;
@@ -163,6 +208,7 @@ export function playAudio(
     source.connect(context.destination);
     source.onended = () => {
       if (token !== generation) return;
+      said = null;
       currentSource = null;
       setMusicNarrating(false);
       onEnd?.();
@@ -170,6 +216,19 @@ export function playAudio(
     currentSource = source;
     setMusicNarrating(true);
     source.start();
+    const voice = voiceOf(id);
+    if (voice) {
+      try {
+        const loudness = envelope(kept);
+        const startedAt = context.currentTime;
+        said = {
+          voice,
+          level: () => loudness[Math.floor((context.currentTime - startedAt) * envelopeRate)] ?? 0,
+        };
+      } catch {
+        // A mouth that does not move is not worth failing a line for.
+      }
+    }
     queueMicrotask(() => {
       if (token === generation) onStart?.();
     });
@@ -183,6 +242,7 @@ export function playAudio(
   setMusicNarrating(true);
   audio.onended = () => {
     if (token === generation) {
+      said = null;
       current = null;
       setMusicNarrating(false);
       onEnd?.();
@@ -193,6 +253,18 @@ export function playAudio(
   const reportStarted = () => {
     if (token !== generation || failed || started) return;
     started = true;
+    // The audio element does not say how loud it is: the mouth opens and shuts at the
+    // pace of syllables for as long as the clip plays.
+    const voice = voiceOf(id);
+    if (voice)
+      said = {
+        voice,
+        level: () => {
+          if (audio.paused || audio.ended) return 0;
+          const at = audio.currentTime;
+          return (0.3 + 0.7 * Math.abs(Math.sin(at * 9.5))) * (0.7 + 0.3 * Math.sin(at * 3.1 + 1));
+        },
+      };
     onStart?.();
   };
   audio.onplaying = reportStarted;
@@ -218,6 +290,7 @@ export function playAudio(
       return;
     }
     failed = true;
+    said = null;
     audio.onended = null;
     audio.onplaying = null;
     audio.pause();

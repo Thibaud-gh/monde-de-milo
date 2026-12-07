@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import type { ReactNode } from 'react';
 
 // The mouse as a puppet: the same mouse as `Mouse` in MouseStory.tsx, facing left in her
 // 140 × 150 box, cut into parts that move on their own. See MiloRig.tsx for how a rig
@@ -8,7 +9,7 @@ const coat = '#b7b1c6';
 const pink = '#e9a9a9';
 const ink = '#47362f';
 
-export const MOUSE_EYES = { open: 0, happy: 1 } as const;
+export const MOUSE_EYES = { open: 0, happy: 1, shut: 2 } as const;
 
 const shoulderNear = { x: 54, y: 96 };
 const shoulderFar = { x: 93, y: 98 };
@@ -41,11 +42,25 @@ export const mouseRest = {
   // Steps taken so far, and how much of a walk her feet and body show (0 to 1).
   step: 0,
   walk: 0,
+  // 0 to 1: her head dips as she speaks. The figures set it from her voice.
+  nod: 0,
+  // What her near hand holds (`held` of MousePuppet): how much of it shows, and its turn.
+  held: 0,
+  hold: 0,
 };
 export type MouseState = typeof mouseRest;
 export type MousePose = Partial<MouseState>;
+// A whole pose: everything but what never stops (her breathing) and what her voice moves.
+export const mouseWhole: MousePose = (() => {
+  const whole: MousePose = { ...mouseRest };
+  delete whole.breath;
+  delete whole.talk;
+  delete whole.nod;
+  return whole;
+})();
 
-export function MousePuppet() {
+// `held` is drawn about her near hand: (0, 0) is the hand.
+export function MousePuppet({ held }: { held?: ReactNode }) {
   return (
     <g data-p="mouse">
       <path
@@ -99,6 +114,14 @@ export function MousePuppet() {
             strokeWidth="3"
             strokeLinecap="round"
           />
+          <path
+            data-p="eyeShut"
+            d="M44 49l12 3"
+            fill="none"
+            stroke={ink}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </g>
         <g fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round">
           <path data-p="armF" />
@@ -106,6 +129,7 @@ export function MousePuppet() {
         </g>
         {/* What she holds sits on her near hand. */}
         <g data-p="handN">
+          <g data-p="held">{held}</g>
           <g data-anchor="paw" transform="translate(-1 -5)" />
         </g>
       </g>
@@ -222,7 +246,7 @@ export class MouseRig {
     );
     this.part('head').setAttribute(
       'transform',
-      `${shift(0, s.headY - bounce * 1.2)} ${about(70, 82, s.headRot)}`,
+      `${shift(0, s.headY - bounce * 1.2 + s.nod * 1.5)} ${about(70, 82, s.headRot)}`,
     );
     this.part('tail').setAttribute(
       'transform',
@@ -232,7 +256,8 @@ export class MouseRig {
     this.foot('footB', 91, 1);
     const open = s.eyes === MOUSE_EYES.open;
     this.part('eyeOpen').setAttribute('display', open ? 'inline' : 'none');
-    this.part('eyeHappy').setAttribute('display', open ? 'none' : 'inline');
+    this.part('eyeHappy').setAttribute('display', s.eyes === MOUSE_EYES.happy ? 'inline' : 'none');
+    this.part('eyeShut').setAttribute('display', s.eyes === MOUSE_EYES.shut ? 'inline' : 'none');
     if (open) this.part('eyeOpen').setAttribute('transform', about(50, 50, 0, 1, Math.max(0.08, s.eyeOpen)));
     const speaking = s.talk > 0.03;
     this.part('mouth').setAttribute('display', speaking ? 'none' : 'inline');
@@ -244,5 +269,9 @@ export class MouseRig {
     this.arm('armN', shoulderNear, nearX, s.armNY, s.armNB);
     this.arm('armF', shoulderFar, farX, s.armFY, s.armFB);
     this.part('handN').setAttribute('transform', shift(nearX, s.armNY));
+    const held = this.part('held');
+    held.setAttribute('display', s.held > 0.001 ? 'inline' : 'none');
+    held.setAttribute('opacity', String(round(Math.min(1, s.held))));
+    held.setAttribute('transform', `rotate(${round(s.hold)})`);
   }
 }

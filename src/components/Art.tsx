@@ -164,7 +164,7 @@ export function MiloApron() {
   );
 }
 // The napkin a customer tucks under his chin.
-function MiloNapkin() {
+export function MiloNapkin() {
   return (
     <>
       <path

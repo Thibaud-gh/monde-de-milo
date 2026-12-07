@@ -1,7 +1,10 @@
 import gsap from 'gsap';
+import type { ReactNode } from 'react';
+import { MiloNapkin } from '../Art';
 
-// Milo as a puppet: the same bear as `Milo` in Art.tsx (without his apron, with the paler
-// tummy and the toes of the body chapter), cut into parts that each move on their own.
+// Milo as a puppet: the same bear as `Milo` in Art.tsx, cut into parts that each move on
+// their own. He wears his waiter's apron, a customer's napkin, or nothing, and then shows
+// the paler tummy and the toes of the body chapter.
 // The drawing is in Milo's own 320 × 350 box. `MiloPuppet` is the drawing; `MiloRig`
 // holds the numbers that pose it (`s`) and writes them to the drawing once per frame.
 // Animations tween the numbers, so that any pose flows into the next one.
@@ -64,9 +67,26 @@ export const miloRest = {
   footR: 0,
   footLY: 0,
   footRY: 0,
+  // 0 to 1: his head dips as he speaks. The figures set it from his voice.
+  nod: 0,
+  // What a paw holds (`heldL` and `heldR` of MiloPuppet): how much of it shows, 0 to 1,
+  // and how far it is turned.
+  heldL: 0,
+  heldR: 0,
+  holdL: 0,
+  holdR: 0,
 };
 export type MiloState = typeof miloRest;
 export type MiloPose = Partial<MiloState>;
+// A whole pose: everything but what never stops (his breathing) and what his voice moves.
+export const miloWhole: MiloPose = (() => {
+  const whole: MiloPose = { ...miloRest };
+  delete whole.breath;
+  delete whole.talk;
+  delete whole.nod;
+  return whole;
+})();
+export type MiloOutfit = 'apron' | 'napkin' | 'none';
 
 // Where things sit on him, in his own box: `data-anchor` marks in the drawing.
 type Spot = 'foot' | 'belly' | 'hand' | 'nose' | 'head';
@@ -88,16 +108,18 @@ function Eye({ x, side }: { x: number; side: 'L' | 'R' }) {
     </g>
   );
 }
-function Foot({ x, side }: { x: number; side: 'L' | 'R' }) {
+function Foot({ x, side, toes }: { x: number; side: 'L' | 'R'; toes: boolean }) {
   return (
     <g data-p={`foot${side}`}>
       <ellipse cx={x} cy="321" rx="43" ry="24" fill={dark} />
-      <g fill={pale}>
-        <ellipse cx={x} cy="327" rx="19" ry="9" />
-        <circle cx={x - 22} cy="312" r="6" />
-        <circle cx={x} cy="307" r="6.5" />
-        <circle cx={x + 22} cy="312" r="6" />
-      </g>
+      {toes && (
+        <g fill={pale}>
+          <ellipse cx={x} cy="327" rx="19" ry="9" />
+          <circle cx={x - 22} cy="312" r="6" />
+          <circle cx={x} cy="307" r="6.5" />
+          <circle cx={x + 22} cy="312" r="6" />
+        </g>
+      )}
       {side === 'L' && (
         <>
           <g data-anchor="foot" transform={`translate(${x - 4} 313)`} />
@@ -107,11 +129,33 @@ function Foot({ x, side }: { x: number; side: 'L' | 'R' }) {
     </g>
   );
 }
+// His waiter's apron, as `MiloApron` in Art.tsx, but with its straps going straight up
+// under his chin: the puppet's arms are in front of his body, and would hide straps that
+// went out to his shoulders.
+function Apron() {
+  return (
+    <>
+      <path d="M122 229l2-39h13l-1 39h49l-1-39h13l2 39 13 9 14 73c-35 13-97 14-132 0l14-73Z" fill="#365878" />
+      <path d="M136 266h50v30c-15 8-35 8-50 0Z" fill="#F8D767" />
+      <path d="m142 272 11 9 11-9 11 9 6-9" fill="none" stroke="#E8BB43" strokeWidth="2" />
+      <path
+        d="M100 300q27 10 60 10t61-9m-83-28 1 21q21 7 44 0v-22"
+        fill="none"
+        stroke="#9DB6B9"
+        strokeWidth="2.2"
+        strokeDasharray="4 5"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
 // An arm is drawn behind his head and its paw in front of it, so that a shoulder never
 // shows on his face when he looks down, and a paw held up beside his head stays whole.
-function Paw({ side }: { side: 'L' | 'R' }) {
+// What he holds is drawn about the middle of his paw, behind it, so that the paw grips it.
+function Paw({ side, held }: { side: 'L' | 'R'; held?: ReactNode }) {
   return (
     <g data-p={`paw${side}`}>
+      <g data-p={`held${side}`}>{held}</g>
       <circle r="23" fill={fur} />
       {/* The pads, laid out along the arm: its toes are at the far end. */}
       <g data-p={`pads${side}`} fill={pale}>
@@ -130,15 +174,32 @@ function Paw({ side }: { side: 'L' | 'R' }) {
   );
 }
 
-export function MiloPuppet() {
+export function MiloPuppet({
+  outfit = 'none',
+  toes = outfit === 'none',
+  heldL,
+  heldR,
+}: {
+  outfit?: MiloOutfit;
+  toes?: boolean;
+  // Drawn in the paw's own coordinates: (0, 0) is the middle of the paw.
+  heldL?: ReactNode;
+  heldR?: ReactNode;
+}) {
   return (
     <g data-p="milo">
-      <Foot x={105} side="L" />
-      <Foot x={218} side="R" />
+      <Foot x={105} side="L" toes={toes} />
+      <Foot x={218} side="R" toes={toes} />
       <g data-p="torso">
         <path d="M88 199c5-23 29-43 72-43s68 20 73 43l16 99c-36 32-140 32-177 0Z" fill={fur} />
-        <ellipse cx="160" cy="249" rx="45" ry="39" fill="#D9AE82" />
-        <path d="M155 262q5 5 10 0" fill="none" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
+        {outfit === 'none' && (
+          <>
+            <ellipse cx="160" cy="249" rx="45" ry="39" fill="#D9AE82" />
+            <path d="M155 262q5 5 10 0" fill="none" stroke="#A87349" strokeWidth="3" strokeLinecap="round" />
+          </>
+        )}
+        {outfit === 'apron' && <Apron />}
+        {outfit === 'napkin' && <MiloNapkin />}
         <g data-anchor="belly" transform="translate(166 238)" />
         <g data-anchor="ring-belly" transform="translate(160 250)" />
       </g>
@@ -195,8 +256,8 @@ export function MiloPuppet() {
         <g data-anchor="head" transform="translate(160 25)" />
         <g data-anchor="ring-head" transform="translate(160 116)" />
       </g>
-      <Paw side="L" />
-      <Paw side="R" />
+      <Paw side="L" held={heldL} />
+      <Paw side="R" held={heldR} />
     </g>
   );
 }
@@ -288,6 +349,11 @@ export class MiloRig {
     const pads = this.part(`pads${side}`);
     pads.setAttribute('transform', `rotate(${round((Math.atan2(y - cy, x - cx) * 180) / Math.PI)})`);
     pads.setAttribute('opacity', String(round(palm)));
+    const held = this.part(`held${side}`);
+    const shown = side === 'L' ? this.s.heldL : this.s.heldR;
+    held.setAttribute('display', shown > 0.001 ? 'inline' : 'none');
+    held.setAttribute('opacity', String(round(Math.min(1, shown))));
+    held.setAttribute('transform', `rotate(${round(side === 'L' ? this.s.holdL : this.s.holdR)})`);
   }
   render() {
     const s = this.s;
@@ -301,7 +367,7 @@ export class MiloRig {
     );
     this.part('head').setAttribute(
       'transform',
-      `${shift(s.headX, s.headY - s.breath * 2.6)} ${about(160, 200, s.headRot)}`,
+      `${shift(s.headX, s.headY - s.breath * 2.6 + s.nod * 3)} ${about(160, 200, s.headRot)}`,
     );
     this.part('earL').setAttribute(
       'transform',
