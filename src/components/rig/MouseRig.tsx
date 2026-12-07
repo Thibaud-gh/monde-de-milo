@@ -1,0 +1,248 @@
+import gsap from 'gsap';
+
+// The mouse as a puppet: the same mouse as `Mouse` in MouseStory.tsx, facing left in her
+// 140 × 150 box, cut into parts that move on their own. See MiloRig.tsx for how a rig
+// works: `s` holds the numbers of her pose and `render` writes them to the drawing.
+
+const coat = '#b7b1c6';
+const pink = '#e9a9a9';
+const ink = '#47362f';
+
+export const MOUSE_EYES = { open: 0, happy: 1 } as const;
+
+const shoulderNear = { x: 54, y: 96 };
+const shoulderFar = { x: 93, y: 98 };
+const ground = { x: 76, y: 147 };
+// How far a foot goes with each step, in her own units.
+export const mouseStride = 18;
+
+export const mouseRest = {
+  // Where she stands, from her place: she walks in from the right.
+  x: 0,
+  y: 0,
+  // Leaning about her feet; she faces left, so a lean forward is negative.
+  rot: 0,
+  sx: 1,
+  sy: 1,
+  breath: 0,
+  headRot: 0,
+  headY: 0,
+  eyes: MOUSE_EYES.open as number,
+  eyeOpen: 1,
+  talk: 0,
+  // Each arm goes from its shoulder to its hand (x, y), bowed by `B`.
+  armNX: 48,
+  armNY: 116,
+  armNB: -3,
+  armFX: 98,
+  armFY: 118,
+  armFB: 3,
+  tail: 0,
+  // Steps taken so far, and how much of a walk her feet and body show (0 to 1).
+  step: 0,
+  walk: 0,
+};
+export type MouseState = typeof mouseRest;
+export type MousePose = Partial<MouseState>;
+
+export function MousePuppet() {
+  return (
+    <g data-p="mouse">
+      <path
+        data-p="tail"
+        d="M102 130q34 6 30-24-3-15-15-9"
+        fill="none"
+        stroke={pink}
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <ellipse data-p="footA" cx="62" cy="142" rx="12" ry="5.5" fill={pink} />
+      <ellipse data-p="footB" cx="91" cy="142" rx="12" ry="5.5" fill={pink} />
+      <g data-p="body">
+        <ellipse cx="76" cy="105" rx="33" ry="37" fill={coat} />
+        <ellipse cx="70" cy="111" rx="20" ry="25" fill="#efeaf3" />
+        <path d="M53 82h31l-15 22Z" fill="#f8d767" stroke="#e8bb43" strokeWidth="2" strokeLinejoin="round" />
+        <g data-p="head">
+          <circle cx="43" cy="24" r="18" fill={coat} />
+          <circle cx="43" cy="24" r="10.5" fill="#f2c1c1" />
+          <circle cx="91" cy="22" r="20" fill={coat} />
+          <circle cx="91" cy="22" r="12" fill="#f2c1c1" />
+          <path d="M45 37Q20 50 12 64q18 15 40 12Z" fill={coat} />
+          <circle cx="67" cy="54" r="30" fill={coat} />
+          <ellipse cx="61" cy="67" rx="8" ry="5" fill={pink} opacity=".65" />
+          <circle cx="14" cy="63" r="5.5" fill="#e58a8a" />
+          <path
+            d="M27 66l-13 9m15-5-8 13"
+            fill="none"
+            stroke="#8d86a0"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            data-p="mouth"
+            d="M31 73q7 5 14 0"
+            fill="none"
+            stroke={ink}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <ellipse data-p="mouthTalk" cx="38" cy="75" rx="5" ry="3.4" fill={ink} />
+          <g data-p="eyeOpen">
+            <ellipse cx="50" cy="50" rx="4.5" ry="5.5" fill={ink} />
+            <circle cx="48.5" cy="48" r="1.5" fill="#fff9ed" />
+          </g>
+          <path
+            data-p="eyeHappy"
+            d="M44 52q6-7 12 0"
+            fill="none"
+            stroke={ink}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
+        <g fill="none" stroke="#a49db7" strokeWidth="9" strokeLinecap="round">
+          <path data-p="armF" />
+          <path data-p="armN" />
+        </g>
+        {/* What she holds sits on her near hand. */}
+        <g data-p="handN">
+          <g data-anchor="paw" transform="translate(-1 -5)" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+const round = (value: number) => Math.round(value * 100) / 100;
+function about(x: number, y: number, rot: number, sx = 1, sy = 1) {
+  const scale = sx === 1 && sy === 1 ? '' : ` scale(${round(sx)} ${round(sy)})`;
+  return `translate(${round(x)} ${round(y)}) rotate(${round(rot)})${scale} translate(${round(-x)} ${round(-y)})`;
+}
+const shift = (x: number, y: number) => `translate(${round(x)} ${round(y)})`;
+
+export class MouseRig {
+  s: MouseState = { ...mouseRest };
+  private parts = new Map<string, SVGElement>();
+  private anchors = new Map<string, SVGGraphicsElement>();
+
+  constructor(root: SVGElement) {
+    root.querySelectorAll<SVGElement>('[data-p]').forEach(el => this.parts.set(el.dataset.p!, el));
+    root
+      .querySelectorAll<SVGGraphicsElement>('[data-anchor]')
+      .forEach(el => this.anchors.set(el.dataset.anchor!, el));
+    this.render();
+  }
+  anchor(name: 'paw') {
+    return this.anchors.get(name)!;
+  }
+  set(pose: MousePose) {
+    gsap.killTweensOf(this.s, Object.keys(pose).join(','));
+    Object.assign(this.s, pose);
+  }
+  to(timeline: gsap.core.Timeline, pose: MousePose, vars: gsap.TweenVars = {}, at?: gsap.Position) {
+    const { eyes, ...moving } = pose;
+    if (eyes !== undefined) timeline.set(this.s, { eyes }, at);
+    if (Object.keys(moving).length)
+      timeline.to(
+        this.s,
+        { duration: 0.35, ease: 'power2.inOut', overwrite: 'auto', ...moving, ...vars },
+        at,
+      );
+    return timeline;
+  }
+  talk(seconds: number) {
+    const timeline = gsap.timeline();
+    const syllable = 0.15;
+    const count = Math.max(1, Math.round(seconds / syllable));
+    for (let i = 0; i < count; i++) {
+      const open = 0.55 + 0.45 * Math.abs(Math.sin(i * 1.9 + 0.5));
+      timeline
+        .to(this.s, { talk: open, duration: syllable * 0.45, ease: 'sine.out' })
+        .to(this.s, { talk: 0.1, duration: syllable * 0.55, ease: 'sine.in' });
+    }
+    timeline.to(this.s, { talk: 0, duration: 0.08 });
+    return timeline;
+  }
+  blink() {
+    if (this.s.eyes !== MOUSE_EYES.open || this.s.eyeOpen < 0.9) return;
+    gsap
+      .timeline()
+      .to(this.s, { eyeOpen: 0.1, duration: 0.07, ease: 'power1.in' })
+      .to(this.s, { eyeOpen: 1, duration: 0.11, ease: 'power1.out' });
+  }
+  // She walks `steps` steps to the left and stops: her feet stay where they are put down,
+  // because she moves forward by one stride for each step.
+  walkIn(timeline: gsap.core.Timeline, steps: number, seconds: number, at: gsap.Position = 0) {
+    timeline.set(this.s, { x: steps * mouseStride, step: 0, walk: 1 }, at);
+    timeline.to(this.s, { x: 0, step: steps, duration: seconds, ease: 'none', overwrite: 'auto' }, at);
+    timeline.to(this.s, { walk: 0, duration: 0.22, ease: 'power2.out' }, '>');
+    // She settles: a lean into the stop, and back.
+    timeline.to(this.s, { rot: -5, duration: 0.14, ease: 'power2.out' }, '<');
+    timeline.to(this.s, { rot: 0, duration: 0.5, ease: 'elastic.out(1.1, 0.45)' }, '>');
+    return timeline;
+  }
+
+  private part(name: string) {
+    return this.parts.get(name)!;
+  }
+  private arm(name: string, shoulder: { x: number; y: number }, x: number, y: number, bow: number) {
+    const dx = x - shoulder.x;
+    const dy = y - shoulder.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const cx = (shoulder.x + x) / 2 + (-dy / length) * bow;
+    const cy = (shoulder.y + y) / 2 + (dx / length) * bow;
+    this.part(name).setAttribute(
+      'd',
+      `M${shoulder.x} ${shoulder.y}Q${round(cx)} ${round(cy)} ${round(x)} ${round(y)}`,
+    );
+  }
+  // A foot during the walk: half the time on the ground, going back under her as she
+  // moves on, half the time lifted and carried forward.
+  private foot(name: string, restX: number, phase: number) {
+    const s = this.s;
+    const cycle = (((s.step + phase) % 2) + 2) % 2;
+    const planted = cycle < 1;
+    const along = planted ? cycle : cycle - 1;
+    const x = planted ? -0.5 + along : 0.5 - along;
+    const lift = planted ? 0 : Math.sin(Math.PI * along);
+    this.part(name).setAttribute(
+      'transform',
+      `${shift(x * mouseStride * s.walk, -lift * 5 * s.walk)} ${about(restX, 142, -lift * 14 * s.walk)}`,
+    );
+  }
+  // `time` sways her tail while she stands.
+  render(time = 0) {
+    const s = this.s;
+    const bounce = Math.abs(Math.sin(Math.PI * s.step)) * s.walk;
+    const swing = Math.sin(Math.PI * s.step) * s.walk;
+    this.part('mouse').setAttribute('transform', shift(s.x, s.y));
+    this.part('body').setAttribute(
+      'transform',
+      `${shift(0, -bounce * 2.5)} ${about(ground.x, ground.y, s.rot - 4 * s.walk, s.sx, s.sy * (1 + s.breath * 0.02))}`,
+    );
+    this.part('head').setAttribute(
+      'transform',
+      `${shift(0, s.headY - bounce * 1.2)} ${about(70, 82, s.headRot)}`,
+    );
+    this.part('tail').setAttribute(
+      'transform',
+      about(102, 130, s.tail + swing * 9 + Math.sin(time * 1.4) * 4),
+    );
+    this.foot('footA', 62, 0);
+    this.foot('footB', 91, 1);
+    const open = s.eyes === MOUSE_EYES.open;
+    this.part('eyeOpen').setAttribute('display', open ? 'inline' : 'none');
+    this.part('eyeHappy').setAttribute('display', open ? 'none' : 'inline');
+    if (open) this.part('eyeOpen').setAttribute('transform', about(50, 50, 0, 1, Math.max(0.08, s.eyeOpen)));
+    const speaking = s.talk > 0.03;
+    this.part('mouth').setAttribute('display', speaking ? 'none' : 'inline');
+    this.part('mouthTalk').setAttribute('display', speaking ? 'inline' : 'none');
+    if (speaking) this.part('mouthTalk').setAttribute('transform', about(38, 75, 0, 1, 0.3 + s.talk));
+    // Walking, her arms swing against her feet.
+    const nearX = s.armNX - swing * 7;
+    const farX = s.armFX + swing * 7;
+    this.arm('armN', shoulderNear, nearX, s.armNY, s.armNB);
+    this.arm('armF', shoulderFar, farX, s.armFY, s.armFB);
+    this.part('handN').setAttribute('transform', shift(nearX, s.armNY));
+  }
+}

@@ -13,7 +13,10 @@ export type LadybirdLine = {
   text: string;
   clip: string;
   audio?: string;
+  // Silence after the line and before it, in milliseconds, while the picture moves: what
+  // happens in them is in components/LadybirdStory.tsx, which reads `lead`.
   gap?: number;
+  lead?: number;
 };
 export type LadybirdPage = { scene: LadybirdScene; lines: LadybirdLine[]; pause?: number };
 
@@ -39,27 +42,34 @@ export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] }
     },
     {
       scene: 'foot',
-      // The ladybird flies in during the narrator's line and a moment after it.
+      // The ladybird flies in during the narrator's line; it lands, and Milo wakes.
       lines: [
-        { ...teller('Une coccinelle arrive.', 'narrator-ladybird-arrives'), gap: 900 },
+        { ...teller('Une coccinelle arrive.', 'narrator-ladybird-arrives'), gap: 1400 },
         milo('Oh ! Sur mon pied !', 'ladybird-foot'),
       ],
     },
-    { scene: 'belly', lines: [milo('Hi hi hi ! Sur mon ventre !', 'ladybird-belly')], pause: 1500 },
-    { scene: 'hand', lines: [milo('Sur ma main !', 'ladybird-hand')], pause: 1500 },
+    // He reaches for it and it flies on, before he says where it is now.
+    {
+      scene: 'belly',
+      lines: [{ ...milo('Hi hi hi ! Sur mon ventre !', 'ladybird-belly'), lead: 1500 }],
+      pause: 1000,
+    },
+    { scene: 'hand', lines: [{ ...milo('Sur ma main !', 'ladybird-hand'), lead: 1600 }], pause: 1100 },
     {
       scene: 'nose',
       lines: [
-        { ...milo('Sur mon nez !', 'ladybird-nose'), gap: 700 },
-        { ...milo('Atchoum !', 'ladybird-sneeze'), gap: 700 },
+        // After the line the sneeze builds up; after the sneeze he sways.
+        { ...milo('Sur mon nez !', 'ladybird-nose'), lead: 1300, gap: 1000 },
+        { ...milo('Atchoum !', 'ladybird-sneeze'), gap: 1050 },
         teller('Oh ! Milo tombe.', 'narrator-milo-falls'),
       ],
-      pause: 1500,
+      pause: 1300,
     },
     {
       scene: 'search',
       lines: [
-        { ...milo('Mon pied ? Non.', 'ladybird-not-foot'), gap: 500 },
+        // He gets up first.
+        { ...milo('Mon pied ? Non.', 'ladybird-not-foot'), lead: 1500, gap: 500 },
         { ...milo('Mon ventre ? Non.', 'ladybird-not-belly'), gap: 500 },
         milo('Ma main ? Non.', 'ladybird-not-hand'),
       ],
@@ -67,7 +77,7 @@ export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] }
     {
       scene: 'mouse',
       lines: [
-        { ...teller('La souris arrive.', 'narrator-mouse-arrives'), gap: 900 },
+        { ...teller('La souris arrive.', 'narrator-mouse-arrives'), gap: 1200 },
         milo('Montre-moi la coccinelle !', 'ladybird-show'),
         mouse('Ici ! Sur ta tête !', 'mouse-ladybird-here'),
       ],
@@ -76,7 +86,7 @@ export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] }
       scene: 'flower',
       // She takes it during the narrator's line and puts it down before Milo thanks her.
       lines: [
-        { ...teller('La souris a la coccinelle !', 'narrator-mouse-has-ladybird'), gap: 1600 },
+        { ...teller('La souris a la coccinelle !', 'narrator-mouse-has-ladybird'), gap: 1900 },
         milo('Merci !', 'merci'),
       ],
     },

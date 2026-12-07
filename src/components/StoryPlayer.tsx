@@ -3,8 +3,9 @@ import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { getStore, record } from '../lib/store';
 import { Icon } from './Icon';
 
-// `gap` is the silence after a line, when the picture needs longer than the voice.
-export type StoryLine = { speaker?: string; text: string; audio?: string; gap?: number };
+// `gap` is the silence after a line, when the picture needs longer than the voice; `lead`
+// is the silence before it, when something must happen in the picture before it is named.
+export type StoryLine = { speaker?: string; text: string; audio?: string; gap?: number; lead?: number };
 export type StoryPage = { lines: readonly StoryLine[]; pause?: number };
 
 // A line without a recording stays on screen long enough to be read aloud by an adult.
@@ -13,7 +14,8 @@ function readingTime(text: string) {
 }
 
 // A narrated picture story: one or more spoken lines per page, optional autoplay and
-// replay, and no quiz. `scene` draws the picture for the page and the line being spoken.
+// replay, and no quiz. `scene` draws the picture for the page and the line being spoken;
+// `run` changes each time the page is told again, for a picture that plays once.
 export function StoryPlayer({
   title,
   contentId,
@@ -24,11 +26,12 @@ export function StoryPlayer({
   title: string;
   contentId: string;
   pages: readonly StoryPage[];
-  scene: (page: number, line: number) => ReactNode;
+  scene: (page: number, line: number, run: number) => ReactNode;
   onHome: () => void;
 }) {
   const [page, setPage] = useState(0);
   const [line, setLine] = useState(0);
+  const [run, setRun] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [audioError, setAudioError] = useState(false);
   const [player] = useState(() => new Audio());
@@ -58,12 +61,14 @@ export function StoryPlayer({
         else if (autoPlayRef.current && !isLastPage)
           nextTimer.current = setTimeout(() => changePage(page + 1), pause);
       };
-      if (spoken.audio)
-        playAudio(spoken.audio, spoken.text, next, () => setAudioError(true), undefined, player);
-      else {
-        stopAudio();
-        nextTimer.current = setTimeout(next, readingTime(spoken.text));
-      }
+      const speak = () => {
+        if (spoken.audio)
+          playAudio(spoken.audio, spoken.text, next, () => setAudioError(true), undefined, player);
+        else nextTimer.current = setTimeout(next, readingTime(spoken.text));
+      };
+      if (!spoken.audio || spoken.lead) stopAudio();
+      if (spoken.lead) nextTimer.current = setTimeout(speak, spoken.lead);
+      else speak();
     };
     say(0);
   }
@@ -73,10 +78,14 @@ export function StoryPlayer({
     autoPlayRef.current = enabled;
     setAutoPlay(enabled);
     clearTimeout(nextTimer.current);
-    if (enabled && !isLastPage) narratePage();
+    if (enabled && !isLastPage) {
+      setRun(count => count + 1);
+      narratePage();
+    }
   }
   function replayPage() {
     record({ kind: 'engagement', contentId, sessionId, event: 'story_audio_replay', page });
+    setRun(count => count + 1);
     narratePage();
   }
   useEffect(() => {
@@ -132,7 +141,7 @@ export function StoryPlayer({
           {page + 1} / {pages.length}
         </span>
       </header>
-      {scene(page, line)}
+      {scene(page, line, run)}
       <div className="story-caption">
         <p>
           {severalSpeakers && <small className="story-speaker">{current.speaker}</small>}

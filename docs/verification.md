@@ -219,3 +219,12 @@ Simulator and local browser observations from development review are preserved; 
 
 - At the parent's request, *Que fait Milo ?* shows only the pictures to choose from, as the garden's games do: no small Milo beside them, no thought bubble around them. The instruction now reads « Écoute Milo et choisis la bonne image. » Level 3 is unchanged (Milo, the counter, the pictures in his bubble).
 - In headless Chrome the level was played to turn 6: its first four turns showed two pictures, its fifth four, none with a bubble or the small Milo; checked at 1180×820 and 820×1180. Level 3 still shows its bubble. Not yet tried on the iPad.
+
+## « Sur mon nez ! » played by puppets — 7 December 2026
+
+- The story's pictures were rebuilt: Milo, the mouse and the ladybird are jointed puppets moved by GSAP (README, « Puppets »). Lines, clips and plot are unchanged; five lines gained a silence before them and several pauses changed, so the story now lasts about 53 s.
+- Filmed from the real story player in headless Chrome at 60 frames a second on a driven clock, with each clip lasting its catalog duration: 3163 frames, no console error. Read on contact sheets (four frames a second) and in close-ups of each page: every flight lands before its line names the part, each line's moves end before the next line starts, and the frame-to-frame change shows no jump at any page turn or line change (the largest changes are the sneeze and the fall, which are meant to be sudden).
+- By hand: next page in mid-flight, previous page, « Réécouter la page » and autoplay off and on each start the page from its first pose. Found and fixed here: hearing a one-line page again replayed the voice over a picture that had already finished.
+- With reduced motion each line shows its end pose; the three « Mon pied ? Non. » lines show Milo looking at the part with its « ? » ring.
+- The film used a stand-in for the audio element, so it does not show how the real voices start on the iPad. **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad by me, not played by Prénom, nothing heard.**
+- 138 tests pass; none of them covers the puppets.
