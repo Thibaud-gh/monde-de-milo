@@ -5132,48 +5132,17 @@ tbody tr:last-child td {
 }
 
 /* ---------- The garden: Milo and the mouse moving ---------- */
+/* Jumping and dancing are puppets moved by GSAP (src/components/rig/moveActs.ts), and so
+   are the fall and the « Zzz » (GardenArt.tsx); what is left here is the sleeper's
+   breathing, the turn and the run's speed lines. */
 .garden-figure {
   display: block;
   overflow: visible;
 }
 .garden-move,
-.garden-shadow,
-.garden-notes,
-.garden-zzz,
-.garden-speed,
-.garden-dizzy {
+.garden-speed {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-}
-.garden-move-jump {
-  animation: garden-jump 0.9s ease-in-out infinite;
-}
-.garden-shadow-jump {
-  transform-origin: 50% 50%;
-  animation: garden-jump-shadow 0.9s ease-in-out infinite;
-}
-/* Dancing: the hips sway and bounce on the beat, the head tips the other way, the arms
-   wave in the air and the feet tap in turn. */
-.garden-move-dance {
-  animation: garden-dance 1s ease-in-out infinite;
-}
-.dance-head {
-  animation: dance-head 1s ease-in-out infinite;
-}
-.dance-arm {
-  animation: dance-arm 1s ease-in-out infinite;
-}
-.dance-foot-a,
-.dance-foot-b {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: dance-foot 1s ease-in-out infinite;
-}
-.dance-foot-b {
-  animation-delay: -0.5s;
-}
-.garden-notes {
-  animation: garden-float 1.6s ease-in-out infinite;
 }
 /* Turning: four views in turn, front, side, back and other side. The figure narrows
    as one view gives way to the next, like something really turning. */
@@ -5209,9 +5178,6 @@ tbody tr:last-child td {
 .garden-move-sleep {
   animation: garden-breathe 2.6s ease-in-out infinite;
 }
-.garden-zzz {
-  animation: garden-float 2.6s ease-in-out infinite;
-}
 /* Walking and running, seen from the side. The joints' angles are in garden-gait.css. */
 .gait-tuft {
   animation: gait-ground linear infinite;
@@ -5239,122 +5205,14 @@ tbody tr:last-child td {
 .garden-figure.garden-still .gait-tuft {
   animation-play-state: paused;
 }
-.garden-tumble {
-  animation: garden-fall 3.4s linear infinite;
-}
-.garden-dizzy {
-  animation: garden-dizzy 3.4s linear infinite;
-}
 .garden-still .garden-move,
-.garden-still .garden-shadow,
-.garden-still .garden-notes,
-.garden-still .garden-zzz,
 .garden-still .garden-speed,
-.garden-still .garden-dizzy,
-.garden-still .garden-tumble,
-.garden-still .spin-view,
-.garden-still .dance-head,
-.garden-still .dance-arm,
-.garden-still .dance-foot-a,
-.garden-still .dance-foot-b {
+.garden-still .spin-view {
   animation: none;
 }
-/* Still, the turn shows its front and the fall its end. */
+/* Still, the turn shows its front. */
 .garden-still .spin-1 {
   opacity: 1;
-}
-.garden-still .garden-tumble {
-  transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
-}
-.garden-still .dance-foot-a {
-  transform: translateY(-14px) rotate(-8deg);
-}
-/* A still card still has to read: the jump floats and the dance leans. */
-.garden-still .garden-move-jump {
-  transform: translateY(-34px);
-}
-.garden-still .garden-move-dance {
-  transform: rotate(-7deg);
-}
-@keyframes garden-jump {
-  0%,
-  100% {
-    transform: translateY(0) scale(1.04, 0.95);
-  }
-  15% {
-    transform: translateY(0) scale(1, 1);
-  }
-  50% {
-    transform: translateY(-70px) scale(0.98, 1.03);
-  }
-  85% {
-    transform: translateY(0) scale(1, 1);
-  }
-}
-@keyframes garden-jump-shadow {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.32;
-  }
-  50% {
-    transform: scale(0.6);
-    opacity: 0.16;
-  }
-}
-@keyframes garden-dance {
-  0%,
-  100% {
-    transform: translate(-10px, 0) rotate(-4deg);
-  }
-  25% {
-    transform: translate(0, -12px) rotate(0deg);
-  }
-  50% {
-    transform: translate(10px, 0) rotate(4deg);
-  }
-  75% {
-    transform: translate(0, -12px) rotate(0deg);
-  }
-}
-@keyframes dance-head {
-  0%,
-  100% {
-    transform: rotate(8deg);
-  }
-  50% {
-    transform: rotate(-8deg);
-  }
-}
-@keyframes dance-arm {
-  0%,
-  100% {
-    transform: rotate(18deg);
-  }
-  50% {
-    transform: rotate(-18deg);
-  }
-}
-@keyframes dance-foot {
-  0%,
-  50%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: translateY(-18px) rotate(-10deg);
-  }
-}
-@keyframes garden-float {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(-14px);
-    opacity: 0.7;
-  }
 }
 @keyframes garden-turn {
   0%,
@@ -5384,76 +5242,14 @@ tbody tr:last-child td {
     transform: scale(1.01, 1.06);
   }
 }
-/* A wobble, then forward onto the nose with a little bounce, a few dizzy stars, and
-   up again. */
-@keyframes garden-fall {
-  0%,
-  12% {
-    transform: translateX(0) rotate(0deg);
-    animation-timing-function: ease-in-out;
-  }
-  19% {
-    transform: translateX(0) rotate(6deg);
-    animation-timing-function: ease-in-out;
-  }
-  26% {
-    transform: translateX(0) rotate(-8deg);
-    animation-timing-function: ease-in;
-  }
-  40% {
-    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
-    animation-timing-function: ease-out;
-  }
-  45% {
-    transform: translateX(var(--fall-slide)) rotate(calc(var(--fall-turn) + 7deg));
-    animation-timing-function: ease-in;
-  }
-  50%,
-  84% {
-    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: translateX(0) rotate(0deg);
-  }
-}
-@keyframes garden-dizzy {
-  0%,
-  44% {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  52%,
-  80% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  86%,
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .garden-move,
-  .garden-shadow,
-  .garden-notes,
-  .garden-zzz,
   .garden-speed,
-  .garden-dizzy,
-  .garden-tumble,
-  .spin-view,
-  .dance-head,
-  .dance-arm,
-  .dance-foot-a,
-  .dance-foot-b {
+  .spin-view {
     animation: none !important;
   }
   .spin-1 {
     opacity: 1;
-  }
-  .garden-tumble {
-    transform: translateX(var(--fall-slide)) rotate(var(--fall-turn));
   }
   .gait-bob,
   .gait-hip,
