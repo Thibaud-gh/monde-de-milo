@@ -1,6 +1,12 @@
 import type { ChapterPicture, ThemeId } from '../content/chapters';
 import { foods } from '../content/week1';
-import { BasketArt, FoodArt, Milo } from './Art';
+import { BasketArt, FoodArt } from './Art';
+import { miloActs } from './rig/acts';
+import { MiloFigure, type MiloAct } from './rig/Figures';
+import { EYES } from './rig/MiloRig';
+
+// Milo waves from his garden, pleased to see her.
+const hello: MiloAct = { pose: { ...miloActs.wave.pose, eyes: EYES.happy }, play: miloActs.wave.play };
 
 // The second place in Milo's world: the garden behind the café, where the games are
 // about moving.
@@ -83,9 +89,7 @@ export function GardenScene({ className = '' }: { className?: string }) {
         </g>
       ))}
 
-      <svg x="390" y="112" width="320" height="350">
-        <Milo waving happy />
-      </svg>
+      <MiloFigure act={hello} x={390} y={112} width={320} height={350} />
 
       {/* A ball and a skipping rope, ready for the games. */}
       <path
