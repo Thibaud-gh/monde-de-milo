@@ -5608,7 +5608,8 @@ tbody tr:last-child td {
 .body-rest {
   opacity: 0.5;
 }
-.body-part {
+/* Among the choices the ring beats; once found, the part moves instead. */
+.body-figure:not(.body-found) .body-part {
   animation: body-beat 1.5s ease-in-out infinite;
 }
 @keyframes body-beat {
@@ -5621,7 +5622,7 @@ tbody tr:last-child td {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .body-part {
+  .body-figure:not(.body-found) .body-part {
     animation: none;
   }
 }
