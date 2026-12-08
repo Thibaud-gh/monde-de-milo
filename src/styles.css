@@ -2339,19 +2339,6 @@ tbody tr:last-child td {
     opacity: 1;
   }
 }
-.milo-received {
-  position: absolute;
-  z-index: 3;
-  width: 110px;
-  height: 110px;
-  right: -8px;
-  bottom: 28px;
-  pointer-events: none;
-}
-.milo-received > svg {
-  width: 100%;
-  height: 100%;
-}
 .food.given > svg {
   opacity: 0;
 }

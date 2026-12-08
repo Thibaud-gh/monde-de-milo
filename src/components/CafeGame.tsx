@@ -20,7 +20,10 @@ import { getStore, record } from '../lib/store';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import type { PerformedAction } from '../lib/model';
 import { narrationFor } from '../content/narration';
-import { FoodArt, Milo } from './Art';
+import { FoodArt } from './Art';
+import { MiloFigure, type MiloAct } from './rig/Figures';
+import { miloActs } from './rig/acts';
+import { HeldFood, cafeActs, sideOf, watchFood } from './rig/cafeActs';
 import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
 import { LevelEndActions } from './LevelEndActions';
@@ -64,6 +67,8 @@ export function CafeGame({
   const [feedback, setFeedback] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [received, setReceived] = useState<Food | null>(null);
+  // What Milo holds: the last food given to him, kept while it leaves his paws.
+  const [inPaw, setInPaw] = useState<Food | null>(null);
   const target = useRef<HTMLDivElement>(null);
   const blocked = useRef(false);
   const attempts = useRef(0);
@@ -172,6 +177,7 @@ export function CafeGame({
     setFeedback(correct ? (trial.action === 'give' ? 'Merci !' : 'Bravo !') : 'Écoutons encore.');
     if (correct) {
       setReceived(food);
+      if (!guessAndGive && trial.action === 'give') setInPaw(food);
       record({
         kind: 'engagement',
         contentId,
@@ -231,7 +237,7 @@ export function CafeGame({
   if (complete)
     return (
       <main className="completion child-screen">
-        <Milo happy waving />
+        <MiloFigure act={miloActs.cheer} />
         <h1>Merci pour le goûter !</h1>
         <p>
           {activity === 'mission'
@@ -241,6 +247,31 @@ export function CafeGame({
         <LevelEndActions onHome={onHome} onNext={onNext} />
       </main>
     );
+  // In the game where Milo has something, it is drawn in his left paw, held out: he keeps
+  // his paws there. Otherwise he takes what she gives him in his paws.
+  const wrong = !!feedback && !received;
+  const side = drag ? sideOf(drag.x, target.current) : 0;
+  let miloAct: MiloAct;
+  if (guessAndGive)
+    miloAct = received
+      ? cafeActs.pleasedHolding
+      : wrong
+        ? cafeActs.againHolding
+        : drag
+          ? watchFood(side, true)
+          : cafeActs.holding;
+  else
+    miloAct = received
+      ? trial.action === 'give'
+        ? cafeActs.thanks
+        : cafeActs.bravo
+      : wrong
+        ? cafeActs.again
+        : over
+          ? cafeActs.reach
+          : drag
+            ? watchFood(side)
+            : miloActs.idle;
   return (
     <main className="cafe-game child-screen">
       <header className="game-header">
@@ -301,7 +332,7 @@ export function CafeGame({
           </div>
         )}
         <div className={`cafe-customer ${over ? 'receiving' : ''}`} ref={target} data-testid="milo-target">
-          <Milo serving happy={!!received} />
+          <MiloFigure act={miloAct} heldR={inPaw && <HeldFood food={inPaw} />} />
           {trial.cafe.kind === 'contrast' && (
             <div
               className={`cafe-possession ${revealed ? 'revealed' : 'concealed'}`}
@@ -331,11 +362,6 @@ export function CafeGame({
               data-result={revealed ? (choices.given === trial.food ? 'correct' : 'wrong') : undefined}
             >
               <FoodArt food={choices.given} />
-            </div>
-          )}
-          {!guessAndGive && received && trial.action === 'give' && (
-            <div className="cafe-delivered">
-              <FoodArt food={received} />
             </div>
           )}
         </div>

@@ -18,7 +18,9 @@ import { activityKey, listeningResetId, serviceCheckpoint } from '../lib/progres
 import { useActivitySession } from '../lib/useActivitySession';
 import { useFoodDrag } from '../lib/useFoodDrag';
 import { getStore, record } from '../lib/store';
-import { FoodArt, Milo } from './Art';
+import { FoodArt } from './Art';
+import { MiloFigure } from './rig/Figures';
+import { miloActs } from './rig/acts';
 import { Icon } from './Icon';
 import { LevelEndActions } from './LevelEndActions';
 import type { ReviewProps } from './CafeExamples';
@@ -209,7 +211,7 @@ export function ServiceListening({
   if (complete)
     return (
       <main className="completion child-screen">
-        <Milo happy waving />
+        <MiloFigure act={miloActs.cheer} />
         <h1>Bravo, le service est fini !</h1>
         <p>
           {activity === 'mission'

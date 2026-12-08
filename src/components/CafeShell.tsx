@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { isConfigured } from '../lib/cloud';
-import { Milo } from './Art';
+import { MiloFigure } from './rig/Figures';
+import { miloActs } from './rig/acts';
 import { Icon } from './Icon';
 import { ParentAuth } from './ParentAuth';
 
@@ -57,7 +58,7 @@ export function CafeWaiting({
     <main className="speaking-game live-cafe child-screen">
       <CafeHeader title={title} onBack={onBack} />
       <div className="cafe-waiting">
-        <Milo waving />
+        <MiloFigure act={miloActs.wave} />
         <div className="cafe-waiting-message">
           <h2 role="status">En attendant que ton parent se connecte…</h2>
           <button

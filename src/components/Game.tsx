@@ -10,7 +10,10 @@ import { useActivitySession } from '../lib/useActivitySession';
 import { useFoodDrag } from '../lib/useFoodDrag';
 import { record, useProgress } from '../lib/store';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
-import { FoodArt, Milo } from './Art';
+import { FoodArt } from './Art';
+import { MiloFigure } from './rig/Figures';
+import { miloActs } from './rig/acts';
+import { HeldFood, cafeActs, sideOf, watchFood } from './rig/cafeActs';
 import type { ReviewProps } from './CafeExamples';
 import { Icon } from './Icon';
 import { LevelEndActions } from './LevelEndActions';
@@ -46,6 +49,8 @@ export function Game({
   const [busy, setBusy] = useState(false);
   const [holding, setHolding] = useState<Food | null>(null);
   const [received, setReceived] = useState<Food | null>(null);
+  // What Milo holds: the last food given to him, kept while it leaves his paws.
+  const [inPaw, setInPaw] = useState<Food | null>(null);
   const [audioError, setAudioError] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   const dropTarget = useRef<HTMLDivElement>(null);
@@ -186,7 +191,10 @@ export function Game({
       setBusy(true);
       setFeedback(current.action === 'give' ? 'Merci !' : 'Oui, bravo !');
       setHolding(current.action === 'show' ? food : null);
-      if (current.action === 'give') setReceived(food);
+      if (current.action === 'give') {
+        setReceived(food);
+        setInPaw(food);
+      }
       // Save the accepted turn before the feedback finishes, including the final completion.
       record({
         kind: 'engagement',
@@ -248,7 +256,7 @@ export function Game({
         <button className="round home-corner" aria-label="Retour au chapitre" onClick={onHome}>
           <Icon name="left" />
         </button>
-        <Milo happy waving />
+        <MiloFigure act={miloActs.cheer} />
         <h1>Merci pour ton aide !</h1>
         <p>{activity === 'mission' ? 'Tu peux revenir jouer quand tu veux.' : 'On continue ?'}</p>
         <LevelEndActions onHome={onHome} onNext={onNext} />
@@ -304,12 +312,22 @@ export function Game({
           className={`milo-target ${overMilo ? 'receiving' : ''} ${feedback.startsWith('Merci') ? 'received' : ''}`}
           data-testid="milo-target"
         >
-          <Milo happy={feedback === 'Merci !' || feedback === 'Oui, bravo !'} />
-          {received && (
-            <div className="milo-received">
-              <FoodArt food={received} />
-            </div>
-          )}
+          <MiloFigure
+            act={
+              feedback === 'Merci !'
+                ? cafeActs.thanks
+                : feedback === 'Oui, bravo !'
+                  ? cafeActs.bravo
+                  : feedback
+                    ? cafeActs.again
+                    : overMilo
+                      ? cafeActs.reach
+                      : drag
+                        ? watchFood(sideOf(drag.x, dropTarget.current))
+                        : miloActs.idle
+            }
+            heldR={inPaw && <HeldFood food={inPaw} />}
+          />
           <span className="target-shadow" />
         </div>
         {hint && audioReady && demoVisible && (

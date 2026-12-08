@@ -4,7 +4,9 @@ import { activityState, gameStage, stageActivities, stageCompletions } from '../
 import type { GameKind } from '../lib/progression';
 import type { ActivityId } from '../content/week1';
 import { useProgress } from '../lib/store';
-import { BookArt, FoodArt, Milo } from './Art';
+import { BookArt, FoodArt } from './Art';
+import { MiloFigure } from './rig/Figures';
+import { miloActs } from './rig/acts';
 import { Icon } from './Icon';
 import { PartFigure } from './BodyArt';
 import { MoveFigure } from './GardenArt';
@@ -57,7 +59,7 @@ export function Chapter({
           <h1>{chapter.title}</h1>
           <p>{chapter.welcome}</p>
         </div>
-        <Milo waving />
+        <MiloFigure act={miloActs.wave} />
       </div>
       {chapter.available ? (
         <div className={`game-choices chapter-card-grid ${cards === 2 ? 'two-cards' : ''}`}>
