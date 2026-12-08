@@ -67,3 +67,13 @@ Five parts: *la tête, la main, le pied, le nez, le ventre*. The speaking game i
 - **Drawn for this game.** Milo has no apron here, a paler tummy, toes on his feet and a palm on his raised hand; the mouse has toes and a pink hand. A plain brown oval in a ring did not read as a foot or a belly.
 - **Story, « Sur mon nez ! ».** The problem: a ladybird will not let Milo nap. The tries: each time he finds it (*Sur mon pied ! Sur mon ventre ! Sur ma main ! Sur mon nez !*) it has moved on, and after his sneeze it is on his head, the one place he cannot see; he looks where it has been (*Mon pied ? Non.*). The solution is the mouse's: she can see it. The parent chose the ending: Milo asks « Montre-moi la coccinelle ! », the request the café's first game taught her, the mouse answers « Ici ! Sur ta tête ! », takes it and puts it on a flower, and he thanks her. Each part is said at the moment the ladybird lands on it, with the game's yellow ring around it, so the word and the place arrive together. *Ta tête* is the only « your »: chapter 3 will teach it. Since 7 December 2026 the story is played by puppets (README, « Puppets »): the ladybird moves first, in a short silence, and Milo names the part once it has landed, so the line never talks over the flight; the lines, the voices and the plot are unchanged.
 
+## Puppets in the games
+
+On seeing « Sur mon nez ! » played by puppets, the parent asked for the same in every game (8 December 2026): Milo and the mouse when they talk and react, and the pictures she has to recognise. What the pictures follow:
+
+- **A picture she chooses from must tell its word without moving.** Each act has a pose that says it alone (paws on the tummy for « J’ai faim », the glass upside down for « J’ai soif », in the air for « Je saute »); the movement adds to it and never carries the meaning by itself. With reduced motion she sees the poses.
+- **Movement is the reward in the body game.** Among the choices of « Où est mon nez ? » only the ring beats, so that two cards differ by the part and not by who moves more; the part moves once she has found it, and on the example cards that name it.
+- **Milo answers what she does.** His eyes follow the food she drags, his paws come up for it, he holds what she gave him, and he eats or drinks it in chapter 3; a wrong answer gets a tilt of the head and a smile, never a frown.
+- **Only the one who speaks moves their mouth,** and only on their own lines; cards shown as choices do not speak.
+- **The café's example cards for « Montre-moi », « J’ai » and « Je voudrais » stay still,** as the parent asked earlier.
+

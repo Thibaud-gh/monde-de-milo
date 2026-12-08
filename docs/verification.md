@@ -228,3 +228,14 @@ Simulator and local browser observations from development review are preserved; 
 - With reduced motion each line shows its end pose; the three « Mon pied ? Non. » lines show Milo looking at the part with its « ? » ring.
 - The film used a stand-in for the audio element, so it does not show how the real voices start on the iPad. **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad by me, not played by Prénom, nothing heard.**
 - 138 tests pass; none of them covers the puppets.
+
+## The games played by puppets — 8 December 2026
+
+- Milo and the mouse in the games are now the story's puppets (README, « Puppets in the games »): the café's waiter, the pictures of « J’ai faim », « J’ai soif », « Je mange » and « Je bois », the garden's jump, dance, fall and sleep, and the body-part cards. Four sub-agents each converted one area in its own worktree; each result was read on contact sheets before it was merged, and three things were fixed at the merge (a move that ended before the move to its pose jumped back; a food caught by Milo changed size in one frame; a still figure still breathed).
+- Filmed from the merged app in headless Chrome at 30 frames a second on a driven clock, no console error: café chapter 1's examples and three right answers; café chapter 3's examples and three foods dragged to Milo in « Faim ou soif ? » (he eats what he is given); garden chapter 1's examples and three rounds; garden chapter 2's examples and three rounds (the found card's part moves, the other card stays still). Each act was also filmed alone, still, moving and with reduced motion.
+- The film tool's drag sends pointer events to the food itself: a mouse driven from the debugger loses the food as soon as it leaves its card, which is not how a finger behaves on the iPad.
+- Not filmed in the app: giving a food in café chapters 1 and 2 (« Donne-moi », filmed as acts alone and by the sub-agent), the live café and service games' states (they need the parent's dashboard; their figures were filmed alone), « Que fait Milo ? », the handover and end screens.
+- Known and left: the mouse's nibble shows her white tummy through the bite; a banana's bite barely shows; a held food or drink appears at once when Milo goes from hungry straight to eating; the mouse's raised arm crosses her whiskers for a frame or two in the dance; her feet shuffle a little there. The home screen's Milo is still the old drawing.
+- **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad (it could not be unlocked; the install is owed), not played by Prénom, nothing heard.** On the iPad, the body-part cards redraw a copied drawing every frame while a part moves; one card moves at a time, but its cost there is not measured.
+- 138 tests pass; none of them covers the puppets.
+
