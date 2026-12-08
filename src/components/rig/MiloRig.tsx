@@ -70,11 +70,13 @@ export const miloRest = {
   // 0 to 1: his head dips as he speaks. The figures set it from his voice.
   nod: 0,
   // What a paw holds (`heldL` and `heldR` of MiloPuppet): how much of it shows, 0 to 1,
-  // and how far it is turned.
+  // how far it is turned, and how big it is drawn (1: as given).
   heldL: 0,
   heldR: 0,
   holdL: 0,
   holdR: 0,
+  sizeL: 1,
+  sizeR: 1,
 };
 export type MiloState = typeof miloRest;
 export type MiloPose = Partial<MiloState>;
@@ -353,7 +355,9 @@ export class MiloRig {
     const shown = side === 'L' ? this.s.heldL : this.s.heldR;
     held.setAttribute('display', shown > 0.001 ? 'inline' : 'none');
     held.setAttribute('opacity', String(round(Math.min(1, shown))));
-    held.setAttribute('transform', `rotate(${round(side === 'L' ? this.s.holdL : this.s.holdR)})`);
+    const turn = side === 'L' ? this.s.holdL : this.s.holdR;
+    const size = side === 'L' ? this.s.sizeL : this.s.sizeR;
+    held.setAttribute('transform', `rotate(${round(turn)}) scale(${round(size)})`);
   }
   render() {
     const s = this.s;
@@ -419,7 +423,10 @@ export class MiloRig {
       this.part('mouthOh').setAttribute('transform', about(161, 163, 0, 0.6 + 0.4 * s.mouthOpen, open));
     }
     if (s.mouth === MOUTH.laugh)
-      this.part('mouthLaugh').setAttribute('transform', about(161, 153, 0, 1 - s.talk * 0.06, 0.72 + s.talk * 0.58));
+      this.part('mouthLaugh').setAttribute(
+        'transform',
+        about(161, 153, 0, 1 - s.talk * 0.06, 0.72 + s.talk * 0.58),
+      );
     this.arm('L', shoulderL, s.armLX, s.armLY, s.armLB, s.palmL);
     this.arm('R', shoulderR, s.armRX, s.armRY, s.armRB, s.palmR);
     this.part('footL').setAttribute('transform', `${shift(0, -s.footLY)} ${about(105, 338, s.footL)}`);

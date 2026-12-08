@@ -47,6 +47,8 @@ export const mouseRest = {
   // What her near hand holds (`held` of MousePuppet): how much of it shows, and its turn.
   held: 0,
   hold: 0,
+  // How big what she holds is drawn (1: as given).
+  size: 1,
 };
 export type MouseState = typeof mouseRest;
 export type MousePose = Partial<MouseState>;
@@ -272,6 +274,6 @@ export class MouseRig {
     const held = this.part('held');
     held.setAttribute('display', s.held > 0.001 ? 'inline' : 'none');
     held.setAttribute('opacity', String(round(Math.min(1, s.held))));
-    held.setAttribute('transform', `rotate(${round(s.hold)})`);
+    held.setAttribute('transform', `rotate(${round(s.hold)}) scale(${round(s.size)})`);
   }
 }

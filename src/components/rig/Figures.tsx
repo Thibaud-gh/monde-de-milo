@@ -72,6 +72,8 @@ function usePuppet<Pose, Rig extends Puppet<Pose>>(
       s.talk += (level - s.talk) * 0.55;
       if (s.talk < 0.01) s.talk = 0;
       s.nod += (level - s.nod) * 0.12;
+      // A still figure does not breathe.
+      if (frozen.current) s.breath = 0;
       puppet.render(frozen.current || reduced ? 0 : gsap.ticker.time);
     };
     gsap.ticker.add(tick);

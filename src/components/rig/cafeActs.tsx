@@ -198,7 +198,9 @@ export const cafeActs = {
     pose: { ...cradle, heldR: 1, holdR: 0, eyes: EYES.happy, lookY: 0.2, headRot: 0, rot: 0, headY: 0 },
     play: (tl, rig) => {
       // He catches it where she let it go, in front of him, and draws it in.
+      // It comes to him as big as she held it, and settles to the size he holds it at.
       tl.to(rig.s, { overwrite: 'auto', heldR: 1, duration: 0.04 }, 0)
+        .fromTo(rig.s, { sizeR: 1.8 }, { sizeR: 1, duration: 0.45, ease: 'power2.inOut' }, 0)
         .to(
           rig.s,
           {
