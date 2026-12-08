@@ -1,5 +1,5 @@
 import type { Move } from '../content/garden';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { Food } from '../content/week1';
 export function FoodArt({ food, className = '' }: { food: Food; className?: string }) {
   return (
@@ -372,7 +372,9 @@ export function BookArt() {
     </svg>
   );
 }
-export function CafeScene({ className = '' }: { className?: string }) {
+// `milo` is Milo behind his counter, in the 320 × 350 box at (397, 125); the home gives
+// the puppet, which cannot be drawn from this file (the puppet uses this file's drawings).
+export function CafeScene({ className = '', milo }: { className?: string; milo?: ReactNode }) {
   const id = useId();
   return (
     <svg className={className} viewBox="0 0 1100 530" aria-hidden="true">
@@ -417,9 +419,11 @@ export function CafeScene({ className = '' }: { className?: string }) {
         strokeWidth="4"
         strokeLinecap="round"
       />
-      <svg x="397" y="125" width="320" height="350">
-        <Milo waving />
-      </svg>
+      {milo ?? (
+        <svg x="397" y="125" width="320" height="350">
+          <Milo waving />
+        </svg>
+      )}
       <path d="M0 397h1100v133H0Z" fill="#BF9064" />
       <path d="M0 400h1100v14H0Z" fill="#A97D59" />
       <path d="m87 387 934 0 49 83H35Z" fill={`url(#${id}-cloth)`} />

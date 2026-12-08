@@ -6,6 +6,8 @@ import { learner } from '../content/learner';
 import { chapterNumber, chapters, themes, type ThemeId } from '../content/chapters';
 import { playAudio, useHeldAudio } from '../lib/audio';
 import { CafeScene } from './Art';
+import { miloActs } from './rig/acts';
+import { MiloFigure } from './rig/Figures';
 import { ChapterArt, GardenScene, PlaceArt } from './ThemeArt';
 import { Icon } from './Icon';
 export function Home({
@@ -89,7 +91,15 @@ export function Home({
               aria-label={item.place}
               inert={item.id !== theme}
             >
-              <div className="cafe-frame">{item.id === 'garden' ? <GardenScene /> : <CafeScene />}</div>
+              <div className="cafe-frame">
+                {item.id === 'garden' ? (
+                  <GardenScene />
+                ) : (
+                  <CafeScene
+                    milo={<MiloFigure act={miloActs.wave} x={397} y={125} width={320} height={350} />}
+                  />
+                )}
+              </div>
               <section className="chapter-journey" aria-label="Les chapitres">
                 <h2>Choisis un chapitre</h2>
                 <div className={`chapter-list chapters-${list.length}`}>
