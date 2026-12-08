@@ -129,6 +129,10 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
     } else if (state.busy === 'right') {
       await Promise.all([speak(`garden-yes-${move}`, heard), pause(1800)]);
       if (!alive()) return;
+      // His words about this move go before he starts the next one.
+      setLine(undefined);
+      await pause(400);
+      if (!alive()) return;
       const next = settle();
       if (next?.phase === 'finished')
         record({
