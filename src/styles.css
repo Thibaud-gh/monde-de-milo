@@ -4842,9 +4842,6 @@ tbody tr:last-child td {
 .live-service .cafe-speaking-table > .service-mouse {
   max-width: 170px;
 }
-.service-refusing {
-  animation: service-refuses 0.28s ease-in-out 4 alternate;
-}
 .service-declined {
   opacity: 0.4;
 }
@@ -5016,14 +5013,6 @@ tbody tr:last-child td {
 .cafe-snack-spat {
   animation: service-spat 1500ms ease-in both;
 }
-@keyframes service-refuses {
-  from {
-    transform: translateX(-7px) rotate(-2deg);
-  }
-  to {
-    transform: translateX(7px) rotate(2deg);
-  }
-}
 @keyframes service-offer-in {
   from {
     transform: translateX(-60px) scale(0.6);
@@ -5102,7 +5091,6 @@ tbody tr:last-child td {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .service-refusing,
   .service-offer,
   .service-apron-given,
   .service-apron-back,

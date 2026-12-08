@@ -28,12 +28,14 @@ import {
 } from '../lib/liveService';
 import { activityKey } from '../lib/progression';
 import { record } from '../lib/store';
-import { FoodArt, Milo, MiloApron } from './Art';
+import { FoodArt, MiloApron } from './Art';
 import { CafeHeader, CafeSignIn, CafeWaiting } from './CafeShell';
 import { CafeSnackPlate } from './CafeSnackPlate';
 import { Icon } from './Icon';
-import { Mouse } from './MouseStory';
 import { ServingArt } from './OddArt';
+import { MiloFigure, MouseFigure } from './rig/Figures';
+import { miloActs, mouseActs } from './rig/acts';
+import { BittenFood, mouseFood, mouseNeedActs, waiterActs } from './rig/needActs';
 import { ServiceArt } from './ServiceArt';
 
 const contentId = activityKey(2, 'mission', 'speaking');
@@ -60,7 +62,8 @@ export function ServiceSpeaking({ onHome }: { onHome: () => void }) {
   return <CafeSignIn title={titles[1]} onBack={onHome} />;
 }
 
-// The customer in part one, Milo the waiter in part two.
+// The customer in part one, Milo the waiter in part two. Each is one puppet that goes
+// from one act to the next as the visit moves on.
 function Figure({ cafe, eating }: { cafe: ServiceState; eating: boolean }) {
   const { busy } = cafe;
   const frame = (figure: React.ReactNode, className = '') => (
@@ -68,62 +71,62 @@ function Figure({ cafe, eating }: { cafe: ServiceState; eating: boolean }) {
       {figure}
     </svg>
   );
-  const milo = (pose: React.ReactNode, className?: string) =>
-    frame(
-      <svg x="48" y="0" width="184" height="201">
-        {pose}
-      </svg>,
-      className,
-    );
   if (cafe.part === 2) {
-    if (busy === 'praising')
-      return milo(
-        <Milo
-          happy
-          waving
-          className={`cafe-cheering${cafe.round === serviceRounds ? ' cafe-finale-cheer' : ''}`}
-        />,
-      );
-    if (busy === 'rejecting' || busy === 'refusing') return milo(<Milo expression="hungry" />);
-    if (cafe.phase === 'answer') return milo(<Milo serving />);
-    return milo(<Milo happy={cafe.phase === 'action'} waving={cafe.phase === 'need'} />);
+    const act =
+      busy === 'praising'
+        ? miloActs.cheer
+        : busy === 'rejecting'
+          ? waiterActs.yuck
+          : busy === 'refusing'
+            ? waiterActs.sorry
+            : cafe.phase === 'answer'
+              ? waiterActs.ask
+              : cafe.phase === 'action'
+                ? miloActs.happy
+                : cafe.phase === 'need'
+                  ? miloActs.wave
+                  : miloActs.idle;
+    return frame(<MiloFigure act={act} x={48} y={0} width={184} height={201} />);
   }
   const customer = customerOf(cafe);
   const refusing = busy === 'refusing';
   if (customer.who === 'mouse')
     return (
       <svg className="service-figure service-mouse" viewBox="-14 -6 168 160" aria-hidden="true">
-        <g className={refusing ? 'mouse-refuses' : undefined}>
-          <Mouse
-            arms={refusing ? 'crossed' : eating ? 'forward' : busy === 'accepting' ? 'up' : 'down'}
-            eyes={refusing ? 'shut' : busy === 'accepting' ? 'happy' : 'open'}
-          />
-        </g>
-        {eating && (
-          <svg x="-6" y="72" width="44" height="44">
-            <FoodArt food="cheese" />
-          </svg>
-        )}
+        <MouseFigure
+          act={
+            refusing
+              ? mouseActs.refuse
+              : eating
+                ? mouseNeedActs.eat
+                : busy === 'accepting'
+                  ? mouseActs.cheer
+                  : mouseActs.idle
+          }
+          held={<BittenFood food="cheese" {...mouseFood} />}
+          x={0}
+          y={0}
+          width={140}
+          height={150}
+        />
       </svg>
     );
-  if (eating && cafe.food && !isOddity(cafe.food))
-    return frame(
-      <ServiceArt
-        bare
-        customer
-        scene={actionOf(cafe.food)}
-        food={cafe.food}
-        x={0}
-        y={0}
-        width={300}
-        height={252}
-      />,
-      'cafe-finale-cheer',
-    );
-  if (busy === 'accepting') return milo(<Milo happy waving outfit="napkin" />);
+  // Milo the customer: hungry or thirsty, he says no thank you, yes please, and eats or
+  // drinks what he is given.
+  const served = eating && cafe.food && !isOddity(cafe.food) ? cafe.food : undefined;
   return frame(
-    <ServiceArt bare customer scene={customer.need} x={0} y={0} width={300} height={252} />,
-    refusing ? 'service-refusing' : '',
+    <ServiceArt
+      bare
+      customer
+      speaks
+      scene={served ? actionOf(served) : customer.need}
+      food={served}
+      answer={served ? undefined : refusing ? 'no' : busy === 'accepting' ? 'yes' : undefined}
+      x={0}
+      y={0}
+      width={300}
+      height={252}
+    />,
   );
 }
 
@@ -136,7 +139,7 @@ function Handover({ title, giving }: { title: string; giving: boolean }) {
         {!giving && <Icon name="refresh" size={44} />} {title}
       </h2>
       <svg viewBox="0 0 320 350" aria-hidden="true">
-        <Milo happy waving outfit="none" className="cafe-finale-cheer" />
+        <MiloFigure act={miloActs.cheer} outfit="none" />
         <g className={giving ? 'service-apron-given' : 'service-apron-back'}>
           <MiloApron />
         </g>
@@ -431,7 +434,7 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
       <main className="speaking-game live-cafe child-screen">
         <CafeHeader title={title} onBack={leave} />
         <div className="cafe-snack-finale">
-          <Milo happy waving />
+          <MiloFigure act={miloActs.cheer} />
           <div>
             <h2>Quel bon goûter !</h2>
             <button className="primary" onClick={replayVisit}>
