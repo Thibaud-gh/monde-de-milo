@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { ladybirdStory, type LadybirdScene } from '../content/ladybirdStory';
-import { Garden } from './GardenStory';
+import { Garden, miloScale as appleStoryMilo } from './GardenStory';
 import {
   Flower,
   Ring,
@@ -846,7 +846,7 @@ export function LadybirdPicture({
   return (
     <div className="story-scene-frame">
       <svg ref={svg} viewBox="-80 0 800 400" role="img" aria-label={sceneLabels[scene]}>
-        <Garden apple={false}>
+        <Garden apple={false} tree={miloScale / appleStoryMilo}>
           <ellipse data-s="miloShadow" cy={grass + 1} ry="8" fill="#65885C" opacity=".35" />
           <g data-s="milo" transform={`translate(${miloAt.x} ${miloAt.y.toFixed(2)}) scale(${miloScale})`}>
             <MiloPuppet />

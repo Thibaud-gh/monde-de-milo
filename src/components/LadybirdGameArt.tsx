@@ -4,7 +4,7 @@ import type { Part } from '../content/body';
 import { lineTimes } from '../content/ladybirdGame';
 import { voiceLevel, voiceOf } from '../lib/audio';
 import { ladybirdRounds } from '../lib/liveLadybird';
-import { Garden } from './GardenStory';
+import { Garden, miloScale as appleStoryMilo } from './GardenStory';
 import {
   Flower,
   Ring,
@@ -504,7 +504,7 @@ function Ghost({ index }: { index: number }) {
 // The drawing, made once: the stage moves it, React never redraws it.
 const Drawing = memo(function Drawing() {
   return (
-    <Garden apple={false}>
+    <Garden apple={false} tree={miloScale / appleStoryMilo}>
       <ellipse cx={miloAt.x + 160 * miloScale} cy={grass + 1} rx="96" ry="8" fill="#65885C" opacity=".35" />
       <g data-s="milo" transform={`translate(${miloAt.x} ${miloAt.y.toFixed(2)}) scale(${miloScale})`}>
         <MiloPuppet />

@@ -77,7 +77,8 @@ const voice = (scene: AppleScene, line: number) =>
 // The garden is drawn from 0 to 640 across and widened to the story frame's 800. Milo
 // stands not quite twice as tall as the mouse, 183 to her 105.
 const grass = 372;
-const miloScale = 0.57;
+// Other garden stories size their tree to this Milo (see Garden's « tree »).
+export const miloScale = 0.57;
 const miloFeet = 346;
 const mouseScale = 0.723;
 const mouseFeet = 148;
@@ -104,7 +105,17 @@ function Apple({ x, y, size = 44 }: { x: number; y: number; size?: number }) {
     </svg>
   );
 }
-export function Garden({ apple, children }: { apple: boolean; children: ReactNode }) {
+// « tree » scales the tree about the foot of its trunk: a story that draws Milo bigger
+// draws the tree bigger by as much, so the two keep the same size beside each other.
+export function Garden({
+  apple,
+  tree = 1,
+  children,
+}: {
+  apple: boolean;
+  tree?: number;
+  children: ReactNode;
+}) {
   return (
     <>
       <rect x="-80" width="800" height="400" fill="#cce5ea" />
@@ -112,12 +123,22 @@ export function Garden({ apple, children }: { apple: boolean; children: ReactNod
       <path d="M440 96q22-26 48-6 26-18 44 8Z" fill="#fffdf6" />
       <path d="M-80 300c120-40 260-40 380-6 150-40 290-40 420 6v100H-80Z" fill="#a9c69a" />
       <path d="M-80 336c200-26 400-26 800 0v64H-80Z" fill="#b8cda8" />
-      <path d="M96 372q16-130-2-260h58q-14 130 6 260Z" fill="#8a6a4f" />
-      <g fill="#5f9160">
-        <circle cx="-20" cy="50" r="80" />
-        <circle cx="60" cy="20" r="90" />
-        <circle cx="160" cy="30" r="86" />
-        <circle cx="236" cy="6" r="56" />
+      <g transform={tree === 1 ? undefined : `translate(124 372) scale(${tree}) translate(-124 -372)`}>
+        <path d="M96 372q16-130-2-260h58q-14 130 6 260Z" fill="#8a6a4f" />
+        <g fill="#5f9160">
+          <circle cx="-20" cy="50" r="80" />
+          <circle cx="60" cy="20" r="90" />
+          <circle cx="160" cy="30" r="86" />
+          <circle cx="236" cy="6" r="56" />
+          {/* Seen bigger, most of the crown is above the picture: it hangs a little lower. */}
+          {tree > 1 && (
+            <>
+              <circle cx="10" cy="118" r="62" />
+              <circle cx="112" cy="104" r="56" />
+              <circle cx="196" cy="86" r="48" />
+            </>
+          )}
+        </g>
       </g>
       {apple && (
         <>
