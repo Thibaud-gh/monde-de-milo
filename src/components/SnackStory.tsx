@@ -86,6 +86,9 @@ const hatPoint = { x: 196, y: 30 };
 const hatTurn = -12;
 // Where his paw takes hold of it there, by its right end.
 const grab = { x: 232, y: 6 };
+// His arm on its way up there: in front of his head, and bowed out past his face, his
+// elbow at his side, so that it is not hidden behind his head and does not cross his eye.
+const reachBow = 70;
 const biteR = miloFood.size * 0.15;
 
 // The drink in his glass stays level however the glass turns (as in needActs' Glass).
@@ -538,10 +541,20 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
         this.M(tl, { armRX: 246, armRY: 262, palmR: 0 }, { duration: 0.14, ease: 'power2.in' }, 0.05);
         this.M(
           tl,
-          { armRX: 232, armRY: 6, armRB: 22, palmR: 1, lookX: 0.3, lookY: -1, eyeOpen: 1.1, headRot: 2 },
+          {
+            armRX: grab.x,
+            armRY: grab.y,
+            armRB: reachBow,
+            palmR: 1,
+            lookX: 0.3,
+            lookY: -1,
+            eyeOpen: 1.1,
+            headRot: 2,
+          },
           { duration: 0.42, ease: 'power2.out' },
           0.19,
         );
+        tl.set(this.milo.s, { frontR: 1 }, 0.27);
         this.P(tl, { cheeseTurn: 8 }, { duration: 0.08 }, 0.6);
         this.P(tl, { cheeseTurn: 0 }, { duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }, 0.68);
         const oh = lead + 0.39;
@@ -579,6 +592,7 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
           { duration: 0.45, ease: 'power2.inOut' },
           funny + 1.0,
         );
+        tl.set(this.milo.s, { frontR: 0 }, funny + 1.3);
       },
     ],
     // He takes the cheese off his head and bites it. « Quel bon goûter ! À bientôt ! » He
@@ -590,10 +604,12 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
         this.M(tl, { armRX: 246, armRY: 262 }, { duration: 0.12, ease: 'power2.in' }, 0.05);
         this.M(
           tl,
-          { armRX: grab.x, armRY: grab.y, armRB: 22, palmR: 1 },
+          { armRX: grab.x, armRY: grab.y, armRB: reachBow, palmR: 1 },
           { duration: 0.36, ease: 'power2.out' },
           0.17,
         );
+        tl.set(this.milo.s, { frontR: 1 }, 0.24);
+        tl.set(this.milo.s, { frontR: 0 }, 0.8);
         tl.set(this.p, { cheeseDX: hatPoint.x - grab.x, cheeseDY: hatPoint.y - grab.y }, 0);
         this.P(tl, { cheeseHeld: 1 }, { duration: 0.06 }, 0.53);
         this.P(tl, { cheeseDX: 0, cheeseDY: 0 }, { duration: 0.5, ease: 'power2.inOut' }, 0.6);

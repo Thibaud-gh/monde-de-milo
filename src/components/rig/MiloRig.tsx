@@ -63,6 +63,10 @@ export const miloRest = {
   // 0 to 1: the paw shows its pads.
   palmL: 0,
   palmR: 0,
+  // From a half: the arm is drawn in front of his head instead of behind it, for a paw
+  // that reaches up to his head, whose arm would otherwise be hidden.
+  frontL: 0,
+  frontR: 0,
   footL: 0,
   footR: 0,
   footLY: 0,
@@ -153,6 +157,7 @@ function Apron() {
 }
 // An arm is drawn behind his head and its paw in front of it, so that a shoulder never
 // shows on his face when he looks down, and a paw held up beside his head stays whole.
+// An arm that reaches up to his head is drawn in front of it (`frontL`, `frontR`).
 // What he holds is drawn about the middle of his paw, behind it, so that the paw grips it.
 function Paw({ side, held }: { side: 'L' | 'R'; held?: ReactNode }) {
   return (
@@ -258,6 +263,14 @@ export function MiloPuppet({
         <g data-anchor="head" transform="translate(160 25)" />
         <g data-anchor="ring-head" transform="translate(160 116)" />
       </g>
+      <g fill="none" stroke={dark} strokeWidth="49" strokeLinecap="round">
+        <path data-p="armEdgeLFront" display="none" />
+        <path data-p="armEdgeRFront" display="none" />
+      </g>
+      <g fill="none" stroke={fur} strokeWidth="44" strokeLinecap="round">
+        <path data-p="armLFront" display="none" />
+        <path data-p="armRFront" display="none" />
+      </g>
       <Paw side="L" held={heldL} />
       <Paw side="R" held={heldR} />
     </g>
@@ -345,8 +358,13 @@ export class MiloRig {
     const cx = (shoulder.x + x) / 2 + (-dy / length) * bow;
     const cy = (shoulder.y + y) / 2 + (dx / length) * bow;
     const d = `M${shoulder.x} ${shoulder.y}Q${round(cx)} ${round(cy)} ${round(x)} ${round(y)}`;
-    this.part(`arm${side}`).setAttribute('d', d);
-    this.part(`armEdge${side}`).setAttribute('d', d);
+    const front = (side === 'L' ? this.s.frontL : this.s.frontR) >= 0.5;
+    for (const name of [`arm${side}`, `armEdge${side}`]) {
+      this.part(name).setAttribute('d', d);
+      this.show(name, !front);
+      this.part(`${name}Front`).setAttribute('d', d);
+      this.show(`${name}Front`, front);
+    }
     this.part(`paw${side}`).setAttribute('transform', shift(x, y));
     const pads = this.part(`pads${side}`);
     pads.setAttribute('transform', `rotate(${round((Math.atan2(y - cy, x - cx) * 180) / Math.PI)})`);
