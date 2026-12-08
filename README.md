@@ -73,6 +73,27 @@ Swapping one drawing for another and sliding it across the picture looked stiff,
 - **Small life.** The puppets breathe and blink between moves, the mouse's tail sways, and a body squashes a little when it lands. With reduced motion none of this runs and each line shows its end, or the moment that tells it best.
 - **Checking it.** The page is filmed from the real story player in headless Chrome on a clock the script drives, so that every frame is exactly one sixtieth of a second of story however long the photograph takes; the frames are read on contact sheets, the change from each frame to the next is measured to catch a jump, and the voices are laid under the film at the times the player starts them. This checks frames, not motion: whether it looks alive is judged by eye, on the film and on the iPad.
 
+### Puppets in the games
+
+The games use the same puppets as the story, through two components in `src/components/rig/Figures.tsx`: `MiloFigure` and `MouseFigure`. A figure breathes and blinks on its own, moves its mouth with its own voice, and does an *act* (`src/components/rig/acts.ts` for the acts every game shares; a game's own acts are beside them). Giving it another act moves it there from wherever it is, so that a state of a game flows into the next.
+
+- **An act is a pose and what happens once it is reached.** The pose must tell the act on its own: it is what a card that must not move shows, and what shows with reduced motion. The header of `Figures.tsx` says how to write one.
+- **The mouth follows the voice.** `src/lib/audio.ts` knows which clip is playing and whose voice it is (from the catalog), and measures how loud the clip is sixty times a second; `voiceLevel('milo')` is how open his mouth should be right now. Before the first tap, when clips still play through the audio element, the mouth opens and shuts at the pace of syllables instead. Where several figures of the same character are on screen as choices, they are given `speaks={false}`.
+- **A still figure does not move at all.** With `still`, or with reduced motion, a figure shows its act's pose and neither breathes nor blinks.
+- **What a paw holds** is given to the figure (`heldR`, `heldL`, the mouse's `held`) and moves with the paw; an act shows it, turns it and sizes it. Marks of an act that are not the puppet (a drop, crumbs, music notes) are the figure's children, found by the act with `extra(name)`.
+- **Filming.** `node scripts/film.mjs` films one component alone, given props for some seconds, or the app itself after clicking its way to a screen, on a clock the script drives; it can click, drag one thing onto another and pick the right answer to what is asked. It writes the frames and a contact sheet to `build/film/`. Its header lists the options.
+
+Where each game's acts are:
+
+| Game | What moves | Acts |
+| --- | --- | --- |
+| Café chapters 1 and 2, the live café game | Milo the waiter: his eyes and head follow a food being dragged, his paws come up for it, he catches it and holds it, claps for a right answer, tilts his head for another try | `rig/cafeActs.tsx` |
+| Café chapter 3 | « J’ai faim », « J’ai soif », « Je mange », « Je bois » as loops (a tummy that rumbles, an empty glass turned over, a bite and chewing, gulps and « ah ! »); Milo the waiter and the mouse in the service game | `rig/needActs.tsx` |
+| Garden chapter 1 | The jump and the dance on the puppets; the fall and « Zzz » eased in code. The walk, the run and the turn are as they were | `rig/moveActs.ts` |
+| Garden chapter 2 | A card among the choices does not move, only its ring beats; once found, or shown as an example, the part shows itself (the head nods, the nose sniffs, the hand waves, the tummy is patted, the foot taps) | `rig/bodyActs.ts` |
+
+The café's example cards for « Montre-moi », « J’ai » and « Je voudrais » stay still pictures.
+
 ### Screen-free parent lesson
 
 Open **Parents → Session 2 · Lesson plan** for a printable, fully screen-free, approximately 25-minute plan with exact parent/Milo prompts, expected responses and support. The detailed script is in [docs/session-2.md](docs/session-2.md), with a [two-page printable PDF](public/guides/milo-lesson-2-screen-free.pdf) also downloadable from the parent plan. The lesson uses only the teddy and food props; the app games are separate optional activities. Only Session 2 has a written plan so far.

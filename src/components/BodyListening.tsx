@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import {
   askClip,
   foundClip,
@@ -16,24 +15,11 @@ import { PartFigure } from './BodyArt';
 import { CardListening, type CardFigure, type CardGame } from './CardListening';
 import { MoveFigure } from './GardenArt';
 
-// A card's part shows itself once the card is found, which the game marks on the card's
-// button, and on the example cards, the only ones that carry their own name.
-const Figure: CardFigure<Part> = ({ item, label, ...props }) => {
-  const picture = useRef<SVGSVGElement>(null);
-  const [found, setFound] = useState(false);
-  useEffect(() => {
-    const button = picture.current?.closest('button');
-    if (!button) return;
-    const check = () => setFound(button.dataset.result === 'correct');
-    check();
-    const watch = new MutationObserver(check);
-    watch.observe(button, { attributes: true, attributeFilter: ['data-result'] });
-    return () => watch.disconnect();
-  }, []);
-  return (
-    <PartFigure ref={picture} part={item} label={label} found={found || label !== undefined} {...props} />
-  );
-};
+// A card's part shows itself once the card is found, and on the example cards, the only
+// ones that carry their own name.
+const Figure: CardFigure<Part> = ({ item, label, found = false, ...props }) => (
+  <PartFigure part={item} label={label} found={found || label !== undefined} {...props} />
+);
 
 // Garden chapter 2's listening game. Milo or the mouse asks « Où est mon nez ? » and she
 // touches the card where their nose is lit. The examples name each new part first

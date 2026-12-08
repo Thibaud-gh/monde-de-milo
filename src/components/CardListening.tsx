@@ -27,6 +27,8 @@ export type CardFigure<Item> = ComponentType<{
   label?: string;
   // Frame the mouse closer, so she is as big as Milo on a card of her own.
   close?: boolean;
+  // The card is the answer, and she has just found it.
+  found?: boolean;
 }>;
 export type CardGame<Item extends string> = {
   // The chapter's id in content/chapters.ts.
@@ -300,7 +302,7 @@ export function CardListening<Item extends string>({
               data-result={chosen ? (picked.correct ? 'correct' : 'wrong') : undefined}
               onClick={() => choose(item)}
             >
-              <game.Figure who={turn.who} item={item} close />
+              <game.Figure who={turn.who} item={item} close found={chosen && picked.correct} />
             </button>
           );
         })}

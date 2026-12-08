@@ -14,6 +14,11 @@
 //
 // The app itself: --open clicks its way to a screen (buttons, by their text or label),
 //   then the clock starts; --actions clicks at given seconds; --seconds is how long.
+//   A label "css:<selector>" clicks that element; a label ending in "?" clicks only if it is there.
+//   A label "best:<choices>|<prompt>" is, among the elements of the first selector, the one whose
+//   name shares the most words with the text of the second: the right answer to what is asked.
+//   [seconds, {"drag": label, "to": label, "seconds": 0.8}] drags one thing onto another
+//   (onto itself, briefly: a tap).
 //   node scripts/film.mjs --name story --open '["Le jardin","De la tête aux pieds","Sur mon nez"]' --seconds 20
 //
 // Other options: --fps 30, --url http://localhost:5199/, --size 1180x820, --sheet every,columns
@@ -184,10 +189,28 @@ await send('Page.addScriptToEvaluateOnNewDocument', {
 });
 await send('Page.navigate', { url });
 await sleep(2500);
-await run(`window.clickOn = text => {
-  const el = [...document.querySelectorAll('button,[role=tab],[role=button],a')].find(x => ((x.getAttribute('aria-label') || '') + ' ' + x.textContent).includes(text));
-  if (!el) throw new Error('nothing to click called ' + text + ' in: ' + document.body.innerText.slice(0, 300));
-  el.click();
+await run(`window.findOn = text => {
+  // "css:…" is a selector; a trailing "?" means: only if the thing is there.
+  const optional = text.endsWith('?');
+  if (optional) text = text.slice(0, -1);
+  const words = t => new Set((t || '').toLowerCase().replace(/[^a-zà-ÿœ ]/g, ' ').split(/ +/).filter(w => w.length > 2));
+  const best = (candidates, prompt) => {
+    const asked = words(document.querySelector(prompt)?.innerText);
+    const score = x => [...words((x.getAttribute('aria-label') || '') + ' ' + x.textContent)].filter(w => asked.has(w)).length;
+    return [...document.querySelectorAll(candidates)].filter(x => !x.disabled).sort((a, b) => score(b) - score(a))[0];
+  };
+  const el = text.startsWith('css:')
+    ? document.querySelector(text.slice(4))
+    : text.startsWith('best:')
+    ? best(...text.slice(5).split('|'))
+    : [...document.querySelectorAll('button,[role=tab],[role=button],a')].find(x => ((x.getAttribute('aria-label') || '') + ' ' + x.textContent).includes(text));
+  if (!el && !optional) throw new Error('nothing called ' + text + ' in: ' + document.body.innerText.slice(0, 300));
+  return el;
+};
+window.clickOn = text => findOn(text)?.click();
+window.middleOf = text => {
+  const box = findOn(text)?.getBoundingClientRect();
+  return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
 };`);
 if (mount) {
   await run(`
@@ -229,6 +252,25 @@ const log = [];
 const dt = 1000 / fps;
 const total = Math.round(seconds * fps);
 let stepIndex = -1;
+let drag = null;
+// The pointer events of a drag go to the thing that was picked up, as they do when it
+// has captured the pointer (which a mouse driven from here cannot be made to do).
+const pointer = (type, source, { x, y }) =>
+  run(`findOn(${JSON.stringify(source)})?.dispatchEvent(new PointerEvent(${JSON.stringify(type)}, {
+    bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true,
+    button: ${type === 'pointermove' ? -1 : 0}, buttons: ${type === 'pointerup' ? 0 : 1},
+    clientX: ${x}, clientY: ${y},
+  }));`);
+const mouse = (type, { x, y }) =>
+  send('Input.dispatchMouseEvent', {
+    type,
+    x,
+    y,
+    button: type === 'mouseMoved' ? 'none' : 'left',
+    buttons: type === 'mouseReleased' ? 0 : 1,
+    clickCount: 1,
+    pointerType: 'mouse',
+  });
 let stepEnds = 0;
 let last = '';
 for (let frame = 0; frame < total; frame++) {
@@ -241,11 +283,41 @@ for (let frame = 0; frame < total; frame++) {
       `${(frame / fps).toFixed(2)}s  frame ${frame}  step ${stepIndex + 1}${step.say ? ` says ${step.say}` : ''}`,
     );
   }
-  for (const [at, label] of actions)
+  for (const [at, what] of actions)
     if (Math.abs(frame - at * fps) < 0.5) {
-      await run(`clickOn(${JSON.stringify(label)});`);
-      log.push(`${(frame / fps).toFixed(2)}s  frame ${frame}  click ${label}`);
+      if (typeof what === 'string') {
+        await run(`clickOn(${JSON.stringify(what)});`);
+        log.push(`${(frame / fps).toFixed(2)}s  frame ${frame}  click ${what}`);
+      } else {
+        // A drag with the mouse, from one thing to another, over some seconds.
+        const from = await run(`return middleOf(${JSON.stringify(what.drag)});`);
+        const to = await run(`return middleOf(${JSON.stringify(what.to)});`);
+        if (from && to) {
+          drag = {
+            source: what.drag,
+            from,
+            to,
+            start: frame,
+            frames: Math.max(2, Math.round((what.seconds || 0.8) * fps)),
+          };
+          await pointer('pointerdown', drag.source, from);
+          log.push(`${(frame / fps).toFixed(2)}s  frame ${frame}  drag ${what.drag} to ${what.to}`);
+        }
+      }
     }
+  if (drag) {
+    const k = Math.min(1, (frame - drag.start) / drag.frames);
+    const ease = k * k * (3 - 2 * k);
+    const at = {
+      x: drag.from.x + (drag.to.x - drag.from.x) * ease,
+      y: drag.from.y + (drag.to.y - drag.from.y) * ease,
+    };
+    await pointer('pointermove', drag.source, at);
+    if (k === 1) {
+      await pointer('pointerup', drag.source, at);
+      drag = null;
+    }
+  }
   await run(`await __film.step(${dt});`);
   const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90 });
   writeFileSync(`${out}${String(frame).padStart(5, '0')}.jpg`, Buffer.from(shot.result.data, 'base64'));
