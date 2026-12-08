@@ -10,7 +10,8 @@ export function Story({ onHome }: { onHome: () => void }) {
   const [story] = useState(() => storyForLearner(name));
   useHeldAudio(story.pages.map(each => each.audio));
   const [page, setPage] = useState(0);
-  const [autoplay, setAutoplay] = useState(false);
+  // The story tells itself from page to page unless the reader stops it (as in StoryPlayer).
+  const [autoplay, setAutoplay] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
   const [sessionId] = useState(() => crypto.randomUUID());
@@ -21,7 +22,7 @@ export function Story({ onHome }: { onHome: () => void }) {
   const leadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Changes each time the page is told again, so that its picture starts again too.
   const [run, setRun] = useState(0);
-  const autoplayRef = useRef(false);
+  const autoplayRef = useRef(true);
   const currentPage = story.pages[page];
   function narrate() {
     clearTimeout(leadTimer.current);
@@ -41,10 +42,6 @@ export function Story({ onHome }: { onHome: () => void }) {
         setPlaying(false);
         if (autoplayRef.current && page < story.pages.length - 1)
           turnTimer.current = setTimeout(() => setPage(p => p + 1), 1800);
-        if (page === story.pages.length - 1) {
-          autoplayRef.current = false;
-          setAutoplay(false);
-        }
       },
       () => {
         setPlaying(false);
@@ -116,8 +113,8 @@ export function Story({ onHome }: { onHome: () => void }) {
     record({ kind: 'engagement', contentId: story.id, sessionId, event: 'story_replay' });
     completed.current = false;
     visited.current.clear();
-    autoplayRef.current = false;
-    setAutoplay(false);
+    autoplayRef.current = true;
+    setAutoplay(true);
     setPage(0);
   }
   return (
