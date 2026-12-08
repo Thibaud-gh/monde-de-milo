@@ -35,7 +35,7 @@ The game teaches the four foods, *montre-moi* and *donne-moi*.
 | *dans le panier* | *Et dans le panier ? Voyons…* |
 | *non, c’est…* | as above |
 | *voyons* | *Voyons…* |
-| *au revoir* | *Au revoir, Prénom ! À bientôt !* |
+| *au revoir* | *Au revoir ! À bientôt !* |
 
 ### Café 2 · « Le goûter de Milo »
 

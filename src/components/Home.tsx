@@ -65,7 +65,7 @@ export function Home({
         </div>
       </header>
       <div className="home-title">
-        <span>Bonjour, {name} !</span>
+        <span>{name ? `Bonjour, ${name} !` : 'Bonjour !'}</span>
         <h1>Le monde de Milo</h1>
         <p>{place.tagline}</p>
       </div>

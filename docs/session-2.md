@@ -66,11 +66,11 @@ Return to a real or pretend snack-time choice. End while it is still enjoyable, 
 
 **Milo:** C’est l’heure du goûter. J’ai faim !
 
-Rub Milo’s tummy. Let Prénom watch; no question yet.
+Rub Milo’s tummy. Let your child watch; no question yet.
 
 **Milo:** Je voudrais une pomme.
 
-Prénom can give the real or pretend apple to the bear.
+Your child can give the real or pretend apple to the bear.
 
 **Milo:** Maintenant, j’ai une pomme. Miam, miam !
 
@@ -86,7 +86,7 @@ Optional invitation: accept a word, expand it into a request, then serve her.
 
 **Milo:** Je voudrais du fromage.
 
-Put a toy or paper piece of cheese on Milo’s head. Pause so Prénom can spot it.
+Put a toy or paper piece of cheese on Milo’s head. Pause so your child can spot it.
 
 **Milo:** Oh ! J’ai du fromage sur la tête ! Quel drôle de chapeau !
 

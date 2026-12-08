@@ -24,7 +24,7 @@ export const snackStory = [
     hat: false,
     speaker: 'Milo',
     text: 'C’est l’heure du goûter. J’ai faim !',
-    direction: 'Rub Milo’s tummy. Let Prénom watch; no question yet.',
+    direction: 'Rub Milo’s tummy. Let your child watch; no question yet.',
   },
   {
     audio: 's2-story-2',
@@ -33,7 +33,7 @@ export const snackStory = [
     hat: false,
     speaker: 'Milo',
     text: 'Je voudrais une pomme.',
-    direction: 'Prénom can give the real or pretend apple to the bear.',
+    direction: 'Your child can give the real or pretend apple to the bear.',
   },
   {
     audio: 's2-story-apple-received',
@@ -69,7 +69,7 @@ export const snackStory = [
     hat: true,
     speaker: 'Milo',
     text: 'Je voudrais du fromage.',
-    direction: 'Put a toy or paper piece of cheese on Milo’s head. Pause so Prénom can spot it.',
+    direction: 'Put a toy or paper piece of cheese on Milo’s head. Pause so your child can spot it.',
   },
   {
     audio: 'cafe-story-3',

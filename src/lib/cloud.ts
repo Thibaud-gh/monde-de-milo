@@ -3,9 +3,13 @@ import type { Session } from '@supabase/supabase-js';
 import { getStore, updateStore } from './store';
 import { mergeEvents, pullFrom } from './model';
 import type { LearningEvent } from './model';
+import { learner } from '../content/learner';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null;
+// The nickname of a profile whose account gave no child's name: this build's own learner,
+// or the database's placeholder.
+const unnamed = learner.firstName || 'Milo learner';
 let currentSession: Session | null = null;
 let busy: Promise<void> | null = null;
 // How far this session has read the owner's history. Kept in memory only, so every
@@ -74,8 +78,8 @@ async function performSync() {
         owner_id: owner,
         nickname:
           typeof currentSession.user.user_metadata.child_name === 'string'
-            ? currentSession.user.user_metadata.child_name.trim().normalize('NFC').slice(0, 80) || 'Prénom'
-            : 'Prénom',
+            ? currentSession.user.user_metadata.child_name.trim().normalize('NFC').slice(0, 80) || unnamed
+            : unnamed,
       },
       { onConflict: 'id', ignoreDuplicates: true },
     );
@@ -101,7 +105,7 @@ async function performSync() {
       ...s,
       profileId: owner,
       profileOwner: owner,
-      learnerName: profile.nickname === 'Milo learner' ? 'Prénom' : profile.nickname,
+      learnerName: profile.nickname === 'Milo learner' ? learner.firstName || undefined : profile.nickname,
       events: s.events.map(e => ({ ...e, profileId: owner, ownerId: owner })),
     }));
     const pending = getStore().events.filter(e => !e.synced);

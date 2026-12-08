@@ -17,7 +17,7 @@ The original helper reloads the model for every call. A separate batch entry poi
 ## App assets
 
 - `public/audio/phrases.json` has 98 clip IDs, covering the original 63 unique whole utterances plus 30 new recordings. Identical transcripts may reuse an entire recording. Names are never spliced.
-- All 46 previous Session 1 clips were regenerated, retaining both generic and Prénom variants. The previous MP3s, captions and catalog are backed up locally.
+- All 46 previous Session 1 clips were regenerated, retaining both generic and named variants. The previous MP3s, captions and catalog are backed up locally.
 - The revised Session 2 adds 12 complete has/wants contrasts, two new-word introductions, six “J’ai” models, two new request models, a question and starter, and six story pages with the cheese-hat twist. Previous Session 2 clips are retained. Understanding remains touch-only; speaking remains parent-led.
 - Raw WAVs and their provenance records stay local / on the generation machine. App MP3s are encoded at 128 kbps with no extra rate or loudness processing. Catalog hashes version playback URLs.
 - `scripts/generate-milo-audio.py` stages a corpus through the installed helper or a validated local WAV cache. It resumes completed utterances and never writes to `public/audio` itself. Review and promote the staged assets only after checks pass.

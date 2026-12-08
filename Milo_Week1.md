@@ -1,9 +1,9 @@
 # Le Monde de Milo — Week 1 Lessons and Game Specification
 
-> Playtest revision, 9 November 2026: all four foods are visible in every game. Game 1 uses only montre-moi, Game 2 only donne-moi, and Game 3 mixes both actions. Eight turns each, one guided opening turn and one pass of the hand demonstration; tapping/dragging becomes active when narration starts. Off-target drags return silently. Routine speech omits Prénom’s name; personal welcome and goodbye remain. Menus have quiet, optional original music that pauses during games and stories. This revision supersedes earlier details below.
+> Playtest revision, 9 November 2026: all four foods are visible in every game. Game 1 uses only montre-moi, Game 2 only donne-moi, and Game 3 mixes both actions. Eight turns each, one guided opening turn and one pass of the hand demonstration; tapping/dragging becomes active when narration starts. Off-target drags return silently. Routine speech omits the child’s name; personal welcome and goodbye remain. Menus have quiet, optional original music that pauses during games and stories. This revision supersedes earlier details below.
 
 
-> Prototype revision, 8 November 2026: chapters open a choice of three games and one story, without a duplicate first-game shortcut. “Montre-moi” now uses a tap; “Donne-moi” uses a drag to Milo. This supersedes the original hold proposal below. The story follows a continuous search: Milo wants his apple, checks water on the table and a banana on the shelf, looks in the basket, finds the apple, then says “Au revoir, Prénom ! À bientôt !”. Parent signup lives in the app; the child’s first name is collected with the parent profile. Prénom is the recorded prototype name.
+> Prototype revision, 8 November 2026: chapters open a choice of three games and one story, without a duplicate first-game shortcut. “Montre-moi” now uses a tap; “Donne-moi” uses a drag to Milo. This supersedes the original hold proposal below. The story follows a continuous search: Milo wants his apple, checks water on the table and a banana on the shelf, looks in the basket, finds the apple, then says “Au revoir ! À bientôt !”, with the child’s name where a build has it. Parent signup lives in the app; the child’s first name is collected with the parent profile. The prototype’s recorded name is kept out of the repository.
 
 
 **Chapter:** Bonjour, Milo ! / Le panier de Milo  
@@ -138,12 +138,12 @@ A short illustrated café mission. Milo gives a sequence of **single** spoken in
 
 | Page | French narration / on-screen caption | Illustration direction |
 |---|---|---|
-| 1 | « Bonjour, Prénom ! Je cherche ma pomme. » | Milo thinks of his missing apple in the café. |
+| 1 | « Bonjour ! Je cherche ma pomme. » | Milo thinks of his missing apple in the café. |
 | 2 | « Sur la table ? Non, c’est de l’eau ! » | Milo checks the water on the table. |
 | 3 | « Sur l’étagère ? Non, c’est une banane ! » | Milo checks the banana on the shelf. |
 | 4 | « Et dans le panier ? Voyons… » | The basket cloth lifts; the apple is still hidden. |
-| 5 | « Ah ! Ma pomme ! Merci, Prénom ! » | The apple is revealed inside the basket. |
-| 6 | « Au revoir, Prénom ! À bientôt ! » | Milo waves with the apple in his hand. |
+| 5 | « Ah ! Ma pomme ! Merci ! » | The apple is revealed inside the basket. |
+| 6 | « Au revoir ! À bientôt ! » | Milo waves with the apple in his hand. |
 
 The narrative is intentionally very simple for a complete beginner. A small amount of context-supported language (*je m'appelle*, *et*, *ah*) is acceptable; do not require her to memorise it. Keep illustrations semantically precise (especially the apple's location on pages 4–5). Future stories should reuse prior vocabulary while gently adding new material.
 

@@ -191,7 +191,7 @@ class PommeStage extends PuppetStage<StorySceneId, Props> {
   }
 
   protected moves: Record<StorySceneId, Line[]> = {
-    // « Bonjour Prénom, » he waves; « je cherche ma pomme. », he thinks of it and looks round.
+    // « Bonjour, » and her name where it is said, he waves; « je cherche ma pomme. », he thinks of it and looks round.
     search: [
       (tl, lead) => {
         const [hello, looking] = this.speech('search');
@@ -490,7 +490,7 @@ class PommeStage extends PuppetStage<StorySceneId, Props> {
         this.M(tl, { headY: 0, headRot: 0 }, { duration: 0.4, ease: 'power2.inOut' }, thanks + 0.4);
       },
     ],
-    // « Au revoir Prénom, à bientôt ! »: his apple at his side, he waves, and hops.
+    // « Au revoir, à bientôt ! », with her name where it is said: his apple at his side, he waves, and hops.
     goodbye: [
       (tl, lead) => {
         const [bye, soon] = this.speech('goodbye');

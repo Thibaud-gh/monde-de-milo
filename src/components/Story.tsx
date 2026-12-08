@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { learner } from '../content/learner';
 import { storyForLearner } from '../content/week1';
 import { record, getStore, useProgress } from '../lib/store';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { Icon } from './Icon';
 import { PommePicture, pommeLeads } from './PommeStory';
 export function Story({ onHome }: { onHome: () => void }) {
-  const name = useProgress().learnerName || 'Prénom';
+  const name = useProgress().learnerName || learner.firstName;
   const [story] = useState(() => storyForLearner(name));
   useHeldAudio(story.pages.map(each => each.audio));
   const [page, setPage] = useState(0);

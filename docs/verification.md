@@ -5,7 +5,7 @@
 - iPad Pro 11-inch (M5), iOS 26.2: a quick tap on the apple earns “Oui, bravo !”; dragging it to Milo earns “Merci !” and puts it in his hand. No hold timer consumes the start of a drag. Release displacement still handles coalesced move events.
 - Unfinished gestures now return silently: off-target drags and taps during give prompts do not record an attempt, trigger retry audio, change hints or advance the trial. Historical motor observations remain intact.
 - Chapter selection opens three separately numbered game cards and one story. All four choices fit on iPad landscape. Narrow browser layout uses stacked choices. Upcoming chapters are labelled and disabled.
-- All six story pages reviewed: missing apple, water on table, banana on shelf, covered basket, apple revealed inside basket, farewell to Prénom while Milo holds the apple. Locations remain consistent. Narration regenerated with Éloïse, and audio URLs are versioned to prevent stale cached clips.
+- All six story pages reviewed: missing apple, water on table, banana on shelf, covered basket, apple revealed inside basket, farewell to the child while Milo holds the apple. Locations remain consistent. Narration regenerated with Éloïse, and audio URLs are versioned to prevent stale cached clips.
 - In-app parent signup, confirmation instructions, resend confirmation and sign-in screens implemented. First name is saved with account metadata and copied into the owner-protected learner profile. Other names use unnamed recordings until named audio is prepared.
 - Supabase project `zjsrxwsgrbkocovrtbuh` (Ireland): schema installed successfully; both tables have explicit grants and RLS ownership policies. Live unauthenticated reads returned HTTP 401/permission denied for both tables. Email signup is enabled and email confirmation remains required. Exact hosted/local confirmation callbacks configured.
 - Project URL and publishable key configured in ignored local environment and GitHub Actions variables. No database password or service-role key is used.
@@ -17,17 +17,17 @@
 
 Simulator and local browser observations from development review are preserved; these are not child learning evidence. Supabase content is private to signed-in owners; the app interface and repository remain public.
 
-## Whole-utterance Prénom narration — 9 November 2026
+## Whole-utterance named narration — 9 November 2026
 
-- Generated 21 fresh `named-` MP3 clips with one complete utterance per request. Greeting, instructions, hints, feedback and story all select from this pack; no name concatenation is used.
-- Verified all 21 unnamed clips against their committed bytes: unchanged. Other learner names select those clips; Prénom and Prénom select the named pack.
+- Generated 21 fresh named MP3 clips (since 8 December 2026 kept out of the repository, as `named-…`) with one complete utterance per request. Greeting, instructions, hints, feedback and story all select from this pack; no name concatenation is used.
+- Verified all 21 unnamed clips against their committed bytes: unchanged. Other learner names select those clips; the child’s own name, with or without its accent, selects the named pack.
 - All 21 new files decode with ffprobe; their content hashes and transcripts match the catalog. File hashes version playback URLs even when text stays the same.
 - Game feedback advances only after the audio finishes (and the minimum visual delay), preventing names from being cut off by the old 1.1/1.3-second timers.
 - 15 tests pass, including pack selection and caption consistency for both named and unnamed users. Native assets are refreshed using the existing simulator build, without rebuilding the native shell or running UI automation. Subjective voice quality still needs listening review.
 
 ## Playtest refinements — 9 November 2026
 
-- Prénom appears in the welcome and goodbye only; routine prompts, feedback and hints use the preserved unnamed clips. All full-sentence named recordings are retained.
+- The child’s name appears in the welcome and goodbye only; routine prompts, feedback and hints use the preserved unnamed clips. All full-sentence named recordings are retained.
 - All three games display all four foods. Find: eight show prompts (two per food). Give: eight give prompts (two per food). Mission: one show and one give prompt for each food. Only the first turn is automatically guided. Hand demos run once, including replayed help.
 - Voice playback exposes a start event; input becomes active when playback starts. Browser review confirmed a correct tap accepted during the spoken prompt. Stale audio callbacks cannot activate a later prompt. Off-target drags still return silently.
 - Original 64-second menu music generated without external samples. Mute persists; music ducks under speech and fades/pauses for games, story, parent area and background visibility. Browser mute/unmute controls checked.
@@ -192,7 +192,7 @@ Simulator and local browser observations from development review are preserved; 
 
 - Played through its three stages in Chrome on the local server, with a wrong answer, the examples and their review: the right cards, the saved turns and answers (`corps:understanding:*`), the unlocking of each stage. Chapter 1's game, which now shares the same screen, was played one turn and stores its answers as before.
 - 30 new clips (15 Milo, 15 mouse), each fetched and played without an audio warning. Whisper agreed with all of them except the hand lines (see the voice notes): **« ma main » has not been judged by ear.**
-- 127 tests pass. Not played on the iPad, not played by Prénom.
+- 127 tests pass. Not played on the iPad, not played by the child.
 
 ## Example cards before each café level — 5 December 2026
 
@@ -202,13 +202,13 @@ Simulator and local browser observations from development review are preserved; 
 - Changed the same day at the parent's request: one card per phrase, each with its own food, and no combined card. Checked again frozen at seven moments and through each level in headless Chrome.
 - Changed again the same day at the parent's request: « Montre-moi », « J’ai » and « Je voudrais » are still pictures (a finger pointing, the food in Milo's paw, the food in his bubble, nothing on the counter); only « Donne-moi » moves. The four cards checked frame by frame.
 - Then, at the parent's request, « Montre-moi » and « Donne-moi » loop: the finger rises to the apple and draws back every 1.4 s; the banana fades in on the counter, is pushed into Milo's paw, stays there, fades, and starts again every 3 s. Checked frame by frame over two loops.
-- Not played on the iPad, not played by Prénom, nothing heard.
+- Not played on the iPad, not played by the child, nothing heard.
 
 ## Garden chapter 2's story, « Sur mon nez ! » — 5 December 2026
 
 - Played in real time in headless Chrome with its voices, a frame every 300 ms: each page's movement ends before the next line (the ladybird lands before Milo names the part, the mouse stops walking before Milo asks her, the ladybird is on the flower before « Merci ! »). No console error. Each page was also checked frozen at its end, mid-flight, and with animations off.
 - Two fixes after watching it: the « ? » beside the part Milo checks stands off his body, where it can be read, and the mouse keeps her hands up while the ladybird sits on them.
-- 15 new clips; 137 tests pass, including that every line is recorded in its speaker's voice. **« Ma main ? Non. » has not been judged by ear.** Not played on the iPad, not played by Prénom.
+- 15 new clips; 137 tests pass, including that every line is recorded in its speaker's voice. **« Ma main ? Non. » has not been judged by ear.** Not played on the iPad, not played by the child.
 
 ## « Étape suivante » at the end of every listening level — 5 December 2026
 
@@ -226,7 +226,7 @@ Simulator and local browser observations from development review are preserved; 
 - Filmed from the real story player in headless Chrome at 60 frames a second on a driven clock, with each clip lasting its catalog duration: 3163 frames, no console error. Read on contact sheets (four frames a second) and in close-ups of each page: every flight lands before its line names the part, each line's moves end before the next line starts, and the frame-to-frame change shows no jump at any page turn or line change (the largest changes are the sneeze and the fall, which are meant to be sudden).
 - By hand: next page in mid-flight, previous page, « Réécouter la page » and autoplay off and on each start the page from its first pose. Found and fixed here: hearing a one-line page again replayed the voice over a picture that had already finished.
 - With reduced motion each line shows its end pose; the three « Mon pied ? Non. » lines show Milo looking at the part with its « ? » ring.
-- The film used a stand-in for the audio element, so it does not show how the real voices start on the iPad. **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad by me, not played by Prénom, nothing heard.**
+- The film used a stand-in for the audio element, so it does not show how the real voices start on the iPad. **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad by me, not played by the child, nothing heard.**
 - 138 tests pass; none of them covers the puppets.
 
 ## The games played by puppets — 8 December 2026
@@ -236,7 +236,7 @@ Simulator and local browser observations from development review are preserved; 
 - The film tool's drag sends pointer events to the food itself: a mouse driven from the debugger loses the food as soon as it leaves its card, which is not how a finger behaves on the iPad.
 - Not filmed in the app: giving a food in café chapters 1 and 2 (« Donne-moi », filmed as acts alone and by the sub-agent), the live café and service games' states (they need the parent's dashboard; their figures were filmed alone), « Que fait Milo ? », the handover and end screens.
 - Known and left: the mouse's nibble shows her white tummy through the bite; a banana's bite barely shows; a held food or drink appears at once when Milo goes from hungry straight to eating; the mouse's raised arm crosses her whiskers for a frame or two in the dance; her feet shuffle a little there. The home screen's Milo is still the old drawing.
-- **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad (it could not be unlocked; the install is owed), not played by Prénom, nothing heard.** On the iPad, the body-part cards redraw a copied drawing every frame while a part moves; one card moves at a time, but its cost there is not measured.
+- **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad (it could not be unlocked; the install is owed), not played by the child, nothing heard.** On the iPad, the body-part cards redraw a copied drawing every frame while a part moves; one card moves at a time, but its cost there is not measured.
 - 138 tests pass; none of them covers the puppets.
 
 ## The other four stories played by puppets — 8 December 2026
@@ -246,7 +246,7 @@ Simulator and local browser observations from development review are preserved; 
 - Both home scenes show the puppet waving. « Sur mon nez ! » still opens and plays its first pages after the merges.
 - Known and left: in « Milo cherche sa pomme » his feet are behind the table, so his walk shows only as a bob, and his paw does not quite touch the banana on the shelf; in « Le goûter de Milo » the water pours into the glass from the top of the picture; in « La pomme est trop haute ! » Milo's front-on walk has wide strides, the mouse turns by flipping (a thin sliver for a frame or so) and her fall is her usual drawing tipped over; in « Pas mon fromage ! » the mouse's arm is long when she hands the glass over, the sliding cheese passes in front of Milo's face for a moment, and her two refusals use the same gesture. A bite or a sip covers part of a mouth for a moment in each story.
 - Each story's timing was set from the clips' catalog durations and measured silences, not by ear.
-- **Not judged by eye in motion (a film of each story was sent to the parent), not seen on the iPad (the install is owed), not played by Prénom, nothing heard.**
+- **Not judged by eye in motion (a film of each story was sent to the parent), not seen on the iPad (the install is owed), not played by the child, nothing heard.**
 - 138 tests pass; none of them covers the puppets.
 
 ## The home-screen web app — 8 December 2026
@@ -259,4 +259,17 @@ Why: the native app is signed with a free Apple account, whose provisioning last
 - An update: a build with one file changed installed and activated, still 345 files, the old copy of the changed file gone. A build whose served file did not match its listed hash was refused and the previous version stayed in control; the clean build then installed.
 - `src/lib/platform.test.ts` covers telling the home-screen app from a browser tab. 141 tests pass. Nothing tests the service worker automatically.
 - In an iPad simulator (iOS 26.2, Safari's real engine), from the published site: **Share → More → Add to Home Screen** offered the name « Milo » with Milo's icon and « Open as Web App » on; the icon opened the site full screen with no Safari bars; **Parents** asked the arithmetic challenge; the app registered `sw.js` for `/monde-de-milo/` and stored 13 MB; closed and opened again, it loaded with the service worker in control, in portrait and in landscape. In the Safari tab the menu music started after a first tap (Safari showed its sound mark).
-- **Not checked: a real iPad, and anything by ear** — voices in the home-screen app, opening it with no connection on the iPad, a game played through, and Prénom's records arriving after the parent signs in.
+- **Not checked: a real iPad, and anything by ear** — voices in the home-screen app, opening it with no connection on the iPad, a game played through, and the child's records arriving after the parent signs in.
+
+## The child’s name kept out of the repository — 8 December 2026
+
+Asked by the parent: remove the child’s name and the clips that say it from the public repository, keep them locally, and leave the family’s app unchanged (README, « The child’s name »).
+
+- The name and 25 clips (21 named ones and 4 older unprefixed ones that also said it) moved to a git-ignored pack, `public/audio/personal.json` and `public/audio/named-*.mp3`; their entries left `catalog.json` and `phrases.json`. The 25 recordings still match the hashes they had in the catalog.
+- No tracked file contains the name any more (`git grep`); documents say « the child ». A test fails if a named clip returns to the tracked catalog or the two ignore rules go.
+- A build without the pack, as the website's is made: no file of it contains the name or a named clip, it holds 296 clips, and the home greeting reads « Bonjour ! ».
+- A build with the pack, as the iPad app's is made: served locally, the home screen greets the child by name and preloads `named-bonjour`; « Milo cherche sa pomme » loads `named-story-1`, `story-2` to `story-4`, `story-5-generic` and `named-story-6`, the same choice of lines as before, with no console error.
+- 142 tests pass with the pack and without it. The named path is tested with a made-up pack.
+- **Not done: the history.** Commits before this one keep the name, the clips and one commit message; removing them means rewriting and force-pushing the history, which was not asked for.
+- **Not checked:** the published site after this push in a browser (only its files were searched), the app on the iPad, anything by ear. The online database stores the child's first name for signed-in parents; that is outside the repository and unchanged.
+

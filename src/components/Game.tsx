@@ -1,3 +1,4 @@
+import { learner } from '../content/learner';
 import { narrationFor } from '../content/narration';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -28,7 +29,7 @@ export function Game({
 }: { activity: ActivityId; onHome: () => void; onNext?: () => void } & Partial<ReviewProps>) {
   const contentId = activityKey(chapter, activity, 'understanding');
   const profile = useProgress();
-  const [name] = useState(() => profile.learnerName || 'Prénom');
+  const [name] = useState(() => profile.learnerName || learner.firstName);
   const [{ saved, resetId }] = useState(() => ({
     saved: checkpoint(profile.events, chapter, activity, 'understanding'),
     resetId: listeningResetId(profile.events, chapter),

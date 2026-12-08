@@ -6,7 +6,8 @@ import gardenLines from '../../scripts/garden-corpus.json';
 import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
 import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
-import { learner } from './learner';
+import { learner, personal } from './learner';
+import type { PersonalPack } from './learner';
 
 const transcripts: Record<string, string> = phrases;
 // The narrator's and the mouse's lines are catalogued with their own voices.
@@ -30,22 +31,32 @@ const genericAlternatives: Record<string, string> = {
   'story-6': 'story-6-generic',
 };
 
-export function hasNamedRecordings(name: string) {
-  return (
-    name
-      .trim()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLocaleLowerCase('fr') === 'prenom'
-  );
+// A first name without its accents or capitals: the name typed for a parent account may
+// differ in those from the one the clips were recorded for.
+function plain(name: string) {
+  return name
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('fr');
+}
+// Whether this build holds clips that say this child's name (see learner.ts).
+export function hasNamedRecordings(name: string, pack: PersonalPack | null = personal) {
+  return !!pack && plain(name) !== '' && plain(name) === plain(pack.firstName);
 }
 
 // Select exactly one prepared, complete utterance. Never splice a name clip
 // onto another recording. Unknown names always get the unnamed version.
-export function narrationFor(id: string, name: string = learner.firstName) {
+export function narrationFor(
+  id: string,
+  name: string = learner.firstName,
+  pack: PersonalPack | null = personal,
+) {
   // Personal greetings are warm; repeating the name on every turn is tiring.
-  const personal = ['bonjour', 'fini', 'story-1', 'story-6'].includes(id);
-  const audio = personal && hasNamedRecordings(name) ? `named-${id}` : (genericAlternatives[id] ?? id);
+  const greeting = ['bonjour', 'fini', 'story-1', 'story-6'].includes(id);
+  const named = greeting && hasNamedRecordings(name, pack) ? pack?.clips[`named-${id}`] : undefined;
+  if (named) return { audio: `named-${id}`, text: named.text };
+  const audio = genericAlternatives[id] ?? id;
   const text = transcripts[audio] ?? others[audio]?.text ?? written[audio];
   if (!text) throw new Error(`Missing narration: ${audio}`);
   return { audio, text };

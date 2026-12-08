@@ -26,7 +26,7 @@ async def generate(args):
         if not selected:
             raise ValueError(f'No phrases match prefix {args.prefix!r}')
     if args.sample:
-        name = next(iter(selected)) if args.prefix else 'named-bonjour'
+        name = next(iter(selected)) if args.prefix else 'bonjour-generic'
         selected = {name: selected[name]}
     catalog_path = AUDIO / 'catalog.json'
     catalog = json.loads(catalog_path.read_text()) if catalog_path.exists() else {'provider': 'edge-tts', 'clips': {}}
@@ -56,5 +56,5 @@ if __name__ == '__main__':
     parser.add_argument('--voice', default=VOICE)
     parser.add_argument('--sample', action='store_true')
     parser.add_argument('--force', action='store_true')
-    parser.add_argument('--prefix', help='Generate only IDs starting with this prefix, e.g. named-')
+    parser.add_argument('--prefix', help='Generate only IDs starting with this prefix, e.g. story-')
     asyncio.run(generate(parser.parse_args()))

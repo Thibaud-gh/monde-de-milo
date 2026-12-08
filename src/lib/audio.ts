@@ -1,8 +1,12 @@
 import { useEffect } from 'react';
 import { setMusicNarrating } from './menuMusic';
 import catalog from '../../public/audio/catalog.json';
-const clips: Record<string, { file: string; signature: string; contentHash?: string; voice?: string }> =
-  catalog.clips;
+import { personal } from '../content/learner';
+// The clips of the repository, and those that say the child's name where this build has them.
+const clips: Record<string, { file: string; signature: string; contentHash?: string; voice?: string }> = {
+  ...catalog.clips,
+  ...personal?.clips,
+};
 // Play prepared voice clips only. Missing audio never falls back to system TTS.
 let current: HTMLAudioElement | null = null;
 let currentSource: AudioBufferSourceNode | null = null;

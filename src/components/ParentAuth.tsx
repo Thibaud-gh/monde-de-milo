@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { learner } from '../content/learner';
 import { supabase } from '../lib/cloud';
 export function ParentAuth({ forCafe = false }: { forCafe?: boolean }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [firstName, setFirstName] = useState('Prénom');
+  const [firstName, setFirstName] = useState<string>(learner.firstName);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');

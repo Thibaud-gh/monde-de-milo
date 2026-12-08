@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { request, understandingPrompt, snackStory } from './session2';
+import { personal } from './learner';
 import { hasNamedRecordings, narrationFor } from './narration';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -16,13 +17,18 @@ describe('prepared French voice content', () => {
   });
   it('covers all six story captions without imposing a quiz', () => {
     expect(story.pages).toHaveLength(6);
-    for (const page of story.pages) expect(phrases[page.audio]).toBe(page.text);
+    // Where this build has a personal pack, its named lines are transcribed there.
+    for (const page of story.pages)
+      expect(phrases[page.audio] ?? personal?.clips[page.audio]?.text).toBe(page.text);
   });
-  it('keeps narration accurate when a different child creates an account', () => {
-    const alternate = storyForLearner('Alex');
-    expect(alternate.pages.at(-1)?.text).not.toContain('Prénom');
-    for (const page of alternate.pages) expect(phrases[page.audio]).toBe(page.text);
-    expect(story.pages.map(page => page.scene)).toEqual([
+  it('says no name when this build holds no named clips', () => {
+    const unnamed = storyForLearner('Alex');
+    for (const page of unnamed.pages) {
+      expect(page.audio).not.toMatch(/^named-/);
+      expect(page.text).not.toContain('Alex');
+      expect(phrases[page.audio]).toBe(page.text);
+    }
+    expect(unnamed.pages.map(page => page.scene)).toEqual([
       'search',
       'table',
       'shelf',
@@ -30,8 +36,27 @@ describe('prepared French voice content', () => {
       'found',
       'goodbye',
     ]);
+    // Whatever this build holds, another child never hears its clips.
+    expect(hasNamedRecordings('Alex')).toBe(false);
+    expect(narrationFor('bonjour', 'Alex').audio).toBe('bonjour-generic');
+    expect(narrationFor('bonjour', 'Zoé', null).audio).toBe('bonjour-generic');
+    expect(narrationFor('bonjour', '', null).audio).toBe('bonjour-generic');
   });
-  it('uses personal greetings and goodbyes without repeating Prénom on every turn', () => {
+  it('uses the named greetings and goodbyes of a personal pack, and no other named line', () => {
+    const clip = (id: string, text: string) => ({ file: `${id}.mp3`, text, signature: id });
+    // A made-up pack, as public/audio/personal.json would hold for a child called Zoé.
+    const pack = {
+      firstName: 'Zoé',
+      clips: {
+        'named-bonjour': clip('named-bonjour', 'Bonjour, Zoé ! Viens jouer avec Milo !'),
+        'named-fini': clip('named-fini', 'Merci pour ton aide, Zoé ! À bientôt !'),
+        'named-story-1': clip('named-story-1', 'Bonjour, Zoé ! Je cherche ma pomme.'),
+        'named-story-6': clip('named-story-6', 'Au revoir, Zoé ! À bientôt !'),
+        // Recorded but never chosen: repeating the name on every turn is tiring.
+        'named-merci': clip('named-merci', 'Merci, Zoé !'),
+        'named-story-5': clip('named-story-5', 'Ah ! Ma pomme ! Merci, Zoé !'),
+      },
+    };
     const ids = [
       'bonjour',
       'merci',
@@ -44,27 +69,43 @@ describe('prepared French voice content', () => {
       ...weekOneFoods.flatMap(food => [`show-${food}`, `give-${food}`]),
     ];
     for (const id of ids) {
-      const named = narrationFor(id, 'Prénom');
-      const generic = narrationFor(id, 'Alex');
-      expect(named.audio).toBe(
-        ['bonjour', 'fini', 'story-1', 'story-6'].includes(id) ? `named-${id}` : generic.audio,
-      );
-      expect(phrases[named.audio]).toBe(named.text);
-      expect(generic.text).not.toMatch(/Prénom|Prénom/);
+      const named = narrationFor(id, 'Zoé', pack);
+      const generic = narrationFor(id, 'Alex', pack);
+      const greeting = ['bonjour', 'fini', 'story-1', 'story-6'].includes(id);
+      expect(named.audio).toBe(greeting ? `named-${id}` : generic.audio);
+      if (greeting) expect(named.text).toBe(pack.clips[`named-${id}` as keyof typeof pack.clips].text);
+      else expect(named.text).not.toContain('Zoé');
+      expect(generic.text).not.toContain('Zoé');
       expect(phrases[generic.audio]).toBe(generic.text);
     }
-    expect(narrationFor('show-apple', 'Prénom').text).toBe('Montre-moi la pomme !');
-    expect(narrationFor('merci', 'Prénom').text).toBe('Merci !');
-    expect(narrationFor('story-5', 'Prénom').text).not.toContain('Prénom');
-    expect(hasNamedRecordings('Prénom')).toBe(true);
-    expect(hasNamedRecordings('Prénom'.normalize('NFD'))).toBe(true);
-    expect(hasNamedRecordings('Prénomn')).toBe(false);
+    expect(narrationFor('show-apple', 'Zoé', pack).text).toBe('Montre-moi la pomme !');
+    expect(narrationFor('merci', 'Zoé', pack).text).toBe('Merci !');
+    // The name as a parent may type it: without its accent, or with the accent apart.
+    expect(hasNamedRecordings('Zoe', pack)).toBe(true);
+    expect(hasNamedRecordings('zoé'.normalize('NFD'), pack)).toBe(true);
+    expect(hasNamedRecordings('Zoély', pack)).toBe(false);
+    expect(hasNamedRecordings('', { ...pack, firstName: '' })).toBe(false);
+    // A greeting the pack has no clip for falls back to the unnamed line.
+    const partial = { firstName: 'Zoé', clips: { 'named-bonjour': pack.clips['named-bonjour'] } };
+    expect(narrationFor('fini', 'Zoé', partial).audio).toBe('fini');
+  });
+  it('keeps the child’s own name and named clips out of the repository', () => {
+    const tracked = ['catalog.json', 'phrases.json'].map(file => readFileSync(new URL(file, audio), 'utf8'));
+    for (const text of tracked) expect(text).not.toMatch(/"named-|named-[\w-]+\.mp3/);
+    const ignored = readFileSync(new URL('../../.gitignore', import.meta.url), 'utf8');
+    expect(ignored).toContain('public/audio/personal.json');
+    expect(ignored).toContain('public/audio/named-*.mp3');
   });
   it('bundles every declared clip as a nonempty MP3', () => {
     for (const id of Object.keys(phrases)) {
       const file = new URL(`${id}.mp3`, audio);
       expect(existsSync(fileURLToPath(file)), id).toBe(true);
       expect(readFileSync(file).length, id).toBeGreaterThan(1000);
+    }
+    for (const clip of Object.values(personal?.clips ?? {})) {
+      const file = new URL(clip.file, audio);
+      expect(existsSync(fileURLToPath(file)), clip.file).toBe(true);
+      expect(readFileSync(file).length, clip.file).toBeGreaterThan(1000);
     }
   });
 });

@@ -27,3 +27,8 @@ output/
 
 # Local preview configuration for Claude Code
 .claude/launch.json
+
+# The learner's own first name and the clips that say it stay on the family's machine
+# (see src/content/learner.ts)
+public/audio/personal.json
+public/audio/named-*.mp3
