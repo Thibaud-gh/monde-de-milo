@@ -261,16 +261,6 @@ const pointer = (type, source, { x, y }) =>
     button: ${type === 'pointermove' ? -1 : 0}, buttons: ${type === 'pointerup' ? 0 : 1},
     clientX: ${x}, clientY: ${y},
   }));`);
-const mouse = (type, { x, y }) =>
-  send('Input.dispatchMouseEvent', {
-    type,
-    x,
-    y,
-    button: type === 'mouseMoved' ? 'none' : 'left',
-    buttons: type === 'mouseReleased' ? 0 : 1,
-    clickCount: 1,
-    pointerType: 'mouse',
-  });
 let stepEnds = 0;
 let last = '';
 for (let frame = 0; frame < total; frame++) {
