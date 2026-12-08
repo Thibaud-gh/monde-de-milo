@@ -45,9 +45,10 @@ export type CardGame<Item extends string> = {
     activity: ActivityId,
   ) => { trials: CardTurn<Item>[]; completedTurns: number } | undefined;
   // The clips: the line she answers, the line that names an example, and the cheer.
-  ask: (who: Mover, item: Item) => string;
+  // `order`: the turn is Milo's order to the one shown (see CardTurn).
+  ask: (who: Mover, item: Item, order?: boolean) => string;
   show: (who: Mover, item: Item) => string;
-  cheer: (who: Mover, item: Item) => string;
+  cheer: (who: Mover, item: Item, order?: boolean) => string;
   Figure: CardFigure<Item>;
   label: (who: Mover, item: Item) => string;
   // What the journal keeps, under this chapter's own fields.
@@ -60,6 +61,8 @@ export type CardGame<Item extends string> = {
       chosen: Item;
       correct: boolean;
       assisted: boolean;
+      // Only on a turn that is an order.
+      order?: true;
     }) => Partial<Engagement>;
     examples: (fresh: Item[]) => Partial<Engagement>;
     examplesSeen: (payload: Engagement) => Item[] | undefined;
@@ -100,11 +103,12 @@ export function CardListening<Item extends string>({
     };
   });
   const [turns] = useState(() => saved?.trials ?? game.makeTurns(activity));
-  const askOf = (turn: CardTurn<Item>) => narrationFor(game.ask(turn.who, turn.target));
+  const askOf = (turn: CardTurn<Item>) => narrationFor(game.ask(turn.who, turn.target, turn.order));
   useHeldAudio(
-    [...turns.flatMap(t => [game.ask(t.who, t.target), game.cheer(t.who, t.target)]), 'encore'].map(
-      id => narrationFor(id).audio,
-    ),
+    [
+      ...turns.flatMap(t => [game.ask(t.who, t.target, t.order), game.cheer(t.who, t.target, t.order)]),
+      'encore',
+    ].map(id => narrationFor(id).audio),
   );
   const [index, setIndex] = useState(saved?.completedTurns ?? 0);
   // Levels 1 and 2 show their examples whenever they start; level 3 only the first time.
@@ -170,6 +174,7 @@ export function CardListening<Item extends string>({
         chosen: item,
         correct,
         assisted: assisted.current,
+        ...(turn.order ? { order: true as const } : {}),
       }),
     });
     if (correct) {
@@ -187,7 +192,7 @@ export function CardListening<Item extends string>({
         });
     }
     // Found: the cheer. Not this one: « On essaie encore ! », then the line again.
-    const voice = narrationFor(correct ? game.cheer(turn.who, turn.target) : 'encore');
+    const voice = narrationFor(correct ? game.cheer(turn.who, turn.target, turn.order) : 'encore');
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -247,7 +252,8 @@ export function CardListening<Item extends string>({
       </main>
     );
 
-  let status = turn.who === 'milo' ? 'Écoute Milo !' : 'Écoute la souris !';
+  // Who speaks: the one the cards show, or Milo giving them an order.
+  let status = turn.order || turn.who === 'milo' ? 'Écoute Milo !' : 'Écoute la souris !';
   if (picked) status = picked.correct ? 'Bravo !' : 'On essaie encore !';
   const line = askOf(turn).text;
 

@@ -49,6 +49,9 @@ export const mouseRest = {
   hold: 0,
   // How big what she holds is drawn (1: as given).
   size: 1,
+  // Her whole self, feet and tail too, squeezed about her middle: 1 faces left, −1 right.
+  // Going from one to the other through 0 turns her round on the spot.
+  turn: 1,
 };
 export type MouseState = typeof mouseRest;
 export type MousePose = Partial<MouseState>;
@@ -241,7 +244,10 @@ export class MouseRig {
     const s = this.s;
     const bounce = Math.abs(Math.sin(Math.PI * s.step)) * s.walk;
     const swing = Math.sin(Math.PI * s.step) * s.walk;
-    this.part('mouse').setAttribute('transform', shift(s.x, s.y));
+    this.part('mouse').setAttribute(
+      'transform',
+      s.turn === 1 ? shift(s.x, s.y) : `${shift(s.x, s.y)} ${about(ground.x, ground.y, 0, s.turn, 1)}`,
+    );
     this.part('body').setAttribute(
       'transform',
       `${shift(0, -bounce * 2.5)} ${about(ground.x, ground.y, s.rot - 4 * s.walk, s.sx, s.sy * (1 + s.breath * 0.02))}`,

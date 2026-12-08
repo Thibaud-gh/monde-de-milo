@@ -1,7 +1,8 @@
 import type { Action, ActivityId, Food, Trial } from '../content/week1';
 import { phrase } from '../content/week1';
 import type { ServiceAnswer, ServiceScene, ServiceTurn } from '../content/session3';
-import type { Mime, Move, MoveTurn } from '../content/garden';
+import type { Mime, Move, MoveTurn, Mover } from '../content/garden';
+import type { GestureId, TouchTurn } from '../content/touch';
 import type { Part, PartTurn, Shown } from '../content/body';
 export type PerformedAction = Action | 'tap' | 'incomplete';
 export type Attempt = {
@@ -65,6 +66,17 @@ export type Engagement = {
   partTurns?: PartTurn[];
   parts?: Part[];
   partResponse?: { phrase: string; target: Shown; answer: Shown; correct: boolean; assisted: boolean };
+  // Garden chapter 3, the same three records for the gestures. `order`: Milo gave the
+  // mouse the order, rather than one of them saying what they do.
+  touchTurns?: TouchTurn[];
+  gestures?: GestureId[];
+  touchResponse?: {
+    phrase: string;
+    target: { who: Mover; gesture: GestureId; order?: boolean };
+    answer: { who: Mover; gesture: GestureId };
+    correct: boolean;
+    assisted: boolean;
+  };
   listening?: {
     phrase: string;
     targetScene: ServiceScene;

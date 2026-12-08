@@ -25,6 +25,8 @@ import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/l
 import { allParts, type Part } from '../content/body';
 import { answer } from '../content/ladybirdGame';
 import { currentPart, isLadybirdState, ladybirdRounds, type LadybirdState } from '../lib/liveLadybird';
+import { gestureById, gestures, gestureId, jacquesLine, orderLine, type GestureId } from '../content/touch';
+import { isJacquesState, type JacquesState } from '../lib/liveJacques';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
 import { Icon } from './Icon';
@@ -32,7 +34,16 @@ import { ServingArt } from './OddArt';
 
 // What the parent heard: the food, the need or the answer, depending on the turn; and,
 // for a hint, which one.
-type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer; move?: Move; part?: Part; hint?: HintKind };
+type Heard = {
+  food?: Food;
+  need?: Need;
+  answer?: ServiceAnswer;
+  move?: Move;
+  part?: Part;
+  gesture?: GestureId;
+  jacques?: boolean;
+  hint?: HintKind;
+};
 type OnAction = (action: CafeAction, heard?: Heard) => void;
 
 // A sentence she may say: the parent taps it when she says it.
@@ -401,8 +412,94 @@ function LadybirdControls({
   );
 }
 
+// Garden chapter 3: she is Jacques and gives Milo and the mouse an order. The parent taps
+// the order she said; a switch above says whether she said « Jacques a dit » first. It is on
+// by default, and comes back on after each order.
+function JacquesControls({
+  game,
+  onAction,
+  disabled,
+}: {
+  game: JacquesState;
+  onAction: OnAction;
+  disabled: boolean;
+}) {
+  const [jacques, setJacques] = useState(true);
+  const last = game.order;
+  return (
+    <SpeakingTurn
+      ask={
+        <>
+          <strong>Order {game.orders + 1}</strong> · Milo and the mouse wait for her order. Stand the iPad up
+          where she can see them, and move with them.
+          {last && (
+            <>
+              {' '}
+              Last:{' '}
+              <span lang="fr">
+                «{' '}
+                {last.jacques
+                  ? jacquesLine(gestureById(last.gesture)!)
+                  : orderLine(gestureById(last.gesture)!)}{' '}
+                »
+              </span>
+              {last.jacques
+                ? ' Both did it.'
+                : ` ${last.by === 'milo' ? 'Milo' : 'The mouse'} moved and was caught.`}
+            </>
+          )}
+        </>
+      }
+      scene={
+        <div className="jacques-switch" role="radiogroup" aria-label="Did she say « Jacques a dit » first?">
+          <button
+            role="radio"
+            aria-checked={jacques}
+            className={jacques ? 'chosen' : undefined}
+            disabled={disabled}
+            onClick={() => setJacques(true)}
+          >
+            {jacques && <Icon name="check" size={18} />}
+            <span lang="fr">« Jacques a dit »</span> said: both do it
+          </button>
+          <button
+            role="radio"
+            aria-checked={!jacques}
+            className={jacques ? undefined : 'chosen forgot'}
+            disabled={disabled}
+            onClick={() => setJacques(false)}
+          >
+            {!jacques && <Icon name="check" size={18} />}
+            Not said: one of them is caught
+          </button>
+        </div>
+      }
+      says={jacques ? 'Jacques a dit :' : undefined}
+      lines={gestures.map(gesture => {
+        const id = gestureId(gesture);
+        const order = orderLine(gesture);
+        return {
+          key: id,
+          heard: { gesture: id, jacques },
+          text: jacques ? (
+            <>
+              <small>Jacques a dit :</small> <strong>{order[0].toLowerCase() + order.slice(1)}</strong>
+            </>
+          ) : (
+            <strong>{order}</strong>
+          ),
+        };
+      })}
+      note="Whole sentence: tap it, then the order the narrator should say (« Jacques a dit : … »)."
+      starter="Jacques a dit…"
+      onAction={onAction}
+      disabled={disabled}
+    />
+  );
+}
+
 type ResponseTimes = { screen?: number; sound?: number };
-type LiveGame = CafeState | ServiceState | MovesState | LadybirdState;
+type LiveGame = CafeState | ServiceState | MovesState | LadybirdState | JacquesState;
 function reacting(game: LiveGame) {
   return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
 }
@@ -412,10 +509,11 @@ const liveGames = [
   { title: 'À toi de servir !', where: 'Café chapter 3 · she serves, then you swap' },
   { title: 'Que fait Milo ?', where: 'Garden chapter 1 · Milo moves, she says what he does' },
   { title: 'Où est la coccinelle ?', where: 'Garden chapter 2 · a ladybird lands on Milo, she says where' },
+  { title: 'Jacques a dit', where: 'Garden chapter 3 · she gives Milo and the mouse orders' },
 ];
 function playing(game: LiveGame) {
   if (!('game' in game)) return liveGames[0];
-  return liveGames[{ service: 1, moves: 2, ladybird: 3 }[game.game]];
+  return liveGames[{ service: 1, moves: 2, ladybird: 3, jacques: 4 }[game.game]];
 }
 
 export function LiveCafeControls({ owner }: { owner: string }) {
@@ -432,7 +530,11 @@ export function LiveCafeControls({ owner }: { owner: string }) {
     if (event === 'cafe-open') void send('request-state', {});
     if (
       event === 'state' &&
-      (isCafeState(payload) || isServiceState(payload) || isMovesState(payload) || isLadybirdState(payload))
+      (isCafeState(payload) ||
+        isServiceState(payload) ||
+        isMovesState(payload) ||
+        isLadybirdState(payload) ||
+        isJacquesState(payload))
     ) {
       const previous = activeCafe.current;
       if (previous?.id === payload.id && payload.version < previous.version) return;
@@ -548,7 +650,14 @@ export function LiveCafeControls({ owner }: { owner: string }) {
           <p>The game is complete.</p>
         ) : (
           <>
-            {'game' in cafe && cafe.game === 'ladybird' ? (
+            {'game' in cafe && cafe.game === 'jacques' ? (
+              <JacquesControls
+                key={`${cafe.id}:${cafe.orders}`}
+                game={cafe}
+                onAction={act}
+                disabled={pending || reacting(cafe)}
+              />
+            ) : 'game' in cafe && cafe.game === 'ladybird' ? (
               <LadybirdControls
                 key={`${cafe.id}:${cafe.round}:${cafe.said}`}
                 game={cafe}

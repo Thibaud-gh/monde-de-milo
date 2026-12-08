@@ -4,7 +4,15 @@ import { shuffled } from './week1';
 // The garden's listening games share one shape: Milo or the mouse says a line, and she
 // touches the card that shows it. Every card of a turn shows the one who is speaking, so
 // only the thing said tells the cards apart.
-export type CardTurn<Item> = { id: string; who: Mover; target: Item; choices: Item[] };
+export type CardTurn<Item> = {
+  id: string;
+  who: Mover;
+  target: Item;
+  choices: Item[];
+  // The line is Milo's order to the one the cards show (garden chapter 3: « Touche ton
+  // nez ! » to the mouse), rather than what the one shown says of themselves.
+  order?: boolean;
+};
 export type CardLevel<Item> = {
   // Everything she has met so far, this level's new things included.
   known: Item[];

@@ -71,13 +71,13 @@ function posed(who: Mover, move: Leaping) {
 }
 
 // The shadow of a jump or a dance, drawn under the puppet where it is in the act's pose.
-function PuppetShadow({ who, move }: { who: Mover; move: Leaping }) {
+export function PuppetShadow({ who, move }: { who: Mover; move: Leaping }) {
   return <ellipse data-mark="shadow" cy="386" fill="#65885C" {...shadowAt(who, posed(who, move))} />;
 }
 
 // The lines under a jump, or the notes of a dance, where they are in the act's pose; the
 // act moves them with the puppet.
-function PuppetMarks({ who, move }: { who: Mover; move: Leaping }) {
+export function PuppetMarks({ who, move }: { who: Mover; move: Leaping }) {
   const body = posed(who, move);
   if (move === 'jump')
     return (

@@ -10,6 +10,7 @@ import { miloActs } from './rig/acts';
 import { Icon } from './Icon';
 import { PartFigure } from './BodyArt';
 import { MoveFigure } from './GardenArt';
+import { GestureFigure } from './TouchArt';
 export function Chapter({
   index,
   onHome,
@@ -84,6 +85,12 @@ export function Chapter({
                 <div className="choice-picture">
                   {chapter.id === 'corps' ? (
                     <PartFigure who="milo" part={game.kind === 'speaking' ? 'hand' : 'nose'} />
+                  ) : chapter.id === 'jacques' ? (
+                    <GestureFigure
+                      who="milo"
+                      gesture={game.kind === 'speaking' ? 'raise-arms' : 'touch-nose'}
+                      still
+                    />
                   ) : chapter.theme === 'garden' ? (
                     <MoveFigure who="milo" move={game.kind === 'speaking' ? 'dance' : 'jump'} still />
                   ) : (

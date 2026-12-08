@@ -1,6 +1,7 @@
 import { partTitles } from './body';
 import { moveTitles } from './garden';
 import { serviceTitles } from './session3';
+import { touchTitles } from './touch';
 import type { ActivityId, Food } from './week1';
 
 // Everything the menus say about a chapter. Its screens are registered in App.tsx,
@@ -120,13 +121,21 @@ export const chapters: ChapterContent[] = [
     theme: 'garden',
     title: 'Touche ton nez !',
     subtitle: 'Jacques a dit…',
-    available: false,
+    available: true,
     picture: 'bear',
-    summary: '2 jeux · 1 histoire',
-    welcome: 'Deux jeux et une histoire',
-    listening: { title: 'Écoute bien !', description: 'Écoute Milo : saute, tourne, touche ta tête…' },
-    speaking: { title: 'Jacques a dit', description: 'Pose la tablette. Bouge seulement si Jacques a dit !' },
-    story: { title: 'Un, deux, trois, soleil !', teaser: 'La souris avance sans bruit…' },
+    summary: '2 jeux',
+    welcome: 'Deux jeux',
+    listening: {
+      title: 'Écoute bien !',
+      description: 'Écoute Milo et la souris : touche ton nez, lève les bras…',
+      stageTitles: touchTitles,
+    },
+    speaking: {
+      title: 'Jacques a dit',
+      description: 'Dis à Milo et à la souris ce qu’ils doivent faire. N’oublie pas « Jacques a dit » !',
+    },
+    // Its story, « Hic ! » (the mouse has the hiccups), is still to come: until it is built
+    // the chapter shows its two games alone, as chapter 1 has no speaking game.
   },
   {
     id: 'pique-nique',
