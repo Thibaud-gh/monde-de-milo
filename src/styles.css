@@ -550,10 +550,6 @@ a {
   margin: 0;
   font-size: 16px;
 }
-.game-footer .text-button {
-  margin-left: auto;
-  font-size: 14px;
-}
 .small-flower {
   font-size: 27px;
   color: #6d929d;
@@ -1679,11 +1675,6 @@ tbody tr:last-child td {
   .game-footer p {
     font-size: 13px;
     max-width: 250px;
-  }
-  .game-footer .text-button {
-    font-size: 12px;
-    padding: 5px;
-    white-space: nowrap;
   }
   .game-footer .small-flower {
     display: none;
@@ -3657,9 +3648,6 @@ tbody tr:last-child td {
 .cafe-game .game-footer > .primary {
   margin-left: auto;
   min-height: 48px;
-}
-.cafe-game .game-footer:has(.primary) > .text-button {
-  margin-left: 0;
 }
 @keyframes uncover-food {
   from {

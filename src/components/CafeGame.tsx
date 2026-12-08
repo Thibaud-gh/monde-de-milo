@@ -417,9 +417,6 @@ export function CafeGame({
             ? 'Choisis ce que Milo a. Glisse vers lui ce qu’il demande.'
             : 'Touche pour montrer. Glisse pour donner.'}
         </p>
-        <button className="text-button" onClick={onHome}>
-          À bientôt !
-        </button>
       </footer>
       {drag && (
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y }}>

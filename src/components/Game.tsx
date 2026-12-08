@@ -395,9 +395,6 @@ export function Game({
               : 'Garde le doigt sur l’image et glisse jusqu’à Milo.'
             : 'Écoute Milo.'}
         </p>
-        <button className="text-button" onClick={onHome}>
-          À bientôt !
-        </button>
       </div>
       {drag && (
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y }}>
