@@ -214,7 +214,7 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Local progress with optional duplicate-safe cloud sync.
 - Locally bundled Delius and Nunito fonts, 213 offline Milo voice MP3s, 59 narrator lines, 46 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
 
-The web build is currently a browser app, not an offline-installable PWA: native iOS bundles its content for offline use. A service worker and web install manifest can be added separately. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
+Native iOS bundles its content for offline use; the website does the same once it is opened from the iPad's home screen (see « On the iPad without Xcode »), while a browser tab loads from the network. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
 ## Further reading
 
