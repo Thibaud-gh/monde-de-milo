@@ -5558,3 +5558,53 @@ tbody tr:last-child td {
     animation: none;
   }
 }
+
+/* ---------- « Où est la coccinelle ? » (LadybirdSpeaking) ----------
+   The garden of the story « Sur mon nez ! », framed as the story's pictures are, at two
+   wide by one high; it takes the height left between the narrator's line and the
+   « À toi de parler ! » cue. Milo's bubble is in its sky, above the flower. */
+.ladybird-stage {
+  position: relative;
+  width: min(calc(100% - 32px), calc((100dvh - 300px) * 2), 1100px);
+  aspect-ratio: 2 / 1;
+  margin: 10px auto 0;
+}
+.ladybird-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 60px 60px 8px 8px;
+  box-shadow: 0 6px 0 #9fb58f;
+}
+.ladybird-milo-says {
+  position: absolute;
+  top: 3%;
+  left: 64%;
+  min-width: 0;
+  max-width: 34%;
+  min-height: 0;
+  padding: 12px 20px;
+}
+.ladybird-milo-says p {
+  margin: 0;
+  font:
+    clamp(20px, 2.6vw, 30px) Delius,
+    cursive;
+}
+.ladybird-finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 16px;
+  text-align: center;
+}
+.ladybird-finale h2 {
+  margin: 8px 0 12px;
+  font:
+    clamp(26px, 3.4vw, 38px) Delius,
+    cursive;
+}
+.ladybird-finale .ladybird-stage {
+  width: min(calc(100% - 32px), calc((100dvh - 290px) * 2), 1000px);
+}

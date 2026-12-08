@@ -18,6 +18,7 @@ import { GardenListening } from './components/GardenListening';
 import { BodyListening } from './components/BodyListening';
 import { LadybirdStory } from './components/LadybirdStory';
 import { MovesSpeaking } from './components/MovesSpeaking';
+import { LadybirdSpeaking } from './components/LadybirdSpeaking';
 import { GardenStory } from './components/GardenStory';
 import { Story } from './components/Story';
 import { Dashboard } from './components/Dashboard';
@@ -39,7 +40,7 @@ const chapterScreens: Record<
   'jai-faim': { Listening: SnackListening, Speaking: SpeakingCafe, Story: SessionTwoStory },
   'je-voudrais': { Listening: ServiceListeningGame, Speaking: ServiceSpeaking, Story: MouseStory },
   bouge: { Listening: GardenListening, Speaking: MovesSpeaking, Story: GardenStory },
-  corps: { Listening: BodyListening, Story: LadybirdStory },
+  corps: { Listening: BodyListening, Speaking: LadybirdSpeaking, Story: LadybirdStory },
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>

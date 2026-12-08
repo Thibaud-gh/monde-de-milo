@@ -1,8 +1,19 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { ladybirdStory, type LadybirdScene } from '../content/ladybirdStory';
-import { rings } from './BodyArt';
 import { Garden } from './GardenStory';
+import {
+  Flower,
+  Ring,
+  armsRest,
+  handUp,
+  lookBelly,
+  lookFoot,
+  lookHand,
+  lookUp,
+  ringParts,
+  type RingPart,
+} from './ladybirdParts';
 import { BugPuppet, BugRig, type Place } from './rig/BugRig';
 import {
   EYES,
@@ -48,9 +59,6 @@ const flowerAt = { x: 466, y: 390 };
 const mouseAway = 300;
 const mouseSteps = 12;
 
-type RingPart = 'foot' | 'belly' | 'hand' | 'nose' | 'head';
-const ringParts: RingPart[] = ['foot', 'belly', 'hand', 'nose', 'head'];
-
 // What is on the picture besides the puppets, as numbers the timelines move.
 const propsRest = {
   zzz: 0,
@@ -70,18 +78,7 @@ const propsRest = {
 type Props = typeof propsRest;
 const ringKey = (part: RingPart) => `ring${part[0].toUpperCase()}${part.slice(1)}` as keyof Props;
 
-// Milo's poses. Each is laid over his rest pose, so a pose only says what differs.
-const armsRest: MiloPose = {
-  armLX: miloRest.armLX,
-  armLY: miloRest.armLY,
-  armLB: miloRest.armLB,
-  armRX: miloRest.armRX,
-  armRY: miloRest.armRY,
-  armRB: miloRest.armRB,
-  palmL: 0,
-  palmR: 0,
-};
-const handUp: MiloPose = { armRX: 281, armRY: 178, armRB: 16, palmR: 1 };
+// Milo's poses (and more in ladybirdParts.tsx). Each is laid over his rest pose.
 const asleep: MiloPose = {
   eyes: EYES.closed,
   headRot: 9,
@@ -92,12 +89,8 @@ const asleep: MiloPose = {
   armRX: 242,
   armRY: 258,
 };
-const lookFoot: MiloPose = { lookX: -0.55, lookY: 1, headRot: -5, headY: 5 };
-const lookBelly: MiloPose = { lookX: 0.05, lookY: 0.85, headRot: 0, headY: 5 };
-const lookHand: MiloPose = { lookX: 0.9, lookY: 0.05, headRot: 6, headY: 0 };
 const fallen: MiloPose = { tip: 90, eyes: EYES.squeeze, mouth: MOUTH.oh, mouthOpen: 0.5 };
 const sad: MiloPose = { mouth: MOUTH.sad, brows: 1, sy: 0.97, headY: 7, lookY: 0.45 };
-const lookUp: MiloPose = { lookX: 0.15, lookY: -1, eyeOpen: 1.15, cross: 0.25 };
 // « Où est la coccinelle ? » is spoken from 0.27 to 1.35 of its clip.
 const WHERE_TALK = 1.05;
 // Her arm goes out in front of her and up, under her snout: any shorter and her hand
@@ -829,34 +822,6 @@ class Stage {
   };
 }
 
-function Ring({ part }: { part: RingPart }) {
-  const { rx, ry } = rings.milo[part];
-  const right = part === 'hand';
-  return (
-    <g data-s={`ring-${part}`} opacity="0">
-      <ellipse rx={rx} ry={ry} fill="none" stroke="#F2B640" strokeWidth="8" />
-      {/* The « ? » stands beside the ring, clear of his body: on his fur it could not
-          be read. */}
-      <text
-        data-s={`ask-${part}`}
-        x={right ? rx + 8 : part === 'foot' ? -69 : -(rx + 54)}
-        y={right ? -ry + 6 : 16}
-        textAnchor={right ? 'start' : 'end'}
-        fontSize="54"
-        fontFamily="Delius, cursive"
-        fontWeight="700"
-        fill="#365878"
-        stroke="#fffdf6"
-        strokeWidth="7"
-        strokeLinejoin="round"
-        paintOrder="stroke"
-      >
-        ?
-      </text>
-    </g>
-  );
-}
-
 // One picture of the story: a page, and the line being said on it.
 export function LadybirdPicture({
   scene,
@@ -894,17 +859,9 @@ export function LadybirdPicture({
             <MousePuppet />
           </g>
           <g transform={`translate(${flowerAt.x} ${flowerAt.y})`}>
-            <g data-s="flowerHead">
-              <path d="M0 0q-3-26 0-52" fill="none" stroke="#5f9160" strokeWidth="4" strokeLinecap="round" />
-              <path d="M0-16q-13-2-18-13 13 0 18 13Z" fill="#5f9160" />
-              <g transform="translate(0 -54)">
-                {[0, 60, 120, 180, 240, 300].map(turn => (
-                  <ellipse key={turn} cy="-10" rx="6" ry="10" fill="#fffdf6" transform={`rotate(${turn})`} />
-                ))}
-                <circle r="6.5" fill="#f8d767" />
-                <g data-anchor="flower" transform="translate(2 -13)" />
-              </g>
-            </g>
+            <Flower>
+              <g data-anchor="flower" transform="translate(2 -13)" />
+            </Flower>
           </g>
           <g data-s="zzz" fill="#365878" fontFamily="Delius, cursive" fontWeight="700" opacity="0">
             <text data-s="zzz-0" x="62" y="26" fontSize="30">

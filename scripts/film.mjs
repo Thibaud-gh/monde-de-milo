@@ -19,6 +19,8 @@
 //   name shares the most words with the text of the second: the right answer to what is asked.
 //   [seconds, {"drag": label, "to": label, "seconds": 0.8}] drags one thing onto another
 //   (onto itself, briefly: a tap).
+//   [seconds, {"eval": code}] runs code in the page: to open the parent's dashboard in a frame
+//   beside a live game, say, and tap its buttons (it runs on real time, the game on the film's).
 //   node scripts/film.mjs --name story --open '["Le jardin","De la tête aux pieds","Sur mon nez"]' --seconds 20
 //
 // Other options: --fps 30, --url http://localhost:5199/, --size 1180x820, --sheet every,columns
@@ -278,6 +280,11 @@ for (let frame = 0; frame < total; frame++) {
       if (typeof what === 'string') {
         await run(`clickOn(${JSON.stringify(what)});`);
         log.push(`${(frame / fps).toFixed(2)}s  frame ${frame}  click ${what}`);
+      } else if (what.eval) {
+        const result = await run(what.eval);
+        log.push(
+          `${(frame / fps).toFixed(2)}s  frame ${frame}  eval${result === undefined ? '' : ` → ${result}`}`,
+        );
       } else {
         // A drag with the mouse, from one thing to another, over some seconds.
         const from = await run(`return middleOf(${JSON.stringify(what.drag)});`);

@@ -22,6 +22,9 @@ import {
 } from '../lib/liveService';
 import { describe, speakingMoves, type Move } from '../content/garden';
 import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/liveMoves';
+import { allParts, type Part } from '../content/body';
+import { answer } from '../content/ladybirdGame';
+import { currentPart, isLadybirdState, ladybirdRounds, type LadybirdState } from '../lib/liveLadybird';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
 import { Icon } from './Icon';
@@ -29,7 +32,7 @@ import { ServingArt } from './OddArt';
 
 // What the parent heard: the food, the need or the answer, depending on the turn; and,
 // for a hint, which one.
-type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer; move?: Move; hint?: HintKind };
+type Heard = { food?: Food; need?: Need; answer?: ServiceAnswer; move?: Move; part?: Part; hint?: HintKind };
 type OnAction = (action: CafeAction, heard?: Heard) => void;
 
 // A sentence she may say: the parent taps it when she says it.
@@ -350,8 +353,56 @@ function MovesControls({
   );
 }
 
+// Garden chapter 2: a ladybird lands on Milo and she says where it is.
+function LadybirdControls({
+  game,
+  onAction,
+  disabled,
+}: {
+  game: LadybirdState;
+  onAction: OnAction;
+  disabled: boolean;
+}) {
+  const where = currentPart(game);
+  return (
+    <SpeakingTurn
+      ask={
+        <>
+          <strong>
+            Ladybird {game.round} of {ladybirdRounds}
+          </strong>{' '}
+          · It landed on his <strong>{where}</strong>. Milo asks{' '}
+          <span lang="fr">« Où est la coccinelle ? »</span>
+          {game.said && (
+            <>
+              {' '}
+              She said <span lang="fr">« {answer(game.said)} »</span>; Milo looked there and said no.
+            </>
+          )}
+        </>
+      }
+      says="Sur…"
+      lines={allParts.map(part => ({
+        key: part,
+        heard: { part },
+        text: (
+          <>
+            <small>Sur</small> <strong>{answer(part).replace(/^Sur /, '')}</strong>
+          </>
+        ),
+        accepted: part === where,
+      }))}
+      note="Where it is has a tick. If she names another part, Milo looks there, says no, and the ladybird beats its wings where it really is; she tries again."
+      whole={{}}
+      starter="Sur…"
+      onAction={onAction}
+      disabled={disabled}
+    />
+  );
+}
+
 type ResponseTimes = { screen?: number; sound?: number };
-type LiveGame = CafeState | ServiceState | MovesState;
+type LiveGame = CafeState | ServiceState | MovesState | LadybirdState;
 function reacting(game: LiveGame) {
   return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
 }
@@ -360,9 +411,11 @@ const liveGames = [
   { title: 'Le petit café', where: 'Café chapter 2 · she orders and says what she has' },
   { title: 'À toi de servir !', where: 'Café chapter 3 · she serves, then you swap' },
   { title: 'Que fait Milo ?', where: 'Garden chapter 1 · Milo moves, she says what he does' },
+  { title: 'Où est la coccinelle ?', where: 'Garden chapter 2 · a ladybird lands on Milo, she says where' },
 ];
 function playing(game: LiveGame) {
-  return liveGames['game' in game ? (game.game === 'moves' ? 2 : 1) : 0];
+  if (!('game' in game)) return liveGames[0];
+  return liveGames[{ service: 1, moves: 2, ladybird: 3 }[game.game]];
 }
 
 export function LiveCafeControls({ owner }: { owner: string }) {
@@ -377,7 +430,10 @@ export function LiveCafeControls({ owner }: { owner: string }) {
 
   const { status, send } = useCafeChannel(owner, (event, payload) => {
     if (event === 'cafe-open') void send('request-state', {});
-    if (event === 'state' && (isCafeState(payload) || isServiceState(payload) || isMovesState(payload))) {
+    if (
+      event === 'state' &&
+      (isCafeState(payload) || isServiceState(payload) || isMovesState(payload) || isLadybirdState(payload))
+    ) {
       const previous = activeCafe.current;
       if (previous?.id === payload.id && payload.version < previous.version) return;
       activeCafe.current = payload;
@@ -492,7 +548,14 @@ export function LiveCafeControls({ owner }: { owner: string }) {
           <p>The game is complete.</p>
         ) : (
           <>
-            {'game' in cafe && cafe.game === 'moves' ? (
+            {'game' in cafe && cafe.game === 'ladybird' ? (
+              <LadybirdControls
+                key={`${cafe.id}:${cafe.round}:${cafe.said}`}
+                game={cafe}
+                onAction={act}
+                disabled={pending || reacting(cafe)}
+              />
+            ) : 'game' in cafe && cafe.game === 'moves' ? (
               <MovesControls
                 key={`${cafe.id}:${cafe.round}:${cafe.said}`}
                 game={cafe}

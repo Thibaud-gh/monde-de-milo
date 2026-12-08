@@ -1,6 +1,6 @@
 # Le monde de Milo
 
-A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. The three café chapters, the garden's first chapter and the listening game of its second are playable, with prepared voices for Milo, a narrator and the mouse.
+A picture-book café for a six-year-old beginning French. The child explores **chapters**, each containing a listening game and, depending on the chapter, a speaking game played with an adult and an illustrated story. The three café chapters and the garden's first two chapters are playable, with prepared voices for Milo, a narrator and the mouse.
 
 React + TypeScript + Vite, packaged for iPad with Capacitor. The English parent dashboard runs in the same project at `#/parent`; the child app never displays accuracy scores. Supabase optionally connects the iPad and web dashboard. Without configuration, each device has its own local records, with no fake sample progress.
 
@@ -20,12 +20,12 @@ GitHub Actions builds and deploys `main` automatically. Cloud sharing is configu
 | 2 · Le goûter de Milo | *J’ai…* / *Je voudrais…*; milk and cheese | Le goûter de Milo | Le petit café (live, with the parent dashboard) | Le goûter de Milo |
 | 3 · À table avec Milo | *J’ai faim / J’ai soif*, *Je mange / Je bois*, *Tu veux… ?* | Le service du café | À toi de servir ! (live, with the parent’s dashboard) | Pas mon fromage ! |
 
-The home screen has two places, each with its own scene and chapters, side by side: she slides from one to the other, or taps a place's name. The three chapters above are **the café**. **The garden** is the second theme, about moving and the body. Chapter 1 is playable and chapter 2 has its listening game and its story; the others are shown grey, marked *Bientôt*, and cannot be opened until each one is built:
+The home screen has two places, each with its own scene and chapters, side by side: she slides from one to the other, or taps a place's name. The three chapters above are **the café**. **The garden** is the second theme, about moving and the body. Chapters 1 and 2 are playable; the others are shown grey, marked *Bientôt*, and cannot be opened until each one is built:
 
 | Garden chapter | Language | Game with the parent |
 |---|---|---|
 | 1 · Bouge avec Milo ! | *Saute, danse, tourne, cours, dors*; *Milo saute*, *Je saute* | *Que fait Milo ?* (live): Milo moves, the narrator asks, she answers *Milo danse.* Story: *La pomme est trop haute !* |
-| 2 · De la tête aux pieds | *Ma tête, ma main, mon pied, mon nez, mon ventre*; *Où est mon nez ?*, *C’est mon nez !* | Listening: *Où est mon nez ?* Story: *Sur mon nez !* Its speaking game is still to be made |
+| 2 · De la tête aux pieds | *Ma tête, ma main, mon pied, mon nez, mon ventre*; *Où est mon nez ?*, *C’est mon nez !* | Listening: *Où est mon nez ?* Speaking: *Où est la coccinelle ?* (live): a ladybird lands on Milo, she says *Sur le pied !* Story: *Sur mon nez !* |
 | 3 · Touche ton nez ! | The moves and the body together: *Jacques a dit : touche ton nez !* | Jacques a dit, the iPad put down |
 | 4 · Le pique-nique | Nothing new: the garden and café language together | — |
 
@@ -50,11 +50,13 @@ Every listening game opens Stages 1 and 2 with their new words as example cards,
 
 - **Que fait Milo ? (Garden chapter 1)** is played live the same way. Milo does one of the five moves on the iPad, the narrator asks *Que fait Milo ?*, and she answers *Milo saute.* The parent taps the move she said; the move Milo is doing has a tick. If she names another move, Milo does his again and says it (*Regarde ! Je saute !*) and she tries again. Three moves end the game.
 
+- **Où est la coccinelle ? (Garden chapter 2)** is played live the same way (`src/lib/liveLadybird.ts`, `src/components/LadybirdSpeaking.tsx`, `LadybirdControls` in `CafeControls.tsx`). In the garden of the story *Sur mon nez !*, a ladybird flies in while Milo watches the sky and lands on his head, hand, foot, nose or belly (three different parts a game, drawn from all five); he looks around and asks *Où est la coccinelle ?* (the first time the narrator adds *À toi de parler !*). She answers *Sur le pied !* and the parent taps the part she said; where it is has a tick. Found: he looks there (or puts his paw on his head), says *Oh ! Sur mon pied !*, and the ladybird flies to the flower beside him, which keeps the ladybirds found; its three places are drawn from the start, and three ladybirds on the flower end the game. Another part: he looks there, *Mon pied ? Non.*, shakes his head, and the ladybird beats its wings where it really is; she tries again. The narrator's hints are *Sur…* and the whole answer. Milo's moves are placed on the times of his lines, kept in `lineTimes` in `src/content/ladybirdGame.ts` with the lines themselves.
+
 **Hints come from a narrator**, a third voice who talks to the child from off-stage; her words appear in a dashed box rather than a character's bubble. Milo and the mouse only speak as themselves.
 
 **The parent's controls are the same in every speaking turn.** The dashboard says what the child is asked and shows each sentence she may answer with as a button, even when only one is expected (« J’ai du fromage. »); the parent taps it once she has said it. When the choices differ only in their end, the start she is expected to say comes first (« Je voudrais… » and then six foods). Two buttons are always there: *Starter* plays the narrator's starter (*Je voudrais…*, *J’ai…*, *Tu veux… ?*, *Oui ou non ?*, *Je…*, *Milo…*) and *Whole sentence* her whole model, at once when one sentence is expected, else after the parent picks which. Both can be played at any time and again. A sentence said after a hint is saved as prompted, otherwise as independent.
 
-Observations from all three games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
+Observations from all the speaking games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
 
 **Stories** have prepared narration and no quiz. A story tells itself from page to page unless the reader stops it with the autoplay button; pages can also be turned by hand and heard again. In Chapter 3’s story, *Pas mon fromage !*, Milo will not share his cheese and a mouse gets it by offering him a drink. Its jokes are in the pictures, so a few lines use words outside the lessons. In the garden's first story, *La pomme est trop haute !*, the mouse cannot reach an apple by jumping or running, nor can Milo, until she climbs onto him; she shares the apple, they eat it, and then they cheer (*Youpi !*) and he dances while she turns. The narrator tells it. In the garden's second story, *Sur mon nez !*, a ladybird wakes Milo from his nap and lands on his foot, his belly, his hand and his nose, each of which he names (*Sur mon pied !*); a sneeze sends it onto his head, where he cannot see it. The mouse arrives, he asks her *Montre-moi la coccinelle !*, she shows him (*Ici ! Sur ta tête !*), takes it and puts it on a flower. The words stories use that no game has taught are listed in [docs/story-vocabulary.md](docs/story-vocabulary.md). The stories since Chapter 2 share one player (`src/components/StoryPlayer.tsx`), which can speak several lines per page.
 
@@ -101,6 +103,7 @@ Where each game's acts are:
 | Café chapter 3 | « J’ai faim », « J’ai soif », « Je mange », « Je bois » as loops (a tummy that rumbles, an empty glass turned over, a bite and chewing, gulps and « ah ! »); Milo the waiter and the mouse in the service game | `rig/needActs.tsx` |
 | Garden chapter 1 | The jump and the dance on the puppets; the fall and « Zzz » eased in code. The walk, the run and the turn are as they were | `rig/moveActs.ts` |
 | Garden chapter 2 | A card among the choices does not move, only its ring beats; once found, or shown as an example, the part shows itself (the head nods, the nose sniffs, the hand waves, the tummy is patted, the foot taps) | `rig/bodyActs.ts` |
+| *Où est la coccinelle ?* | A stage like the story's (one Milo, three ladybirds, the flower), sharing its rings, poses and flower (`ladybirdParts.tsx`) | `LadybirdGameArt.tsx` |
 
 The café's example cards for « Montre-moi », « J’ai » and « Je voudrais » stay still pictures.
 
