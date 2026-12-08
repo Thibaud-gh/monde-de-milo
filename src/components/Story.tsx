@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { storyForLearner } from '../content/week1';
 import { record, getStore, useProgress } from '../lib/store';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
-import { StoryScene } from './Art';
 import { Icon } from './Icon';
+import { PommePicture, pommeLeads } from './PommeStory';
 export function Story({ onHome }: { onHome: () => void }) {
   const name = useProgress().learnerName || 'Prénom';
   const [story] = useState(() => storyForLearner(name));
@@ -16,11 +16,23 @@ export function Story({ onHome }: { onHome: () => void }) {
   const completed = useRef(false);
   const visited = useRef(new Set<number>());
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The silence before a page's voice, while the picture shows what it is about to name.
+  const leadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Changes each time the page is told again, so that its picture starts again too.
+  const [run, setRun] = useState(0);
   const autoplayRef = useRef(false);
   const currentPage = story.pages[page];
   function narrate() {
+    clearTimeout(leadTimer.current);
     setPlaying(true);
     setError(false);
+    const lead = pommeLeads[currentPage.scene];
+    if (lead) {
+      stopAudio();
+      leadTimer.current = setTimeout(speak, lead);
+    } else speak();
+  }
+  function speak() {
     playAudio(
       currentPage.audio,
       currentPage.text,
@@ -52,6 +64,7 @@ export function Story({ onHome }: { onHome: () => void }) {
     record({ kind: 'engagement', contentId: story.id, sessionId, event: 'story_open', familiar });
     return () => {
       stopAudio();
+      clearTimeout(leadTimer.current);
       if (turnTimer.current) clearTimeout(turnTimer.current);
       record({
         kind: 'engagement',
@@ -74,6 +87,7 @@ export function Story({ onHome }: { onHome: () => void }) {
     narrate();
     return () => {
       stopAudio();
+      clearTimeout(leadTimer.current);
       if (turnTimer.current) clearTimeout(turnTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,13 +97,18 @@ export function Story({ onHome }: { onHome: () => void }) {
     setAutoplay(autoplayRef.current);
     if (turnTimer.current) clearTimeout(turnTimer.current);
     if (!autoplayRef.current) {
+      clearTimeout(leadTimer.current);
       stopAudio();
       setPlaying(false);
     }
-    if (autoplayRef.current && !playing) narrate();
+    if (autoplayRef.current && !playing) {
+      setRun(count => count + 1);
+      narrate();
+    }
   }
   function replayPage() {
     record({ kind: 'engagement', contentId: story.id, sessionId, event: 'story_audio_replay', page });
+    setRun(count => count + 1);
     narrate();
   }
   function restart() {
@@ -118,7 +137,7 @@ export function Story({ onHome }: { onHome: () => void }) {
       </header>
       <div className="storybook">
         <div className="story-art">
-          <StoryScene scene={currentPage.scene} />
+          <PommePicture scene={currentPage.scene} audio={currentPage.audio} run={run} />
         </div>
         <div className="story-caption">
           <p>{currentPage.text}</p>
