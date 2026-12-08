@@ -239,3 +239,13 @@ Simulator and local browser observations from development review are preserved; 
 - **Not judged by eye in motion (a film was sent to the parent), not seen on the iPad (it could not be unlocked; the install is owed), not played by Prénom, nothing heard.** On the iPad, the body-part cards redraw a copied drawing every frame while a part moves; one card moves at a time, but its cost there is not measured.
 - 138 tests pass; none of them covers the puppets.
 
+## The other four stories played by puppets — 8 December 2026
+
+- « La pomme est trop haute ! », « Pas mon fromage ! », « Milo cherche sa pomme » and « Le goûter de Milo » were rebuilt on the puppets by three sub-agents, each in its own worktree; each was read on contact sheets and close-ups before it was merged. Lines, clips and plots are unchanged. Silences were added before or after lines so that moves can finish: up to 2.3 s (the mouse's walk into the café), most between 0.4 and 1.5 s.
+- Each story was filmed from the merged app in headless Chrome at 30 frames a second on a driven clock, from its first page to its last, with no console error; the sub-agents also filmed each one with reduced motion (one still picture per line) and with next page, previous page and replay clicked in the middle of a move (each page starts cleanly from its first pose).
+- Both home scenes show the puppet waving. « Sur mon nez ! » still opens and plays its first pages after the merges.
+- Known and left: in « Milo cherche sa pomme » his feet are behind the table, so his walk shows only as a bob, and his paw does not quite touch the banana on the shelf; in « Le goûter de Milo » the water pours into the glass from the top of the picture; in « La pomme est trop haute ! » Milo's front-on walk has wide strides, the mouse turns by flipping (a thin sliver for a frame or so) and her fall is her usual drawing tipped over; in « Pas mon fromage ! » the mouse's arm is long when she hands the glass over, the sliding cheese passes in front of Milo's face for a moment, and her two refusals use the same gesture. A bite or a sip covers part of a mouth for a moment in each story.
+- Each story's timing was set from the clips' catalog durations and measured silences, not by ear.
+- **Not judged by eye in motion (a film of each story was sent to the parent), not seen on the iPad (the install is owed), not played by Prénom, nothing heard.**
+- 138 tests pass; none of them covers the puppets.
+

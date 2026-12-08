@@ -73,6 +73,14 @@ Swapping one drawing for another and sliding it across the picture looked stiff,
 - **Small life.** The puppets breathe and blink between moves, the mouse's tail sways, and a body squashes a little when it lands. With reduced motion none of this runs and each line shows its end, or the moment that tells it best.
 - **Checking it.** The page is filmed from the real story player in headless Chrome on a clock the script drives, so that every frame is exactly one sixtieth of a second of story however long the photograph takes; the frames are read on contact sheets, the change from each frame to the next is measured to catch a jump, and the voices are laid under the film at the times the player starts them. This checks frames, not motion: whether it looks alive is judged by eye, on the film and on the iPad.
 
+### Puppets: the other stories
+
+The four older stories play on the same puppets, on the pattern of « Sur mon nez ! » (a stage that owns the puppets, one timeline per line, each page starting where the one before ended, a silence before a line where a move needs the time, a still picture per line with reduced motion). Their lines, clips and plots are unchanged.
+
+- « La pomme est trop haute ! » is `src/components/GardenStory.tsx`: the mouse's run-up and fall, Milo's walk in, her climb onto his head, the dance and the shared apple.
+- « Pas mon fromage ! » is `src/components/MouseStory.tsx`. A thing that changes hands (the glass, the cheese, its two halves) is drawn once in the scene and flies from the paw that lets go to the paw that takes.
+- « Milo cherche sa pomme » (`PommeStory.tsx`) and « Le goûter de Milo » (`SnackStory.tsx`) share `src/components/rig/puppetStage.ts`, a stage for one Milo that works out where his paws and head are from his numbers.
+
 ### Puppets in the games
 
 The games use the same puppets as the story, through two components in `src/components/rig/Figures.tsx`: `MiloFigure` and `MouseFigure`. A figure breathes and blinks on its own, moves its mouth with its own voice, and does an *act* (`src/components/rig/acts.ts` for the acts every game shares; a game's own acts are beside them). Giving it another act moves it there from wherever it is, so that a state of a game flows into the next.
