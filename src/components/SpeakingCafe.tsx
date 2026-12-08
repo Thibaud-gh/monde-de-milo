@@ -15,7 +15,10 @@ import {
 } from '../lib/liveCafe';
 import { activityKey } from '../lib/progression';
 import { record } from '../lib/store';
-import { FoodArt, Milo } from './Art';
+import { FoodArt } from './Art';
+import { MiloFigure } from './rig/Figures';
+import { miloActs } from './rig/acts';
+import { cafeActs } from './rig/cafeActs';
 import { CafeHeader, CafeSignIn, CafeWaiting } from './CafeShell';
 import { CafeSnackPlate } from './CafeSnackPlate';
 import { Icon } from './Icon';
@@ -279,7 +282,7 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
       <main className="speaking-game live-cafe child-screen">
         <CafeHeader title={title} onBack={leave} />
         <div className="cafe-snack-finale">
-          <Milo happy waving />
+          <MiloFigure act={miloActs.cheer} />
           <div>
             <h2>Quel bon goûter !</h2>
             <button className="primary" onClick={replayVisit}>
@@ -319,14 +322,17 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
         </p>
       )}
       <div className="cafe-speaking-table">
-        <Milo
-          happy={having}
-          serving={having && !cafe.praising}
-          waving={cafe.praising}
-          className={
+        <MiloFigure
+          act={
             cafe.praising
-              ? `cafe-cheering${cafe.round === cafeRounds ? ' cafe-finale-cheer' : ''}`
-              : undefined
+              ? cafe.round === cafeRounds
+                ? cafeActs.finale
+                : miloActs.cheer
+              : having
+                ? cafe.serving
+                  ? cafeActs.voila
+                  : cafeActs.ask
+                : miloActs.idle
           }
         />
         <div className="cafe-speaking-menu">
