@@ -27,9 +27,11 @@ const sceneLabels: Record<AppleScene, string> = {
   milo: 'Milo arrive en marchant et parle à la souris',
   'milo-jump': 'Milo saute sous la pomme, qui est encore trop haute',
   climb: 'La souris monte sur la main puis sur la tête de Milo et attrape la pomme',
-  party: 'Milo danse et la souris tourne, la pomme dans les mains',
-  share: 'La souris coupe la pomme en deux et en donne une moitié à Milo',
-  eat: 'Milo et la souris mangent chacun leur moitié de pomme',
+  share:
+    'La souris descend de la tête de Milo, le remercie, coupe la pomme en deux et en donne une moitié à Milo',
+  eat: 'Milo et la souris mangent chacun leur moitié de pomme, jusqu’au bout',
+  party:
+    'La pomme est mangée : Milo et la souris lèvent les bras de joie, puis Milo danse et la souris tourne',
 };
 
 // A silence before a line (`lead`), after it (`gap`), or after a page (`pause`), in
@@ -47,11 +49,13 @@ const timing: Partial<Record<AppleScene, { lines?: { lead?: number; gap?: number
   // She has the idea, says it, and hops onto his head and takes the apple
   // before the narrator says she has it.
   climb: { lines: [{ lead: 700, gap: 1900 }] },
-  // She comes down from his head before she thanks him; he dances before she turns.
-  party: { lines: [{ lead: 1800, gap: 400 }, { gap: 1100 }] },
-  share: { lines: [{ gap: 1000 }] },
-  // He takes a bite after his « Merci ! ».
-  eat: { lines: [{ gap: 1200 }] },
+  // She comes down from his head before she thanks him, and breaks the apple before the
+  // narrator says she shares it.
+  share: { lines: [{ lead: 1800, gap: 400 }, { gap: 1000 }] },
+  // He takes a bite after his « Merci ! »; they finish their halves before the cheer.
+  eat: { lines: [{ gap: 1200 }], pause: 1300 },
+  // They cheer and come down again before he dances; he dances before she turns.
+  party: { lines: [{ gap: 700 }, { gap: 1100 }] },
 };
 const pages = appleStory.pages.map(page => {
   const own = timing[page.scene];
@@ -326,20 +330,12 @@ const starts: Record<AppleScene, Start> = {
     extra: { x: mouseDown, face: -1, gx: -0.6, gy: -0.6 },
     items: { apple: 'tree' },
   },
-  party: {
+  share: {
     milo: { lookX: -0.3, lookY: -1 },
     miloX: miloHome,
     mouse: { ...mouseHolds, eyes: MOUSE_EYES.happy },
     extra: { face: 1 },
     on: 'miloHead',
-    items: { apple: 'mouseNear' },
-    props: { stalk: 0 },
-  },
-  share: {
-    milo: { eyes: EYES.happy, lookX: -0.85, lookY: 0.35 },
-    miloX: miloHome,
-    mouse: { ...mouseHolds, eyes: MOUSE_EYES.happy },
-    extra: { x: mouseDown, face: -1, gx: -0.6, gy: -0.6 },
     items: { apple: 'mouseNear' },
     props: { stalk: 0 },
   },
@@ -349,6 +345,15 @@ const starts: Record<AppleScene, Start> = {
     mouse: { ...mouseHolds, eyes: MOUSE_EYES.happy },
     extra: { x: mouseNear, face: -1, gx: -0.6, gy: -0.6 },
     items: { halfA: 'mouseNear', halfB: 'miloPaw' },
+    props: { stalk: 0 },
+  },
+  // The apple is eaten: their paws are free.
+  party: {
+    milo: { eyes: EYES.happy, lookX: -0.85, lookY: 0.35 },
+    miloX: miloHome,
+    mouse: { eyes: MOUSE_EYES.happy },
+    extra: { x: mouseNear, face: -1, gx: -0.6, gy: -0.6 },
+    items: {},
     props: { stalk: 0 },
   },
 };
@@ -830,7 +835,7 @@ class Stage {
         this.M(tl, { mouth: MOUTH.smile }, { duration: 0.2 }, 1.2);
       },
     ],
-    party: [
+    share: [
       // He bends down, she hops off his head, he stands up again, and she turns to him
       // and bows: « Merci, Milo ! »
       (tl, lead) => {
@@ -852,53 +857,11 @@ class Stage {
         );
         this.M(tl, { lookX: -0.85, lookY: 0.35 }, { duration: 0.25 }, 1.9);
         this.X(tl, { gx: -0.6, gy: -0.6 }, { duration: 0.2 }, 1.7);
-        tl.add(this.mouse.talk(voice('party', 0)), lead + 0.02);
+        tl.add(this.mouse.talk(voice('share', 0)), lead + 0.02);
         this.O(tl, { rot: -10, headRot: -6 }, { duration: 0.25, ease: 'power2.out' }, lead + 0.15);
         this.O(tl, { rot: 0, headRot: 0 }, { duration: 0.35, ease: 'back.out(1.6)' }, lead + 0.5);
         this.M(tl, { eyes: EYES.happy }, {}, lead + 0.7);
       },
-      // « Je danse ! »: he sways one way and the other, and ta-da, a hop with his arms up.
-      tl => {
-        tl.add(this.milo.talk(voice('party', 1)), 0.05);
-        this.sway(tl, miloRight, 0);
-        this.sway(tl, miloLeft, 0.5);
-        const tada = 1.0;
-        this.M(
-          tl,
-          { ...miloArmsUp, x: 0, rot: 0, headRot: 0, footLY: 0, footL: 0, footRY: 0, footR: 0 },
-          { duration: 0.24, ease: 'power2.out' },
-          tada,
-        );
-        tl.to(this.milo.s, { y: -14, sy: 1.04, sx: 0.97, duration: 0.17, ease: 'power2.out' }, tada + 0.2);
-        tl.to(this.milo.s, { y: 0, sy: 0.92, sx: 1.05, duration: 0.15, ease: 'power2.in' }, tada + 0.37);
-        tl.to(this.milo.s, { sy: 1, sx: 1, duration: 0.4, ease: 'elastic.out(1.1, 0.4)' }, tada + 0.52);
-        this.M(tl, { ...armsRest }, { duration: 0.4 }, tada + 0.62);
-        [0.25, 0.75].forEach(at => {
-          this.O(tl, { sy: 0.95 }, { duration: 0.12, ease: 'sine.inOut' }, at);
-          this.O(tl, { sy: 1 }, { duration: 0.15, ease: 'sine.inOut' }, at + 0.12);
-        });
-      },
-      // « Je tourne ! »: she holds the apple up and turns right round, with a hop.
-      tl => {
-        this.O(
-          tl,
-          { armNX: -8, armNY: 38, armNB: -34, armFX: 124, armFY: 46, armFB: 13 },
-          { duration: 0.2, ease: 'power2.out' },
-          0,
-        );
-        tl.add(this.mouse.talk(voice('party', 2)), 0.05);
-        this.O(tl, { y: -14, sy: 1.05 }, { duration: 0.2, ease: 'power2.out' }, 0.1);
-        this.X(tl, { face: 1 }, { duration: 0.28, ease: 'power1.inOut' }, 0.15);
-        this.X(tl, { face: -1 }, { duration: 0.28, ease: 'power1.inOut' }, 0.43);
-        this.O(tl, { y: 0, sy: 0.94 }, { duration: 0.2, ease: 'power2.in' }, 0.55);
-        this.O(tl, { sy: 1 }, spring(0.35), 0.75);
-        this.O(tl, { ...mouseArms, ...mouseHolds }, { duration: 0.35 }, 0.8);
-        this.M(tl, { headRot: 6 }, { duration: 0.3, ease: 'sine.inOut' }, 0.15);
-        this.M(tl, { headRot: -3 }, { duration: 0.35, ease: 'sine.inOut' }, 0.45);
-        this.M(tl, { headRot: 0 }, { duration: 0.3, ease: 'sine.inOut' }, 0.8);
-      },
-    ],
-    share: [
       // « Je partage. »: she takes the apple in both hands and breaks it in two.
       tl => {
         this.O(
@@ -910,7 +873,7 @@ class Stage {
         this.X(tl, { gx: -0.3, gy: 0.8 }, { duration: 0.15 }, 0);
         this.O(tl, { headRot: -6, eyes: MOUSE_EYES.open }, { duration: 0.3 }, 0.1);
         this.O(tl, { sy: 0.97 }, { duration: 0.15 }, 0.3);
-        tl.add(this.mouse.talk(voice('share', 0)), 0.05);
+        tl.add(this.mouse.talk(voice('share', 1)), 0.05);
         const crack = 0.5;
         tl.set(this.items.apple.s, { show: 0 }, crack);
         this.put(tl, 'halfB', 'mouseNear', crack);
@@ -969,7 +932,8 @@ class Stage {
         );
         tl.addLabel('still', bite + 0.35);
       },
-      // « Je mange la pomme. Miam, miam ! »: she bites hers, and pats her tummy.
+      // « Je mange la pomme. Miam, miam ! »: she bites hers; he puts the rest of his in
+      // his mouth, and she the rest of hers; she pats her tummy, and their paws are free.
       tl => {
         this.O(tl, { armNX: 12, armNY: 86, armNB: -6, eyes: MOUSE_EYES.open }, { duration: 0.25 }, 0);
         tl.add(this.mouse.talk(voice('eat', 1)), 0.05);
@@ -977,14 +941,106 @@ class Stage {
         tl.set(this.items.halfA.s, { bitten: 1 }, 0.38);
         this.O(tl, { headRot: 0 }, { duration: 0.2 }, 0.45);
         this.O(tl, { ...mouseHolds, eyes: MOUSE_EYES.happy }, { duration: 0.3 }, 0.55);
-        this.O(tl, { armFX: 72, armFY: 118, armFB: 2 }, { duration: 0.2 }, 1.4);
+        // He chews, then the rest of his half goes in.
+        tl.to(this.milo.s, { headY: 2, duration: 0.12, ease: 'sine.inOut', repeat: 3, yoyo: true }, 0.25);
+        const his = 0.8;
+        this.M(tl, { eyes: EYES.open, mouth: MOUTH.oh, mouthOpen: 0.2 }, { duration: 0.01 }, his);
+        this.M(tl, { mouthOpen: 1 }, { duration: 0.2, ease: 'power2.out' }, his);
+        this.M(tl, { armLX: 112, armLY: 202, armLB: -10 }, { duration: 0.25, ease: 'power2.out' }, his);
+        this.eatUp(tl, 'halfB', his + 0.25);
+        this.M(tl, { mouth: MOUTH.smile, eyes: EYES.happy }, {}, his + 0.32);
+        this.M(tl, { headY: 3 }, { duration: 0.06 }, his + 0.32);
+        this.M(tl, { headY: 0, ...armsRest }, { duration: 0.4 }, his + 0.4);
+        tl.to(
+          this.milo.s,
+          { headY: 2, duration: 0.14, ease: 'sine.inOut', repeat: 5, yoyo: true },
+          his + 0.5,
+        );
+        // The rest of hers goes in too.
+        const hers = 1.0;
+        this.O(tl, { armNX: 12, armNY: 86, armNB: -6 }, { duration: 0.2 }, hers);
+        this.O(tl, { headRot: -8 }, { duration: 0.1 }, hers + 0.15);
+        this.eatUp(tl, 'halfA', hers + 0.2);
+        this.O(tl, { headRot: 0 }, { duration: 0.2 }, hers + 0.28);
+        // « Miam, miam ! »: both paws on her tummy, patting it.
+        this.O(
+          tl,
+          { armNX: 62, armNY: 114, armNB: 6, armFX: 72, armFY: 118, armFB: 2 },
+          { duration: 0.25 },
+          hers + 0.35,
+        );
         [1.65, 1.85, 2.05, 2.25].forEach(at => {
-          this.O(tl, { armFY: 111 }, { duration: 0.09, ease: 'sine.inOut' }, at);
-          this.O(tl, { armFY: 118 }, { duration: 0.1, ease: 'sine.inOut' }, at + 0.09);
+          this.O(tl, { armNY: 107, armFY: 111 }, { duration: 0.09, ease: 'sine.inOut' }, at);
+          this.O(tl, { armNY: 114, armFY: 118 }, { duration: 0.1, ease: 'sine.inOut' }, at + 0.09);
         });
         this.hop(tl, 1.6, 6);
-        tl.to(this.milo.s, { headY: 2, duration: 0.14, ease: 'sine.inOut', repeat: 5, yoyo: true }, 0.3);
         tl.addLabel('still', 1.9);
+        this.O(tl, { ...mouseArms }, { duration: 0.35 }, 2.45);
+      },
+    ],
+    party: [
+      // « Youpi ! »: the apple is eaten. Both throw their arms up and jump for joy, and
+      // come down again.
+      tl => {
+        tl.add(this.mouse.talk(voice('party', 0)), 0.05);
+        this.O(tl, { ...mouseArmsUp, eyes: MOUSE_EYES.happy }, { duration: 0.2, ease: 'back.out(2)' }, 0);
+        this.O(tl, { sy: 0.86, sx: 1.06 }, { duration: 0.1, ease: 'power2.out' }, 0.05);
+        this.O(tl, { y: -30, sy: 1.08, sx: 0.95 }, { duration: 0.22, ease: 'power2.out' }, 0.15);
+        this.O(tl, { y: 0, sy: 1, sx: 1 }, { duration: 0.2, ease: 'power2.in' }, 0.37);
+        this.land(tl, 0.57);
+        this.M(
+          tl,
+          { ...miloArmsUp, eyes: EYES.happy, mouth: MOUTH.laugh },
+          { duration: 0.24, ease: 'power2.out' },
+          0.05,
+        );
+        tl.to(this.milo.s, { y: -14, sy: 1.04, sx: 0.97, duration: 0.17, ease: 'power2.out' }, 0.25);
+        tl.to(this.milo.s, { y: 0, sy: 0.92, sx: 1.05, duration: 0.15, ease: 'power2.in' }, 0.42);
+        tl.to(this.milo.s, { sy: 1, sx: 1, duration: 0.4, ease: 'elastic.out(1.1, 0.4)' }, 0.57);
+        tl.addLabel('still', 0.3);
+        this.O(tl, { ...mouseArms }, { duration: 0.4 }, 0.95);
+        this.M(tl, { ...armsRest, mouth: MOUTH.smile }, { duration: 0.4 }, 1.0);
+      },
+      // « Je danse ! »: he sways one way and the other, and ta-da, a hop with his arms up.
+      tl => {
+        tl.add(this.milo.talk(voice('party', 1)), 0.05);
+        this.sway(tl, miloRight, 0);
+        this.sway(tl, miloLeft, 0.5);
+        const tada = 1.0;
+        this.M(
+          tl,
+          { ...miloArmsUp, x: 0, rot: 0, headRot: 0, footLY: 0, footL: 0, footRY: 0, footR: 0 },
+          { duration: 0.24, ease: 'power2.out' },
+          tada,
+        );
+        tl.to(this.milo.s, { y: -14, sy: 1.04, sx: 0.97, duration: 0.17, ease: 'power2.out' }, tada + 0.2);
+        tl.to(this.milo.s, { y: 0, sy: 0.92, sx: 1.05, duration: 0.15, ease: 'power2.in' }, tada + 0.37);
+        tl.to(this.milo.s, { sy: 1, sx: 1, duration: 0.4, ease: 'elastic.out(1.1, 0.4)' }, tada + 0.52);
+        this.M(tl, { ...armsRest }, { duration: 0.4 }, tada + 0.62);
+        [0.25, 0.75].forEach(at => {
+          this.O(tl, { sy: 0.95 }, { duration: 0.12, ease: 'sine.inOut' }, at);
+          this.O(tl, { sy: 1 }, { duration: 0.15, ease: 'sine.inOut' }, at + 0.12);
+        });
+      },
+      // « Je tourne ! »: her arms up, she turns right round with a hop, and they stand
+      // there happy: the story ends.
+      tl => {
+        this.O(
+          tl,
+          { armNX: -8, armNY: 38, armNB: -34, armFX: 124, armFY: 46, armFB: 13 },
+          { duration: 0.2, ease: 'power2.out' },
+          0,
+        );
+        tl.add(this.mouse.talk(voice('party', 2)), 0.05);
+        this.O(tl, { y: -14, sy: 1.05 }, { duration: 0.2, ease: 'power2.out' }, 0.1);
+        this.X(tl, { face: 1 }, { duration: 0.28, ease: 'power1.inOut' }, 0.15);
+        this.X(tl, { face: -1 }, { duration: 0.28, ease: 'power1.inOut' }, 0.43);
+        this.O(tl, { y: 0, sy: 0.94 }, { duration: 0.2, ease: 'power2.in' }, 0.55);
+        this.O(tl, { sy: 1 }, spring(0.35), 0.75);
+        this.O(tl, { ...mouseArms }, { duration: 0.35 }, 0.8);
+        this.M(tl, { headRot: 6 }, { duration: 0.3, ease: 'sine.inOut' }, 0.15);
+        this.M(tl, { headRot: -3 }, { duration: 0.35, ease: 'sine.inOut' }, 0.45);
+        this.M(tl, { headRot: 0 }, { duration: 0.3, ease: 'sine.inOut' }, 0.8);
       },
     ],
   };
@@ -1192,6 +1248,10 @@ class Stage {
     );
     tl.set(item.s, { show: 1 }, at);
   }
+  // Eaten up: what is held goes into the mouth, shrinking as it goes.
+  private eatUp(tl: gsap.core.Timeline, name: ItemName, at: number) {
+    tl.to(this.items[name].s, { show: 0, duration: 0.12, ease: 'power2.in' }, at);
+  }
   private give(tl: gsap.core.Timeline, name: ItemName, to: Holder, at: number, seconds: number, hop = 0) {
     const item = this.items[name];
     tl.call(
@@ -1262,7 +1322,8 @@ class Stage {
               y: item.from.y + (target.y - item.from.y) * s.along - s.hop * Math.sin(Math.PI * s.along),
             };
       item.at = at;
-      item.el.setAttribute('transform', `translate(${round(at.x)} ${round(at.y)})`);
+      const size = 0.4 + 0.6 * Math.min(1, s.show);
+      item.el.setAttribute('transform', `translate(${round(at.x)} ${round(at.y)}) scale(${round(size)})`);
       item.el.setAttribute('opacity', String(round(Math.min(1, s.show))));
       item.bite?.setAttribute('display', s.bitten > 0.5 ? 'inline' : 'none');
     }

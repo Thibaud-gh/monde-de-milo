@@ -98,6 +98,8 @@ const lookHand: MiloPose = { lookX: 0.9, lookY: 0.05, headRot: 6, headY: 0 };
 const fallen: MiloPose = { tip: 90, eyes: EYES.squeeze, mouth: MOUTH.oh, mouthOpen: 0.5 };
 const sad: MiloPose = { mouth: MOUTH.sad, brows: 1, sy: 0.97, headY: 7, lookY: 0.45 };
 const lookUp: MiloPose = { lookX: 0.15, lookY: -1, eyeOpen: 1.15, cross: 0.25 };
+// « Où est la coccinelle ? » is spoken from 0.27 to 1.35 of its clip.
+const WHERE_TALK = 1.05;
 // Her arm goes out in front of her and up, under her snout: any shorter and her hand
 // would be on her own nose.
 const mousePointing: MousePose = { armNX: -4, armNY: 38, armNB: -24, headRot: 6, eyes: MOUSE_EYES.happy };
@@ -292,7 +294,7 @@ class Stage {
     ],
     belly: [
       // He reaches for his foot; the ladybird hops onto his tummy, and it tickles.
-      // « Hi hi hi ! » from 0.66 to 1.73 of the clip, « Sur mon ventre ! » from 2.69.
+      // « Ha ha ha ! » from 0.3 to 0.8 of the clip, « Sur mon ventre ! » from 1.2 to 1.84.
       (tl, lead) => {
         this.P(tl, { ringFoot: 0 }, { duration: 0.2 }, 0);
         this.M(tl, { armLX: 98, armLY: 288, armLB: 14, headY: 8 }, { duration: 0.42 }, 0.02);
@@ -312,7 +314,7 @@ class Stage {
         this.M(tl, { ...lookBelly, eyeOpen: 1.1 }, { duration: 0.4 }, 0.95);
         this.M(tl, { sx: 1.035, sy: 0.97 }, { duration: 0.08 }, 1.27);
         this.M(tl, { sx: 1, sy: 1 }, spring(0.5), 1.35);
-        const giggle = lead + 0.6;
+        const giggle = lead + 0.25;
         this.M(
           tl,
           {
@@ -330,23 +332,23 @@ class Stage {
           { duration: 0.25, ease: 'power2.out' },
           giggle,
         );
-        tl.add(this.milo.talk(1.1), lead + 0.66);
+        tl.add(this.milo.talk(0.5), lead + 0.3);
         // He shakes with laughter.
         tl.to(
           this.milo.s,
-          { rot: 2.6, y: -3, duration: 0.085, ease: 'sine.inOut', repeat: 11, yoyo: true },
+          { rot: 2.6, y: -3, duration: 0.085, ease: 'sine.inOut', repeat: 5, yoyo: true },
           giggle + 0.05,
         );
-        this.M(tl, { rot: 0, y: 0 }, { duration: 0.25 }, giggle + 1.1);
+        this.M(tl, { rot: 0, y: 0 }, { duration: 0.25 }, giggle + 0.6);
         this.M(
           tl,
           { eyes: EYES.open, mouth: MOUTH.smile, ...armsRest, ...lookBelly, eyeOpen: 1.1 },
           {},
-          lead + 2.45,
+          lead + 1.0,
         );
-        tl.add(this.milo.talk(0.8), lead + 2.69);
-        this.ring(tl, 'belly', lead + 2.75);
-        this.M(tl, { eyeOpen: 1 }, { duration: 0.3 }, lead + 3.3);
+        tl.add(this.milo.talk(0.65), lead + 1.2);
+        this.ring(tl, 'belly', lead + 1.25);
+        this.M(tl, { eyeOpen: 1 }, { duration: 0.3 }, lead + 1.85);
       },
     ],
     hand: [
@@ -504,7 +506,8 @@ class Stage {
       },
     ],
     search: [
-      // He gets up and shakes his head; then he looks where the ladybird has been.
+      // He gets up and shakes his head. « Où est la coccinelle ? »: paws open, he looks
+      // to one side, then the other; then he looks where the ladybird has been.
       (tl, lead) => {
         this.P(tl, { stars: 0 }, { duration: 0.4 }, 0.1);
         this.M(tl, { tip: -5 }, { duration: 0.6 }, 0.15);
@@ -514,8 +517,37 @@ class Stage {
         this.M(tl, { headX: 8 }, { duration: 0.16, ease: 'sine.inOut' }, 1.06);
         this.M(tl, { headX: -6 }, { duration: 0.14, ease: 'sine.inOut' }, 1.22);
         this.M(tl, { headX: 0 }, { duration: 0.14, ease: 'sine.inOut' }, 1.36);
-        this.search(tl, 'foot', lead);
+        this.M(
+          tl,
+          {
+            armLX: 52,
+            armLY: 214,
+            armLB: -4,
+            armRX: 268,
+            armRY: 214,
+            armRB: 4,
+            palmL: 1,
+            palmR: 1,
+            brows: 0.6,
+            mouth: MOUTH.oh,
+            eyeOpen: 1.1,
+            lookX: -0.8,
+            lookY: 0,
+            headRot: -7,
+          },
+          { duration: 0.35, ease: 'back.out(1.4)' },
+          lead - 0.1,
+        );
+        tl.add(this.milo.talk(WHERE_TALK), lead + 0.27);
+        this.M(tl, { lookX: 0.8, headRot: 7 }, { duration: 0.4, ease: 'sine.inOut' }, lead + 0.7);
+        this.M(
+          tl,
+          { ...armsRest, lookX: 0, headRot: 0, brows: 0.9, mouth: MOUTH.sad, eyeOpen: 0.95 },
+          { duration: 0.4 },
+          lead + 0.27 + WHERE_TALK + 0.1,
+        );
       },
+      tl => this.search(tl, 'foot', 0),
       tl => this.search(tl, 'belly', 0),
       tl => {
         this.search(tl, 'hand', 0);

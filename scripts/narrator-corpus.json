@@ -52,5 +52,13 @@
   "narrator-milo-arrives": "Milo arrive.",
   "narrator-mouse-has-apple": "La souris a la pomme !",
   "narrator-mouse-shares": "La souris partage la pomme.",
-  "narrator-eat-apple": "Milo et la souris mangent la pomme."
+  "narrator-eat-apple": "Milo et la souris mangent la pomme.",
+  "narrator-action-starter": "Je…",
+  "narrator-answer-starter": "Oui ou non ?",
+  "narrator-on-starter": "Sur…",
+  "narrator-on-head": "Sur la tête !",
+  "narrator-on-hand": "Sur la main !",
+  "narrator-on-foot": "Sur le pied !",
+  "narrator-on-nose": "Sur le nez !",
+  "narrator-on-belly": "Sur le ventre !"
 }

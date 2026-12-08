@@ -38,8 +38,8 @@ describe('« Sur mon nez ! »', () => {
     expect(said('nose')).toContain(`Sur ${parts.nose.mine}`);
     // The mouse says where it is now: his head, which he cannot see.
     expect(said('mouse')).toContain('Sur ta tête');
-    // He looks where it has been, in the order it went.
-    expect(said('search')).toBe('Mon pied ? Non. Mon ventre ? Non. Ma main ? Non.');
+    // He asks where it is, then looks where it has been, in the order it went.
+    expect(said('search')).toBe('Où est la coccinelle ? Mon pied ? Non. Mon ventre ? Non. Ma main ? Non.');
   });
 
   it('ends as the parent asked: he asks her to show him, she takes it, he thanks her', () => {
@@ -64,9 +64,11 @@ describe('« Sur mon nez ! »', () => {
       if (reused.includes(line.clip)) expect(line.speaker, line.clip).toBe('Milo');
       else expect(written[line.speaker][line.clip], line.clip).toBe(line.text);
     }
+    // Three of Milo's lines are only in the speaking game « Où est la coccinelle ? ».
+    const gameOnly = ['ladybird-head', 'ladybird-not-head', 'ladybird-not-nose'];
     const fresh = [
       ...Object.keys(corpus.narrator),
-      ...Object.keys(corpus.milo),
+      ...Object.keys(corpus.milo).filter(clip => !gameOnly.includes(clip)),
       ...Object.keys(corpus.mouse),
     ];
     expect(new Set(lines.map(line => line.clip))).toEqual(new Set([...fresh, ...reused]));

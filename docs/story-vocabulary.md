@@ -74,8 +74,9 @@ The games teach seven moves (*marche, cours, saute, danse, dors, tourne, tombe*)
 | *je monte sur* | *Je monte sur Milo !* |
 | *a* (from *J’ai*) | *La souris a la pomme !* |
 | *partage* | *Je partage.*, *La souris partage la pomme.* |
+| *youpi* | *Youpi !*, the mouse's cheer once the apple is eaten, before the dance |
 
-From the café games and heard again here: *J’ai faim.*, *Je voudrais la pomme.*, *Tu veux la pomme ?*, *Oui, s’il te plaît.*, *Merci !*, and the last line, *Je mange la pomme. Miam, miam !*
+From the café games and heard again here: *J’ai faim.*, *Je voudrais la pomme.*, *Tu veux la pomme ?*, *Oui, s’il te plaît.*, *Merci !* and *Je mange la pomme. Miam, miam !*; the story ends on two of the garden's moves, *Je danse !* and *Je tourne !*
 
 ### Garden 2 · « Sur mon nez ! »
 
@@ -83,9 +84,9 @@ The game teaches five parts of the body as *ma tête, ma main, mon pied, mon nez
 
 | Story only | Line |
 |---|---|
-| *une coccinelle*, *la coccinelle* | *Une coccinelle arrive.*, *Montre-moi la coccinelle !*, *La souris a la coccinelle !* (the picture carries it) |
+| *une coccinelle*, *la coccinelle* | *Une coccinelle arrive.*, *Où est la coccinelle ?*, *Montre-moi la coccinelle !*, *La souris a la coccinelle !* (the picture carries it; *Où est… ?* is the game's own question) |
 | *sur* | *Oh ! Sur mon pied !*, *Sur mon ventre !*, *Sur ma main !*, *Sur mon nez !*, *Sur ta tête !* |
-| *Hi hi hi !*, *Atchoum !* | *Hi hi hi ! Sur mon ventre !*, *Atchoum !* (sounds; nothing to teach) |
+| *Ha ha ha !*, *Atchoum !* | *Ha ha ha ! Sur mon ventre !*, *Atchoum !* (sounds; nothing to teach) |
 | *non* (alone) | *Mon pied ? Non. Mon ventre ? Non. Ma main ? Non.* |
 | *ici* | *Ici ! Sur ta tête !* |
 | *ta* | *ta tête* (« your »: garden chapter 3's *Touche ton nez !* will teach it) |

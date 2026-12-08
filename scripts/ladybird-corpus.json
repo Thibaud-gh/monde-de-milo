@@ -8,14 +8,18 @@
   },
   "milo": {
     "ladybird-foot": "Oh ! Sur mon pied !",
-    "ladybird-belly": "Hi hi hi ! Sur mon ventre !",
+    "ladybird-belly": "Ha ha ha ! Sur mon ventre !",
     "ladybird-hand": "Sur ma main !",
     "ladybird-nose": "Sur mon nez !",
     "ladybird-sneeze": "Atchoum !",
     "ladybird-not-foot": "Mon pied ? Non.",
     "ladybird-not-belly": "Mon ventre ? Non.",
     "ladybird-not-hand": "Ma main ? Non.",
-    "ladybird-show": "Montre-moi la coccinelle !"
+    "ladybird-show": "Montre-moi la coccinelle !",
+    "ladybird-where": "Où est la coccinelle ?",
+    "ladybird-head": "Sur ma tête !",
+    "ladybird-not-head": "Ma tête ? Non.",
+    "ladybird-not-nose": "Mon nez ? Non."
   },
   "mouse": {
     "mouse-ladybird-here": "Ici ! Sur ta tête !"

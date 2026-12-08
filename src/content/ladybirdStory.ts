@@ -51,7 +51,7 @@ export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] }
     // He reaches for it and it flies on, before he says where it is now.
     {
       scene: 'belly',
-      lines: [{ ...milo('Hi hi hi ! Sur mon ventre !', 'ladybird-belly'), lead: 1500 }],
+      lines: [{ ...milo('Ha ha ha ! Sur mon ventre !', 'ladybird-belly'), lead: 1500 }],
       pause: 1000,
     },
     { scene: 'hand', lines: [{ ...milo('Sur ma main !', 'ladybird-hand'), lead: 1600 }], pause: 1100 },
@@ -68,8 +68,9 @@ export const ladybirdStory: { id: string; title: string; pages: LadybirdPage[] }
     {
       scene: 'search',
       lines: [
-        // He gets up first.
-        { ...milo('Mon pied ? Non.', 'ladybird-not-foot'), lead: 1500, gap: 500 },
+        // He gets up first and looks around.
+        { ...milo('Où est la coccinelle ?', 'ladybird-where'), lead: 1500, gap: 500 },
+        { ...milo('Mon pied ? Non.', 'ladybird-not-foot'), gap: 500 },
         { ...milo('Mon ventre ? Non.', 'ladybird-not-belly'), gap: 500 },
         milo('Ma main ? Non.', 'ladybird-not-hand'),
       ],

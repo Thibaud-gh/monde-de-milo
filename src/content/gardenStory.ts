@@ -2,12 +2,12 @@ import catalog from '../../public/audio/catalog.json';
 
 // Garden chapter 1's story. The mouse wants the apple at the top of the tree. She jumps,
 // then runs, leaps and falls: it is too high. Milo walks up and jumps: too high for him
-// as well. So she climbs onto Milo, and together they get it. They dance, the mouse shares
-// the apple as she shared the cheese in « Pas mon fromage ! », and she eats it at last. The
-// narrator tells what happens; Milo and the mouse say what they do in the first person.
+// as well. So she climbs onto Milo, and together they get it. She thanks him and shares
+// the apple as she shared the cheese in « Pas mon fromage ! », they eat it, and only then,
+// the apple got and eaten together, they cheer and dance. The narrator tells what happens; Milo and the mouse say what they do in the first person.
 // Words the games have not taught are listed in docs/story-vocabulary.md.
 export type AppleScene =
-  'tree' | 'mouse-jump' | 'dash' | 'milo' | 'milo-jump' | 'climb' | 'party' | 'share' | 'eat';
+  'tree' | 'mouse-jump' | 'dash' | 'milo' | 'milo-jump' | 'climb' | 'share' | 'eat' | 'party';
 export type AppleSpeaker = 'La conteuse' | 'Milo' | 'La souris';
 export type AppleLine = { speaker: AppleSpeaker; text: string; clip: string; audio?: string; gap?: number };
 export type ApplePage = { scene: AppleScene; lines: AppleLine[]; pause?: number };
@@ -67,16 +67,9 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
       pause: 1500,
     },
     {
-      scene: 'party',
-      lines: [
-        mouse('Merci, Milo !', 'mouse-thanks-milo'),
-        milo('Je danse !', 'garden-say-dance'),
-        mouse('Je tourne !', 'mouse-move-turn'),
-      ],
-    },
-    {
       scene: 'share',
       lines: [
+        mouse('Merci, Milo !', 'mouse-thanks-milo'),
         mouse('Je partage.', 'mouse-share'),
         teller('La souris partage la pomme.', 'narrator-mouse-shares'),
       ],
@@ -84,6 +77,15 @@ export const appleStory: { id: string; title: string; pages: ApplePage[] } = {
     {
       scene: 'eat',
       lines: [milo('Merci !', 'merci'), mouse('Je mange la pomme. Miam, miam !', 'mouse-eat-apple')],
+    },
+    // The apple is eaten: now they cheer, and dance.
+    {
+      scene: 'party',
+      lines: [
+        mouse('Youpi !', 'mouse-youpi'),
+        milo('Je danse !', 'garden-say-dance'),
+        mouse('Je tourne !', 'mouse-move-turn'),
+      ],
     },
   ],
 };
