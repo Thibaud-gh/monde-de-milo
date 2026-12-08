@@ -5990,21 +5990,12 @@ tbody tr:last-child td {
     transform: translateY(90px);
   }
 }
-.cx-chew {
-  animation: cx-chew 0.45s ease-in-out 0.6s 4 alternate;
-}
-@keyframes cx-chew {
-  to {
-    transform: translateY(-5px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .cx-named,
   .cx-point,
   .cx-carry,
   .cx-carry-finger,
-  .cx-arrive,
-  .cx-chew {
+  .cx-arrive {
     animation: none;
   }
 }

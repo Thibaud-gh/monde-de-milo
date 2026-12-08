@@ -156,9 +156,7 @@ function SceneCard(example: Extract<CafeExample, { kind: 'scene' }>) {
       role="img"
       aria-label={exampleLabel(example)}
     >
-      <g className={arrives ? undefined : 'cx-chew'}>
-        <ServiceArt scene={scene} food={food} x={0} y={0} width={300} height={252} />
-      </g>
+      <ServiceArt scene={scene} food={food} x={0} y={0} width={300} height={252} />
       {arrives && (
         <g className="cx-arrive">
           <svg x={arrives.x - 32} y={arrives.y - 32} width="64" height="64">
