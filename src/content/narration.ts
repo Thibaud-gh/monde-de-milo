@@ -6,6 +6,8 @@ import gardenLines from '../../scripts/garden-corpus.json';
 import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
 import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
+import touchLines from '../../scripts/touch-corpus.json';
+import touchMouseLines from '../../scripts/touch-mouse-corpus.json';
 import { learner, personal } from './learner';
 import type { PersonalPack } from './learner';
 
@@ -20,6 +22,8 @@ const written: Record<string, string> = {
   ...narratorLines,
   ...bodyLines,
   ...bodyMouseLines,
+  ...touchLines,
+  ...touchMouseLines,
   ...ladybirdLines.narrator,
   ...ladybirdLines.milo,
   ...ladybirdLines.mouse,
