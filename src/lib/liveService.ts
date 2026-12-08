@@ -9,7 +9,7 @@ import {
   type Serving,
 } from '../content/session3';
 import { foods, shuffled, type Food } from '../content/week1';
-import type { CafeAction } from './liveCafe';
+import { hintKind, isHintKind, type CafeAction, type HintKind } from './liveCafe';
 
 // Chapter 3's speaking game, played over the same live channel as the little café.
 // Part 1: the child is the waiter and offers something to three customers.
@@ -63,6 +63,7 @@ export type ServiceCommand = {
   food?: Food;
   need?: Need;
   answer?: ServiceAnswer;
+  hint?: HintKind;
 };
 
 export function newService(id: string): ServiceState {
@@ -121,14 +122,13 @@ export function advanceService(
   const next = { ...state, version: state.version + 1 };
   const model = (clip: string, hints = 2) => ({ ...next, hints, model: clip });
   const said = { hints: 0, model: null };
+  // The narrator's starter, or the whole sentence the parent picked (see HintKind).
+  const hint = (starter: string, whole: string | undefined) =>
+    hintKind(command, state.hints) === 'starter' ? model(starter, 1) : whole ? model(whole) : undefined;
 
   if (state.phase === 'offer') {
     const { food } = command;
-    if (command.action === 'hint') {
-      if (state.hints === 0) return model('narrator-offer-starter', 1);
-      if (state.hints === 1 && food) return model(`narrator-offer-${food}`);
-      return;
-    }
+    if (command.action === 'hint') return hint('narrator-offer-starter', food && `narrator-offer-${food}`);
     if (!food) return;
     if (customerAccepts(customerOf(state), food)) return { ...next, ...said, food, busy: 'accepting' };
     const declined = state.declined.includes(food) ? state.declined : [...state.declined, food];
@@ -137,19 +137,16 @@ export function advanceService(
 
   if (state.phase === 'need') {
     const { need } = command;
-    if (command.action === 'hint') {
-      if (state.hints === 0) return model('narrator-have-starter', 1);
-      if (state.hints === 1 && need) return model(`narrator-${need}`);
-      return;
-    }
+    if (command.action === 'hint') return hint('narrator-have-starter', need && `narrator-${need}`);
     if (!need) return;
     return { ...next, ...said, phase: 'answer', need, food: pickOffer(need, [], random), busy: 'offering' };
   }
 
   if (state.phase === 'answer') {
     const { answer } = command;
-    if (!answer || !state.food || !state.need) return;
-    if (command.action === 'hint') return model(`narrator-${answer}`);
+    if (!state.food || !state.need) return;
+    if (command.action === 'hint') return hint('narrator-answer-starter', answer && `narrator-${answer}`);
+    if (!answer) return;
     if (answer === 'yes') return { ...next, ...said, phase: 'action', busy: 'serving' };
     const declined = [...state.declined, state.food];
     return {
@@ -162,8 +159,7 @@ export function advanceService(
   }
 
   if (!state.food || !state.need) return;
-  if (command.action === 'hint')
-    return state.hints < 2 ? model(`narrator-${actionOf(state.food)}`) : undefined;
+  if (command.action === 'hint') return hint('narrator-action-starter', `narrator-${actionOf(state.food)}`);
   if (!isOddity(state.food)) return { ...next, ...said, busy: 'praising' };
   const declined = [...state.declined, state.food];
   return { ...next, ...said, declined, food: pickOffer(state.need, declined, random), busy: 'rejecting' };
@@ -250,6 +246,7 @@ export function isServiceCommand(value: unknown): value is ServiceCommand {
     actions.includes(command.action) &&
     (command.food === undefined || isFood(command.food)) &&
     (command.need === undefined || isNeed(command.need)) &&
-    (command.answer === undefined || command.answer === 'yes' || command.answer === 'no')
+    (command.answer === undefined || command.answer === 'yes' || command.answer === 'no') &&
+    isHintKind(command.hint)
   );
 }

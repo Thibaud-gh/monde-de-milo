@@ -50,7 +50,9 @@ Every listening game opens Stages 1 and 2 with their new words as example cards,
 
 - **Que fait Milo ? (Garden chapter 1)** is played live the same way. Milo does one of the five moves on the iPad, the narrator asks *Que fait Milo ?*, and she answers *Milo saute.* The parent taps the move she said; the move Milo is doing has a tick. If she names another move, Milo does his again and says it (*Regarde ! Je saute !*) and she tries again. Three moves end the game.
 
-**Hints come from a narrator**, a third voice who talks to the child from off-stage; her words appear in a dashed box rather than a character's bubble. In every speaking game, *Give a starter* plays her starter (*Je voudrais…*, *J’ai…*, *Tu veux… ?*, *Milo…*) and *Play the whole phrase* her whole model of the child's line. Milo and the mouse only speak as themselves.
+**Hints come from a narrator**, a third voice who talks to the child from off-stage; her words appear in a dashed box rather than a character's bubble. Milo and the mouse only speak as themselves.
+
+**The parent's controls are the same in every speaking turn.** The dashboard says what the child is asked and shows each sentence she may answer with as a button, even when only one is expected (« J’ai du fromage. »); the parent taps it once she has said it. When the choices differ only in their end, the start she is expected to say comes first (« Je voudrais… » and then six foods). Two buttons are always there: *Starter* plays the narrator's starter (*Je voudrais…*, *J’ai…*, *Tu veux… ?*, *Oui ou non ?*, *Je…*, *Milo…*) and *Whole sentence* her whole model, at once when one sentence is expected, else after the parent picks which. Both can be played at any time and again. A sentence said after a hint is saved as prompted, otherwise as independent.
 
 Observations from all three games are saved as speaking notes (independent, prompted or not yet). Hearing a model first means a turn is never saved as independent.
 

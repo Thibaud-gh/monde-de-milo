@@ -119,8 +119,12 @@ group('garden listening game', () => {
 });
 
 group('« Que fait Milo ? »', () => {
-  const tap = (state: MovesState, action: 'hint' | 'approve', move?: MovesState['plan'][number]) =>
-    advanceMoves(state, { id: state.id, version: state.version, action, commandId: 'c', move });
+  const tap = (
+    state: MovesState,
+    action: 'hint' | 'approve',
+    move?: MovesState['plan'][number],
+    hint?: 'starter' | 'whole',
+  ) => advanceMoves(state, { id: state.id, version: state.version, action, commandId: 'c', move, hint });
 
   it('plans three different moves', () => {
     const game = newMoves('g', seeded(2));
@@ -132,10 +136,15 @@ group('« Que fait Milo ? »', () => {
     const game = settleMoves(openMoves(newMoves('g', seeded(2))))!;
     const starter = tap(game, 'hint')!;
     expect(starter).toMatchObject({ hints: 1, model: 'narrator-milo-starter' });
-    expect(tap(starter, 'hint')).toBeUndefined();
     const whole = tap(starter, 'hint', 'dance')!;
     expect(whole).toMatchObject({ hints: 2, model: 'narrator-milo-dance' });
     expect(narrationFor('narrator-milo-dance').text).toBe('Milo danse.');
+    // The parent can ask for either, in any order and again; the whole sentence is his
+    // move's unless another is picked.
+    const straight = tap(game, 'hint', undefined, 'whole')!;
+    expect(straight).toMatchObject({ hints: 2, model: `narrator-milo-${currentMove(game)}` });
+    expect(tap(straight, 'hint', undefined, 'starter')).toMatchObject({ model: 'narrator-milo-starter' });
+    expect(tap(straight, 'hint', undefined, 'whole')).toMatchObject({ version: straight.version + 1 });
   });
 
   it('lets her try again after another move, and moves on after his', () => {

@@ -1,6 +1,6 @@
 import { isMove, speakingMoves, type Move } from '../content/garden';
 import { shuffled } from '../content/week1';
-import type { CafeAction } from './liveCafe';
+import { hintKind, isHintKind, type CafeAction, type HintKind } from './liveCafe';
 
 // Garden chapter 1's speaking game, « Que fait Milo ? », played over the same live
 // channel as the café games. Milo does a move on the iPad, the narrator asks what he is
@@ -36,6 +36,7 @@ export type MovesCommand = {
   action: CafeAction;
   commandId: string;
   move?: Move;
+  hint?: HintKind;
 };
 
 export function newMoves(id: string, random = Math.random): MovesState {
@@ -69,10 +70,10 @@ export function advanceMoves(state: MovesState, command: MovesCommand): MovesSta
   const next = { ...state, version: state.version + 1 };
   const { move } = command;
   if (command.action === 'hint') {
-    // First « Milo… », then the whole sentence for the move the parent picks.
-    if (state.hints === 0) return { ...next, hints: 1, model: 'narrator-milo-starter' };
-    if (state.hints === 1 && move) return { ...next, hints: 2, model: `narrator-milo-${move}` };
-    return;
+    // « Milo… », or the whole sentence: his move's, unless the parent picks another.
+    if (hintKind(command, state.hints) === 'starter')
+      return { ...next, hints: 1, model: 'narrator-milo-starter' };
+    return { ...next, hints: 2, model: `narrator-milo-${move ?? currentMove(state)}` };
   }
   if (!move) return;
   if (move === currentMove(state)) return { ...next, said: null, model: null, busy: 'right' };
@@ -124,6 +125,7 @@ export function isMovesCommand(value: unknown): value is MovesCommand {
     typeof command.commandId === 'string' &&
     Number.isInteger(command.version) &&
     actions.includes(command.action) &&
-    (command.move === undefined || isMove(command.move))
+    (command.move === undefined || isMove(command.move)) &&
+    isHintKind(command.hint)
   );
 }

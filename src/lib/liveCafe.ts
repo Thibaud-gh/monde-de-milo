@@ -4,6 +4,16 @@ import { session, supabase } from './cloud';
 
 export const cafeRounds = 3;
 export type CafeAction = 'hint' | 'approve' | 'helped' | 'continue';
+// Which hint the parent asked for: the narrator's sentence starter (« Je voudrais… »), or
+// the whole sentence. Either can be played at any time, and again. A command without it
+// comes from an older dashboard: its first hint is the starter, the next the sentence.
+export type HintKind = 'starter' | 'whole';
+export function hintKind(command: { hint?: HintKind }, hints: number): HintKind {
+  return command.hint ?? (hints === 0 ? 'starter' : 'whole');
+}
+export function isHintKind(value: unknown): value is HintKind | undefined {
+  return value === undefined || value === 'starter' || value === 'whole';
+}
 export type CafeState = {
   id: string;
   version: number;
@@ -21,6 +31,7 @@ export type CafeCommand = {
   action: CafeAction;
   commandId: string;
   food?: Food;
+  hint?: HintKind;
 };
 
 export function advanceCafe(state: CafeState, command: CafeCommand): CafeState | undefined {
@@ -35,8 +46,9 @@ export function advanceCafe(state: CafeState, command: CafeCommand): CafeState |
   const food = state.phase === 'order' ? command.food : state.food;
   const version = state.version + 1;
   if (command.action === 'hint') {
-    if (state.hints >= 2 || (state.hints === 1 && !food)) return;
-    return { ...state, version, hints: state.hints + 1, hintFood: state.hints === 1 ? (food ?? null) : null };
+    if (hintKind(command, state.hints) === 'starter') return { ...state, version, hints: 1, hintFood: null };
+    if (!food) return;
+    return { ...state, version, hints: 2, hintFood: food };
   }
   if (!food) return;
   if (state.phase === 'order')
@@ -77,7 +89,8 @@ export function isCafeCommand(value: unknown): value is CafeCommand {
     typeof command.commandId === 'string' &&
     Number.isInteger(command.version) &&
     ['hint', 'approve', 'helped', 'continue'].includes(command.action) &&
-    (command.food === undefined || isFood(command.food))
+    (command.food === undefined || isFood(command.food)) &&
+    isHintKind(command.hint)
   );
 }
 

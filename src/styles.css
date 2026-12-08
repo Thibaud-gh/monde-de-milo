@@ -4702,25 +4702,32 @@ tbody tr:last-child td {
   background: var(--blue);
   color: #fff;
 }
-/* How a tap on what she said is counted. */
-.cafe-parent-how {
-  display: flex;
-  border: 2px solid #d8b8a0;
-  border-radius: 12px;
-  overflow: hidden;
+/* What she is expected to say: each sentence is a button, the same in every game. */
+.cafe-parent-expected {
+  margin-bottom: 0;
 }
-.cafe-parent-how button {
-  padding: 0 14px;
-  background: #fffefa;
-  border: 0;
-  border-radius: 0;
+.cafe-order-ticket + .cafe-parent-expected {
+  margin-top: 14px;
 }
-.cafe-parent-how button + button {
-  border-left: 1px solid #d8b8a0;
+.cafe-parent-lines span {
+  text-align: center;
+  line-height: 1.25;
 }
-.cafe-parent-how button[aria-checked='true'] {
-  background: var(--blue);
-  color: #fff;
+.cafe-parent-lines span small {
+  display: block;
+  font-size: 12px;
+  color: #6c5b4f;
+}
+.cafe-parent-lines.single {
+  grid-template-columns: minmax(0, 320px);
+}
+.cafe-parent-lines.single button {
+  padding: 10px 14px;
+  font-size: 18px;
+}
+.cafe-parent-note {
+  margin-top: 0;
+  font-size: 14px;
 }
 .cafe-parent-menu button {
   position: relative;
