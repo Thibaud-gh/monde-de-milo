@@ -415,11 +415,11 @@ export class MiloRig {
         about(161, 161, 0, 0.8 + s.talk * 0.35, 0.25 + s.talk),
       );
     if (s.mouth === MOUTH.oh) {
-      const open = 0.35 + 0.65 * s.mouthOpen + s.talk * 0.12;
+      const open = 0.35 + 0.65 * s.mouthOpen + s.talk * 0.3;
       this.part('mouthOh').setAttribute('transform', about(161, 163, 0, 0.6 + 0.4 * s.mouthOpen, open));
     }
     if (s.mouth === MOUTH.laugh)
-      this.part('mouthLaugh').setAttribute('transform', about(161, 153, 0, 1, 0.72 + s.talk * 0.34));
+      this.part('mouthLaugh').setAttribute('transform', about(161, 153, 0, 1 - s.talk * 0.06, 0.72 + s.talk * 0.58));
     this.arm('L', shoulderL, s.armLX, s.armLY, s.armLB, s.palmL);
     this.arm('R', shoulderR, s.armRX, s.armRY, s.armRB, s.palmR);
     this.part('footL').setAttribute('transform', `${shift(0, -s.footLY)} ${about(105, 338, s.footL)}`);

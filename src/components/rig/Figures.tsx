@@ -109,7 +109,8 @@ function usePuppet<Pose, Rig extends Puppet<Pose>>(
     if (still || reduced) {
       puppet.set(pose);
     } else {
-      const tl = gsap.timeline();
+      // A move that `play` adds takes over, from the move to the pose, the numbers it moves.
+      const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
       // The first act is where the puppet starts; later ones are moved to.
       if (started.current) puppet.to(tl, pose, { duration: 0.35, ease: 'power2.out' }, 0);
       else puppet.set(pose);
