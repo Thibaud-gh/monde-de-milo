@@ -4774,61 +4774,10 @@ tbody tr:last-child td {
   text-transform: uppercase;
   color: #52677c;
 }
-.story-speaking,
-.mouse-refuses,
-.cheese-slide {
-  transform-box: fill-box;
-}
-.story-speaking {
-  animation: story-speaking 0.45s ease-in-out infinite alternate;
-}
-.mouse-refuses {
-  transform-origin: 50% 100%;
-  animation: mouse-refuses 0.3s ease-in-out 4 alternate;
-}
-/* The cheese leaves Milo's tilted head and lands on the mouse's plate. */
-.cheese-slide {
-  transform-origin: center;
-  animation: cheese-slide 1.8s 1s cubic-bezier(0.45, 0, 0.75, 0.7) both;
-}
-@keyframes story-speaking {
-  to {
-    transform: translateY(-4px);
-  }
-}
-@keyframes mouse-refuses {
-  from {
-    transform: rotate(-6deg);
-  }
-  to {
-    transform: rotate(6deg);
-  }
-}
-@keyframes cheese-slide {
-  0% {
-    transform: translate(-322px, -129px) rotate(9deg);
-  }
-  30% {
-    transform: translate(-303px, -123px) rotate(16deg);
-  }
-  72% {
-    transform: translate(-90px, -118px) rotate(48deg);
-  }
-  100% {
-    transform: none;
-  }
-}
 @media (max-width: 700px) {
   .story-scene-frame {
     margin-inline: 18px;
     border-radius: 50px 50px 5px 5px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .story-speaking,
-  .mouse-refuses,
-  .cheese-slide {
-    animation: none;
   }
 }
 
