@@ -6,10 +6,11 @@ import { BittenFood, Glass, Rumble, crumbColours, miloFood } from './rig/needAct
 import { PuppetStage, headLocal, lerp, place, type Line, type Speech } from './rig/puppetStage';
 
 // « Le goûter de Milo », played by the puppet. Milo stands in front of the café's table
-// with an empty glass on it. He is hungry, asks for an apple, is given one and bites it,
-// puts it down; he is thirsty, finds his glass empty, asks for water, drinks; a piece of
-// cheese lands on his head while he asks for cheese; he finds it there, tips it like a
-// hat, then takes it down, bites it and waves goodbye.
+// with an empty glass on it, and a piece of cheese on his head that he does not know
+// about: it is there from the first page, for her to spot. He is hungry, asks for an
+// apple, is given one and bites it, puts it down; he is thirsty, finds his glass empty,
+// asks for water, drinks; he asks for cheese; he finds it on his head, tips it like a hat,
+// then takes it down, bites it and waves goodbye.
 //
 // The apple, the glass and the cheese are drawn over him, not inside the puppet: each has
 // a point (where a paw holds it) that is on the table, on his head, or in a paw, and is
@@ -20,12 +21,13 @@ const scenes: SnackScene[] = ['hungry', 'want', 'apple', 'thirsty', 'thanks', 'c
 export const snackScenes = scenes;
 
 const labels: Record<SnackScene, string> = {
-  hungry: 'Milo a faim : il se frotte le ventre, qui gargouille',
+  hungry:
+    'Milo a un morceau de fromage sur la tête, sans le savoir. Il a faim : il se frotte le ventre, qui gargouille',
   want: 'Milo pense à une pomme et la demande',
   apple: 'Milo reçoit une pomme et croque dedans',
   thirsty: 'Milo pose sa pomme, trouve son verre vide et voudrait de l’eau',
   thanks: 'On remplit le verre de Milo ; il boit, dit merci et te demande ce que tu voudrais',
-  cheese: 'Un morceau de fromage tombe sur la tête de Milo, qui voudrait du fromage',
+  cheese: 'Milo voudrait du fromage ; il en a un morceau sur la tête, sans le savoir',
   hat: 'Milo trouve le fromage sur sa tête et le soulève comme un chapeau',
   bye: 'Milo prend le fromage, le croque et dit au revoir',
 };
@@ -38,7 +40,7 @@ export const snackLeads: Record<SnackScene, number> = {
   apple: 1000,
   thirsty: 1000,
   thanks: 1500,
-  cheese: 1000,
+  cheese: 700,
   hat: 700,
   bye: 900,
 };
@@ -119,12 +121,8 @@ const propsRest = {
   full: 0,
   pour: 0,
   drop: 0,
-  // The cheese: shown, where it falls from, on his head (0 to 1), in his paw (0 to 1),
-  // turned, lifted off his head like a hat, bitten.
-  cheese: 0,
-  cheeseX: 0,
-  cheeseY: -120,
-  onHead: 0,
+  // The cheese is on his head from the start. In his paw (0 to 1), turned, lifted off his
+  // head like a hat, bitten.
   cheeseHeld: 0,
   cheeseTurn: 0,
   tip: 0,
@@ -233,11 +231,11 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
     cheese: { milo: askYou, props: { ...appleDown, ...onTable, full: 0.45 } },
     hat: {
       milo: asking,
-      props: { ...appleDown, ...onTable, full: 0.45, cheese: 1, onHead: 1, bubble: 1, thought: 2 },
+      props: { ...appleDown, ...onTable, full: 0.45, bubble: 1, thought: 2 },
     },
     bye: {
       milo: { eyes: EYES.happy },
-      props: { ...appleDown, ...onTable, full: 0.45, cheese: 1, onHead: 1 },
+      props: { ...appleDown, ...onTable, full: 0.45 },
     },
   };
   protected leadOf(scene: SnackScene) {
@@ -504,26 +502,23 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
         this.M(tl, { headRot: 6 }, { duration: 0.6, ease: 'sine.inOut' }, toi + 1.35);
       },
     ],
-    // A piece of cheese comes down onto his head; he does not see it. He thinks of cheese:
-    // « Je voudrais du fromage. »
+    // He thinks of cheese, with the cheese on his head all the while: « Je voudrais du
+    // fromage. »
     cheese: [
       (tl, lead) => {
         this.say(tl, lead, speech.cheese);
-        tl.set(this.p, { cheese: 1, onHead: 0, cheeseX: 0, cheeseY: -150 }, 0);
-        this.P(tl, { onHead: 1 }, { duration: 0.6, ease: 'power2.in' }, 0.1);
-        this.M(tl, { headY: 4, earL: -8, earR: 8 }, { duration: 0.07, ease: 'power2.out' }, 0.7);
-        this.M(tl, { headY: 0, earL: 0, earR: 0 }, { duration: 0.5, ease: 'elastic.out(1.1, 0.4)' }, 0.77);
-        this.P(tl, { cheeseTurn: 6 }, { duration: 0.07 }, 0.7);
-        this.P(tl, { cheeseTurn: 0 }, { duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }, 0.77);
         this.M(
           tl,
           { armRX: miloRest.armRX, armRY: miloRest.armRY, armRB: miloRest.armRB, palmR: 0 },
           { duration: 0.4 },
-          0.3,
+          0.1,
         );
-        tl.set(this.p, { thought: 2 }, 0.85);
-        this.P(tl, { bubble: 1 }, { duration: 0.45, ease: 'back.out(1.8)' }, 0.85);
-        this.look(tl, { lookX: 0.6, lookY: -0.6 }, { headRot: 6 }, {}, 0.9);
+        tl.set(this.p, { thought: 2 }, 0.3);
+        this.P(tl, { bubble: 1 }, { duration: 0.45, ease: 'back.out(1.8)' }, 0.3);
+        this.look(tl, { lookX: 0.6, lookY: -0.6 }, { headRot: 6 }, {}, 0.35);
+        // The cheese on his head rocks as he looks up: there it is.
+        this.P(tl, { cheeseTurn: 6 }, { duration: 0.12, ease: 'power2.out' }, 0.45);
+        this.P(tl, { cheeseTurn: 0 }, { duration: 0.6, ease: 'elastic.out(1.2, 0.35)' }, 0.57);
         this.M(
           tl,
           { armLX: 112, armLY: 240, armRX: 208, armRY: 240 },
@@ -775,23 +770,17 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
     drop.setAttribute('opacity', p.drop > 0 && p.drop < 1 && Math.abs(turn) > 120 ? '1' : '0');
     place(drop, rim.x, rim.y + p.drop * 90);
     // The cheese.
-    const cheese = this.part('cheese');
-    cheese.setAttribute('display', p.cheese > 0 ? 'inline' : 'none');
-    if (p.cheese > 0) {
-      const head = this.hat();
-      const fromX = head.x + p.cheeseX;
-      const fromY = head.y + p.cheeseY;
-      let x = lerp(fromX, head.x, p.onHead);
-      let y = lerp(fromY, head.y, p.onHead);
-      let rot = head.rot;
-      x = lerp(x, right.x + p.cheeseDX * scale, p.cheeseHeld);
-      y = lerp(y, right.y + p.cheeseDY * scale, p.cheeseHeld);
-      rot = lerp(rot, s.rot, p.cheeseHeld) + p.cheeseTurn;
-      place(cheese, x, y, rot, scale);
-      this.cheeseBites.forEach((bite, index) =>
-        bite.setAttribute('r', (Math.max(0, Math.min(1, p.cheeseBites - index)) * biteR).toFixed(1)),
-      );
-    }
+    const head = this.hat();
+    place(
+      this.part('cheese'),
+      lerp(head.x, right.x + p.cheeseDX * scale, p.cheeseHeld),
+      lerp(head.y, right.y + p.cheeseDY * scale, p.cheeseHeld),
+      lerp(head.rot, s.rot, p.cheeseHeld) + p.cheeseTurn,
+      scale,
+    );
+    this.cheeseBites.forEach((bite, index) =>
+      bite.setAttribute('r', (Math.max(0, Math.min(1, p.cheeseBites - index)) * biteR).toFixed(1)),
+    );
   }
 }
 
@@ -850,7 +839,7 @@ export function SnackPicture({ scene, run }: { scene: SnackScene; run: number })
         <g data-s="apple" display="none">
           <BittenFood food="apple" {...miloFood} />
         </g>
-        <g data-s="cheese" display="none">
+        <g data-s="cheese">
           <BittenFood food="cheese" {...miloFood} />
         </g>
         <g transform={`translate(${miloAt.x} ${miloAt.y}) scale(${scale})`}>
