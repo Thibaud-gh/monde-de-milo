@@ -298,7 +298,7 @@ export function ServiceListening({
   );
 
   return (
-    <main className="service-game child-screen">
+    <main className={`service-game service-game-${turn.kind} child-screen`}>
       <header className="game-header">
         <button className="round" aria-label="Retour au chapitre" onClick={onHome}>
           <Icon name="left" />

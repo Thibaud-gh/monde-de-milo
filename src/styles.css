@@ -4046,6 +4046,88 @@ tbody tr:last-child td {
 .service-counter button.service-dragging {
   opacity: 0.35;
 }
+/* Level 3 on a tablet: Milo's thought bubble at the top left, and Milo with his tray on
+   the right, as tall as the screen lets them be. Milo's picture is 300 by 252; 180px are
+   the room's padding, the tray and the gap under him, and 6px his dashed frame. */
+@supports (width: 1cqh) {
+  @media (min-width: 601px) {
+    .service-game-combined {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    .service-game-combined > * {
+      flex: none;
+    }
+    .service-game-combined .service-room-combined {
+      flex: 1 1 0;
+      min-height: 0;
+      width: min(100%, 1180px);
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: 'thought milo' 'thought tray';
+      column-gap: clamp(48px, 5vw, 64px);
+      container-type: size;
+    }
+    .service-game-combined .service-customer {
+      width: min(46cqw, calc((100cqh - 186px) * 300 / 252 + 6px));
+    }
+    .service-game-combined .service-counter {
+      width: min(46cqw, calc((100cqh - 186px) * 300 / 252 + 6px));
+      justify-self: center;
+    }
+    .service-game-combined .service-counter button {
+      width: min(30%, 120px);
+    }
+    .service-game-combined .service-thought {
+      justify-self: stretch;
+      max-width: 640px;
+    }
+    /* Its little bubbles lead from its right side down to Milo's head. */
+    .service-game-combined .service-thought::before {
+      left: auto;
+      bottom: auto;
+      right: -29px;
+      top: 104px;
+    }
+    .service-game-combined .service-thought::after {
+      left: auto;
+      bottom: auto;
+      right: -48px;
+      top: 128px;
+    }
+  }
+  /* Upright, the bubble stays at the top left and Milo and his tray stand under it, as
+     big as the height left lets them be: about 300px go to the bubble (600px wide). */
+  @media (min-width: 601px) and (orientation: portrait) {
+    .service-game-combined .service-room-combined {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-areas: 'thought' 'milo' 'tray';
+      row-gap: 6px;
+    }
+    .service-game-combined .service-thought {
+      justify-self: start;
+      width: min(100%, 600px);
+      margin-bottom: 28px;
+    }
+    .service-game-combined .service-customer,
+    .service-game-combined .service-counter {
+      width: min(100cqw - 32px, calc((100cqh - 520px) * 300 / 252 + 6px));
+    }
+    /* Its little bubbles lead down from its bottom right to Milo's head. */
+    .service-game-combined .service-thought::before {
+      right: 22%;
+      top: auto;
+      bottom: -22px;
+    }
+    .service-game-combined .service-thought::after {
+      right: calc(22% - 18px);
+      top: auto;
+      bottom: -38px;
+    }
+  }
+}
 @media (max-width: 600px) {
   .service-game .game-header {
     padding-inline: 12px;
