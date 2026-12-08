@@ -91,14 +91,17 @@ export function Home({
               aria-label={item.place}
               inert={item.id !== theme}
             >
-              <div className="cafe-frame">
-                {item.id === 'garden' ? (
-                  <GardenScene />
-                ) : (
-                  <CafeScene
-                    milo={<MiloFigure act={miloActs.wave} x={397} y={125} width={320} height={350} />}
-                  />
-                )}
+              {/* The scene takes the height the titles and the chapters leave (styles.css). */}
+              <div className="scene-slot">
+                <div className="cafe-frame">
+                  {item.id === 'garden' ? (
+                    <GardenScene />
+                  ) : (
+                    <CafeScene
+                      milo={<MiloFigure act={miloActs.wave} x={397} y={125} width={320} height={350} />}
+                    />
+                  )}
+                </div>
               </div>
               <section className="chapter-journey" aria-label="Les chapitres">
                 <h2>Choisis un chapitre</h2>

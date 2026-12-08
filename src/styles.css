@@ -2585,6 +2585,77 @@ tbody tr:last-child td {
 .home .chapter-journey {
   margin-top: 28px;
 }
+/* The home screen fits a tablet with nothing to slide up or down: the titles and the
+   chapters keep their height, and the scene takes what is left and shrinks to it. The
+   scene's own proportions are 1100 by 530; 14px are its frame and 9px its shadow. */
+@supports (width: 1cqh) {
+  @media (min-width: 700px) and (min-height: 600px) {
+    .home {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    .home > * {
+      flex: none;
+    }
+    .home .home-header {
+      width: 100%;
+      margin-block: 0;
+    }
+    .home .place-pages {
+      flex: 1 1 0;
+      min-height: 0;
+      margin-bottom: 0;
+    }
+    .home .place-page {
+      display: flex;
+      flex-direction: column;
+    }
+    .home .scene-slot {
+      flex: 1 1 0;
+      min-height: 0;
+      container-type: size;
+      display: grid;
+      place-items: center;
+    }
+    .home .cafe-frame {
+      width: min(100%, calc((100cqh - 23px) * 1100 / 530 + 14px));
+      margin: 0 auto 9px;
+    }
+    .home .chapter-journey {
+      flex: none;
+      width: 100%;
+    }
+  }
+  /* A tablet lying on its side is short: give the scene every line that can be spared. */
+  @media (min-width: 700px) and (min-height: 600px) and (max-height: 850px) {
+    .home .home-header {
+      height: 62px;
+    }
+    .home .home-title {
+      margin: 0 auto 12px;
+    }
+    .home .home-title > span {
+      margin-bottom: 4px;
+    }
+    .home .home-title h1 {
+      margin-bottom: 6px;
+    }
+    .home .place-switch {
+      margin-bottom: 12px;
+    }
+    .home .chapter-journey {
+      margin-top: 12px;
+    }
+    .home .chapter-journey h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .home .home-footer {
+      display: none;
+    }
+  }
+}
 @keyframes tap-at-food {
   0%,
   18%,
