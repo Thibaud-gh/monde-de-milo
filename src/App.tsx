@@ -1,4 +1,3 @@
-import { Capacitor } from '@capacitor/core';
 import { initializeMenuMusic, setMenuMusicActive } from './lib/menuMusic';
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
@@ -8,6 +7,7 @@ import { Home } from './components/Home';
 import { Chapter } from './components/Chapter';
 import type { GameKind } from './lib/progression';
 import { activityKey, canStartActivity, stageActivities } from './lib/progression';
+import { childApp } from './lib/platform';
 import { getStore, record } from './lib/store';
 import { SessionTwoStory } from './components/SessionTwo';
 import { MouseStory } from './components/MouseStory';
@@ -49,7 +49,7 @@ export default function App() {
   // The place shown on the home screen: the café or the garden.
   const [theme, setTheme] = useState<ThemeId>('cafe');
   const [gameKind, setGameKind] = useState<GameKind>('understanding');
-  const [parentPassed, setParentPassed] = useState(() => !Capacitor.isNativePlatform());
+  const [parentPassed, setParentPassed] = useState(() => !childApp);
   const [gate, setGate] = useState(screen === 'parent' && !parentPassed);
   useEffect(initializeMenuMusic, []);
   useEffect(() => {

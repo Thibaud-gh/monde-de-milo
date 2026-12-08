@@ -117,7 +117,7 @@ npm ci
 npm run dev
 ```
 
-Open the printed localhost URL. Use **Parents** to enter the parent area. On the iPad app an arithmetic challenge prevents accidental entry; it is not a security boundary, and the browser version opens the parent area directly. When cloud configuration is present, parent records also require Supabase authentication.
+Open the printed localhost URL. Use **Parents** to enter the parent area. On the iPad (the native app or the home-screen web app) an arithmetic challenge prevents accidental entry; it is not a security boundary, and a browser tab opens the parent area directly. When cloud configuration is present, parent records also require Supabase authentication.
 
 ```sh
 npm test
@@ -127,6 +127,24 @@ npm run ios:open
 ```
 
 The native project is `ios/App/App.xcodeproj`, scheme **App**. There is no dependency on paid Expo/cloud build services. Native plugin dependencies use Swift Package Manager.
+
+## On the iPad without Xcode: the home-screen web app
+
+The published website can be put on the iPad's home screen, which needs no Apple developer account, no cable and no reinstalling: it never expires and follows every push to `main`.
+
+1. On the iPad, open the published site in Safari.
+2. Tap **Share → Add to Home Screen**. The icon is called **Milo**.
+3. Open it from that icon. It runs full screen, like the native app.
+4. For cloud sharing and the live games, sign in once through **Parents** with the same parent login. The home-screen app has its own storage: it starts with no records and downloads the cloud-synced ones after signing in.
+
+How it works:
+
+- **Telling the apps apart.** `src/lib/platform.ts` sees that the site was opened from the home screen (`navigator.standalone`, or the `standalone` display mode). That is then the child's app, like the native one: **Parents** asks the arithmetic challenge. A browser tab is unchanged.
+- **Files kept on the iPad.** Opened from the home screen, the site registers `public/sw.js`, a service worker that downloads every file of the site once (about 12 MB) and serves them from the iPad, so the app opens without a connection and a voice clip never waits for the network. A browser tab does not register it. The two live speaking games and cloud sync still need a connection.
+- **Updates.** `vite build` writes into the built `sw.js` the list of the site's files with the SHA-256 of each (`vite.config.ts`). When that list changes, the installed app downloads only the files that changed, checks each against its hash (a mismatch cancels the update, which is tried again at the next launch) and drops the ones that are gone. The page itself is asked from the network first, for three seconds, so a new version shows at the first launch after it is published; without a connection the kept copy opens.
+- **Sound.** As in any browser, sound starts with the first tap. A re-recorded clip keeps its file name but its address carries its hash (`?v=`), and the service worker answers only when that matches the copy it holds.
+
+The native app below remains available.
 
 ## Free Apple account / your physical iPad
 

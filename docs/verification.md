@@ -249,3 +249,13 @@ Simulator and local browser observations from development review are preserved; 
 - **Not judged by eye in motion (a film of each story was sent to the parent), not seen on the iPad (the install is owed), not played by Prénom, nothing heard.**
 - 138 tests pass; none of them covers the puppets.
 
+## The home-screen web app — 8 December 2026
+
+Why: the native app is signed with a free Apple account, whose provisioning lasts seven days; on 8 December the profile had expired and Xcode had no account signed in, so nothing could be installed. The app uses no native feature beyond stored progress, so the website can be the app (README, « On the iPad without Xcode »).
+
+- The built site was served locally (`vite preview`) and its service worker registered by hand in Chromium, since a browser tab does not register it itself (checked: no registration after loading the page).
+- All 345 files were kept on the first installation. With the server stopped, the page reloaded and opened, a voice clip asked with its own hash and the menu music were served, and a clip asked with another hash or an unknown file went to the network.
+- Parts of a file (`Range`), as the audio element asks for the menu music: `bytes=0-1`, `bytes=100-`, `bytes=-500` gave 206 with the right lengths; a start past the end gave 416.
+- An update: a build with one file changed installed and activated, still 345 files, the old copy of the changed file gone. A build whose served file did not match its listed hash was refused and the previous version stayed in control; the clean build then installed.
+- `src/lib/platform.test.ts` covers telling the home-screen app from a browser tab. 141 tests pass. Nothing tests the service worker automatically.
+- **Not checked: Safari on a real iPad** — adding to the home screen, the icon, the layout under the status bar, sound, and Prénom's records arriving after the parent signs in.
