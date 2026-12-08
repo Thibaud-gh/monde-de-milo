@@ -105,13 +105,25 @@ function savedTurns<T>(
   if (activity === 'mission') return undefined;
   const contentId = activityKey(chapter, activity, kind);
   const resetId = kind === 'understanding' ? listeningResetId(events, chapter) : undefined;
-  const candidates = events.flatMap(({ payload }) => {
+  // Leaving a game before its end starts it afresh: the count towards its star goes back
+  // to zero. So the turns saved before the game was last left are not resumed. Turns are
+  // still resumed when the visit never closed, as when the app stops in the middle of it.
+  const lastLeft = Math.max(
+    -Infinity,
+    ...events.flatMap(({ payload, createdAt }) =>
+      payload.kind === 'engagement' && payload.contentId === contentId && payload.event === 'activity_close'
+        ? [Date.parse(createdAt)]
+        : [],
+    ),
+  );
+  const candidates = events.flatMap(({ payload, createdAt }) => {
     if (
       payload.kind !== 'engagement' ||
       payload.contentId !== contentId ||
       payload.event !== 'activity_checkpoint' ||
       payload.resetId !== resetId ||
-      !Number.isInteger(payload.completedTurns)
+      !Number.isInteger(payload.completedTurns) ||
+      Date.parse(createdAt) <= lastLeft
     )
       return [];
     const trials = readTurns(payload);

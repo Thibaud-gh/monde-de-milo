@@ -75,6 +75,31 @@ describe('one-time introductions and repeatable practice', () => {
       'done',
     );
   });
+  it('starts a game afresh once it was left before its end, and resumes one that never closed', () => {
+    const at = (minute: number, made: LearningEvent): LearningEvent => ({
+      ...made,
+      createdAt: new Date(Date.UTC(2026, 11, 8, 10, minute)).toISOString(),
+    });
+    const key = 'chapter-2:v2:find';
+    const turn = (minute: number, completedTurns: number) =>
+      at(minute, event(key, 'activity_checkpoint', { trials: plan, completedTurns }));
+    const played = [at(0, event(key, 'activity_open')), turn(1, 1), turn(2, 2)];
+    // The app stopped in the middle of the game: nothing says she left it.
+    expect(checkpoint(played, 1, 'find')?.completedTurns).toBe(2);
+    const left = [...played, at(3, event(key, 'activity_close'))];
+    expect(checkpoint(left, 1, 'find')).toBeUndefined();
+    expect(activityState(left, 1, 'find')).toBe('ready');
+    // Leaving another game changes nothing here.
+    expect(checkpoint([...played, at(3, event('chapter-2:v2:give', 'activity_close'))], 1, 'find')).toEqual({
+      trials: plan,
+      completedTurns: 2,
+    });
+    // The next visit counts from zero, and is itself resumed until it is left.
+    const again = [...left, at(5, event(key, 'activity_open')), turn(5, 0), turn(6, 1)];
+    expect(checkpoint(again, 1, 'find')?.completedTurns).toBe(1);
+    expect(activityState(again, 1, 'find')).toBe('resume');
+    expect(checkpoint([...again, at(7, event(key, 'activity_close'))], 1, 'find')).toBeUndefined();
+  });
   it('ignores invalid checkpoints and starts practice with a fresh round', () => {
     expect(
       checkpoint([event('find', 'activity_checkpoint', { trials: plan, completedTurns: 99 })], 0, 'find'),
