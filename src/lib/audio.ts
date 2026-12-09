@@ -61,8 +61,15 @@ function envelope(buffer: AudioBuffer) {
 // stays as the fallback, until a first tap has unlocked Web Audio or when a clip will
 // not decode.
 let voiceContext: AudioContext | null | undefined;
+// On the iPad and the iPhone, play voices even in silent mode, as the audio element does.
+// Set before any AudioContext is made: one made earlier can stay silenced by the switch.
+function playEvenInSilentMode() {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (session && session.type !== 'playback') session.type = 'playback';
+}
 function voice() {
   if (voiceContext === undefined) {
+    playEvenInSilentMode();
     try {
       voiceContext = typeof AudioContext === 'function' ? new AudioContext() : null;
     } catch {
@@ -72,15 +79,35 @@ function voice() {
   return voiceContext;
 }
 function unlockVoice() {
-  // On the iPad, play voices even in silent mode, as the audio element does.
-  const session = (navigator as { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = 'playback';
+  playEvenInSilentMode();
   const context = voice();
   if (context && context.state !== 'running') void context.resume().catch(() => {});
 }
+// After the phone is locked, another app has played sound, or a call, WebKit can leave the
+// context saying it runs while it plays nothing. Coming back to the page, start a fresh
+// one: until the next tap unlocks it, lines play through the audio element. The decoded
+// clips stay, as they do not belong to a context.
+function freshVoiceAfterAway() {
+  if (document.hidden || !voiceContext) return;
+  const old = voiceContext;
+  voiceContext = undefined;
+  const close = () => void old.close().catch(() => {});
+  // A line still playing ends on the old one (its clock runs on), then that one is closed.
+  const playing = currentSource;
+  if (playing?.context === old) {
+    const ended = playing.onended;
+    playing.onended = event => {
+      ended?.call(playing, event);
+      close();
+    };
+  } else close();
+}
 if (typeof document !== 'undefined') {
+  playEvenInSilentMode();
   document.addEventListener('pointerdown', unlockVoice, { capture: true, passive: true });
   document.addEventListener('keydown', unlockVoice, true);
+  document.addEventListener('visibilitychange', freshVoiceAfterAway);
+  window.addEventListener('pageshow', freshVoiceAfterAway);
 }
 
 function clipUrl(id: string) {
@@ -184,6 +211,9 @@ export function stopAudio() {
     } catch {
       /* Already stopped. */
     }
+    // A context left behind when the page came back (freshVoiceAfterAway): close it now.
+    const context = currentSource.context;
+    if (context !== voiceContext && context instanceof AudioContext) void context.close().catch(() => {});
     currentSource = null;
   }
   if (current) {
