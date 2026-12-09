@@ -107,7 +107,11 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', unlockVoice, { capture: true, passive: true });
   document.addEventListener('keydown', unlockVoice, true);
   document.addEventListener('visibilitychange', freshVoiceAfterAway);
-  window.addEventListener('pageshow', freshVoiceAfterAway);
+  // Only a page brought back whole from the browser's history: the first `pageshow` of a
+  // load would throw away the context the first clips are being decoded with.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) freshVoiceAfterAway();
+  });
 }
 
 function clipUrl(id: string) {
@@ -147,7 +151,11 @@ function pump() {
         try {
           kept = context ? await context.decodeAudioData(bytes.slice(0)) : asUrl();
         } catch {
-          kept = asUrl();
+          // The context may have been replaced meanwhile (freshVoiceAfterAway): once more
+          // with the new one, before settling for the audio element.
+          const fresh = voice();
+          kept =
+            fresh && fresh !== context ? await fresh.decodeAudioData(bytes.slice(0)).catch(asUrl) : asUrl();
         }
         if (holders.get(id)) inMemory.set(id, kept);
         else if (typeof kept === 'string') URL.revokeObjectURL(kept);

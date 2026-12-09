@@ -20,8 +20,8 @@ import { GestureFigure, GesturePayoff } from './TouchArt';
 // again. The game itself is CardListening, shared with the garden's other chapters.
 // Once she has found it: from the card's disappearing to « Je… » (the payoff figure starts
 // to move after 0.25 s, and a paw lands about 0.5 s later), and from the end of « Je… » to
-// the next turn. Set `lead` once the clips are recorded, so that the line lands with the
-// gesture.
+// the next turn. With the recorded clips (Milo's voice starts about 0.3 s into a clip, the
+// mouse's about 0.1 s), the verb is heard as the paw lands.
 export const touchPayoffTimes = { lead: 0.8, hold: 1.4 };
 
 const game: CardGame<GestureId> = {

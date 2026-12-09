@@ -233,11 +233,11 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Guided opening, audio replay, fading visual help and forgiving retries. Help stays attached to the whole trial so a successful guided retry is never reported as independent.
 - Six foods: apple, banana, bread and water from Chapter 1; milk and cheese from Chapter 2.
 - Three live speaking games across the iPad and the parent dashboard, all parent-observed.
-- Four narrated stories that play from page to page on their own, with a button to stop that, manual page turns and replay, with no quiz. The child’s name appears only in the greeting and farewell, and is spoken only by a build that has the named clips.
+- Six narrated stories that play from page to page on their own, with a button to stop that, manual page turns and replay, with no quiz. The child’s name appears only in the greeting and farewell, and is spoken only by a build that has the named clips.
 - Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
 - Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
 - Local progress with optional duplicate-safe cloud sync.
-- Locally bundled Delius and Nunito fonts, 213 offline Milo voice MP3s, 59 narrator lines, 46 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
+- Locally bundled Delius and Nunito fonts, 234 offline Milo voice MP3s, 112 narrator lines, 90 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.
 
 Native iOS bundles its content for offline use; the website does the same once it is opened from the iPad's home screen (see « On the iPad without Xcode »), while a browser tab loads from the network. The tap and drag controls still need playtesting with your child; simulator/mouse tests do not establish that the gesture is comfortable for a six-year-old.
 
@@ -254,7 +254,7 @@ Native iOS bundles its content for offline use; the website does the same once i
 
 The current audio uses the parent-selected synthetic **Milo - On compte** voice with VoxCPM2. The supplied `~/bin/milo` helper sends text to the parent’s generation machine and copies a WAV back. No model or GPU is needed on the Mac for generation. Its private connection instructions are saved locally.
 
-The catalog now holds 213 Milo clips, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
+The catalog now holds 234 Milo clips, each a complete utterance. A separate batch entry point reuses the loaded model/reference cache while retaining the supplied helper’s seed, CFG, steps, audio normalization and GPU headroom guard. Original generation scripts, reference and live assistant were not changed.
 
 `public/audio/phrases.json` is the transcript source; `catalog.json` pins the voice and records file hashes, durations and source WAV hashes. The three snack sound effects are catalogued without a transcript.
 
