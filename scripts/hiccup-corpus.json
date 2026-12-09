@@ -1,0 +1,16 @@
+{
+  "narrator": {
+    "narrator-hiccup-arrives": "Dans le jardin, la souris arrive.",
+    "narrator-hiccup-has": "Oh ! La souris a le hoquet."
+  },
+  "milo": {
+    "hiccup-listen": "Hic ?"
+  },
+  "mouse": {
+    "mouse-hiccup-hic": "Hic !",
+    "mouse-hiccup-your-turn": "À toi, Milo ! Touche ton pied !",
+    "mouse-hiccup-laugh": "Ha ha ha !",
+    "mouse-hiccup-gone": "Je n’ai plus le hoquet !",
+    "mouse-hiccup-thanks": "Merci, Milo !"
+  }
+}

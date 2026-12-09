@@ -26,5 +26,18 @@
   "touch-order-turn": "Tourne !",
   "touch-me-turn": "Je tourne !",
   "touch-caught": "Jacques n’a pas dit !",
-  "touch-oops": "Oups !"
+  "touch-oops": "Oups !",
+  "touch-order-open-eyes": "Ouvre les yeux !",
+  "touch-order-close-eyes": "Ferme les yeux !",
+  "touch-order-open-mouth": "Ouvre la bouche !",
+  "touch-order-close-mouth": "Ferme la bouche !",
+  "touch-order-pull-tongue": "Tire la langue !",
+  "touch-me-open-eyes": "J’ouvre les yeux !",
+  "touch-me-close-eyes": "Je ferme les yeux !",
+  "touch-me-open-mouth": "J’ouvre la bouche !",
+  "touch-me-close-mouth": "Je ferme la bouche !",
+  "touch-me-pull-tongue": "Je tire la langue !",
+  "touch-me-run": "Je cours !",
+  "touch-me-sleep": "Je dors !",
+  "touch-me-walk": "Je marche !"
 }

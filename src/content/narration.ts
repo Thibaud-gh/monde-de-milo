@@ -4,11 +4,11 @@ import bodyLines from '../../scripts/body-corpus.json';
 import bodyMouseLines from '../../scripts/body-mouse-corpus.json';
 import gardenLines from '../../scripts/garden-corpus.json';
 import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
+import hiccupLines from '../../scripts/hiccup-corpus.json';
 import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
 import touchLines from '../../scripts/touch-corpus.json';
 import touchMouseLines from '../../scripts/touch-mouse-corpus.json';
-import touchNarratorLines from '../../scripts/touch-narrator-corpus.json';
 import { learner, personal } from './learner';
 import type { PersonalPack } from './learner';
 
@@ -25,10 +25,12 @@ const written: Record<string, string> = {
   ...bodyMouseLines,
   ...touchLines,
   ...touchMouseLines,
-  ...touchNarratorLines,
   ...ladybirdLines.narrator,
   ...ladybirdLines.milo,
   ...ladybirdLines.mouse,
+  ...hiccupLines.narrator,
+  ...hiccupLines.milo,
+  ...hiccupLines.mouse,
 };
 const genericAlternatives: Record<string, string> = {
   bonjour: 'bonjour-generic',

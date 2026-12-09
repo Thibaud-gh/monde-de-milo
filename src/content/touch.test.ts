@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalog from '../../public/audio/catalog.json';
 import miloCorpus from '../../scripts/touch-corpus.json';
 import mouseCorpus from '../../scripts/touch-mouse-corpus.json';
-import narratorCorpus from '../../scripts/touch-narrator-corpus.json';
+import allNarratorLines from '../../scripts/narrator-corpus.json';
 import { chapters } from './chapters';
 import { jacquesGameClips } from './jacquesGame';
 import { narrationFor } from './narration';
@@ -30,6 +30,12 @@ import type { LearningEvent } from '../lib/model';
 // The lines are shown without sound until their clips are installed.
 const recorded = 'touch-me-touch-nose' in catalog.clips;
 const chapter = chapters.findIndex(each => each.id === 'jacques');
+// The narrator's lines for this chapter, kept in her shared corpus.
+const narratorCorpus = Object.fromEntries(
+  Object.entries(allNarratorLines).filter(([clip]) =>
+    ['narrator-jacques-', 'narrator-verb-', 'narrator-part-'].some(prefix => clip.startsWith(prefix)),
+  ),
+);
 const corpora: Record<string, string> = { ...miloCorpus, ...mouseCorpus, ...narratorCorpus };
 function seeded(seed: number) {
   let value = seed;
