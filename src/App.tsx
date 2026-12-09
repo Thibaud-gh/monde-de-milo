@@ -19,6 +19,7 @@ import { BodyListening } from './components/BodyListening';
 import { TouchListening } from './components/TouchListening';
 import { JacquesSpeaking } from './components/JacquesSpeaking';
 import { LadybirdStory } from './components/LadybirdStory';
+import { HiccupStory } from './components/HiccupStory';
 import { MovesSpeaking } from './components/MovesSpeaking';
 import { LadybirdSpeaking } from './components/LadybirdSpeaking';
 import { GardenStory } from './components/GardenStory';
@@ -43,7 +44,7 @@ const chapterScreens: Record<
   'je-voudrais': { Listening: ServiceListeningGame, Speaking: ServiceSpeaking, Story: MouseStory },
   bouge: { Listening: GardenListening, Speaking: MovesSpeaking, Story: GardenStory },
   corps: { Listening: BodyListening, Speaking: LadybirdSpeaking, Story: LadybirdStory },
-  jacques: { Listening: TouchListening, Speaking: JacquesSpeaking },
+  jacques: { Listening: TouchListening, Speaking: JacquesSpeaking, Story: HiccupStory },
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>

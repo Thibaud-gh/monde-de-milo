@@ -152,10 +152,10 @@ describe('« Écoute bien ! »', () => {
     for (const [clip, text] of Object.entries(narratorCorpus)) expect(clips[clip]?.text, clip).toBe(text);
   });
 
-  it('is open with its two games, and stores its progress under the chapter’s own name', () => {
+  it('is open with its two games and its story, and stores its progress under the chapter’s own name', () => {
     expect(chapters[chapter].available).toBe(true);
-    expect(chapters[chapter].summary).toBe('2 jeux');
-    expect(chapters[chapter].story).toBeUndefined();
+    expect(chapters[chapter].summary).toBe('2 jeux · 1 histoire');
+    expect(chapters[chapter].story?.title).toBe('Hic !');
     expect(chapters[chapter].listening?.title).toBe('Écoute bien !');
     expect(activityKey(chapter, 'find', 'understanding')).toBe('jacques:understanding:find');
     expect(activityState([], chapter, 'find', 'understanding')).toBe('ready');
