@@ -2559,12 +2559,15 @@ tbody tr:last-child td {
   border-color: var(--ink);
   box-shadow: 0 4px 0 #6d929d70;
 }
-.chapter-list.chapters-4 {
-  grid-template-columns: repeat(4, 1fr);
-}
-.chapter-list.chapters-4 .chapter-tile {
-  flex-wrap: wrap;
-  justify-content: center;
+/* Four in a row only where there is room; on a phone they make a 2 × 2 grid like three do. */
+@media (min-width: 761px) {
+  .chapter-list.chapters-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .chapter-list.chapters-4 .chapter-tile {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 .gesture-demo.show {
   animation: tap-at-food 2.5s infinite;
