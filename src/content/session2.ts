@@ -59,8 +59,8 @@ export const snackStory = [
     thought: null,
     hat: false,
     speaker: 'Milo',
-    text: 'Merci ! Et toi, tu voudrais quoi ?',
-    direction: 'Optional invitation: accept a word, expand it into a request, then serve her.',
+    text: 'Merci ! Maintenant, que manger ?',
+    direction: 'Milo wonders, a paw at his chin. Let your child guess what he wants.',
   },
   {
     audio: 's2-request-cheese',

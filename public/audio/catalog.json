@@ -456,14 +456,14 @@
     },
     "s2-story-5": {
       "file": "s2-story-5.mp3",
-      "text": "Merci ! Et toi, tu voudrais quoi ?",
+      "text": "Merci ! Maintenant, que manger ?",
       "voice": "Milo — On compte",
       "model": "openbmb/VoxCPM2",
       "rate": "reference",
-      "signature": "cc4f04a649edebcdfaa66967be13fca6bad25d9ac3021247854c9331262616d2",
-      "contentHash": "752e1d2da1163531cfff59d0d2f081b5ac7a2c69516ea64761c4f657997f039f",
-      "sourceWavHash": "32c2f798e37993ca1d292e77c3a4b46fddde6baee329a587b61ead7f4dcb4d2d",
-      "durationSeconds": 3.68,
+      "signature": "464bf58156d7765b0387089cdabb5e1059504a90ebd0bf453fef2065552e9d09",
+      "contentHash": "c5577ef337e7b81ab9b375c1a66f64b30719ce30c43b1890189bd7881352ea7e",
+      "sourceWavHash": "db3a87a3adcbce775df63c08ff0c703ede937079fb7a1e2339e46eed6057d2bd",
+      "durationSeconds": 3.04,
       "generation": "whole-utterance"
     },
     "s2-story-6": {

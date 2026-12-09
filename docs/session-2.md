@@ -80,9 +80,9 @@ Make Milo hold and nibble his apple.
 
 Milo looks for his glass. Mime drinking.
 
-**Milo:** Merci ! Et toi, tu voudrais quoi ?
+**Milo:** Merci ! Maintenant, que manger ?
 
-Optional invitation: accept a word, expand it into a request, then serve her.
+Milo wonders, a paw at his chin. Let your child guess what he wants.
 
 **Milo:** Je voudrais du fromage.
 

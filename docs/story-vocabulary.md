@@ -45,8 +45,8 @@ The games teach *J’ai…*, *Je voudrais…*, *Tu voudrais quoi ?*, milk and ch
 | Story only | Line |
 |---|---|
 | *c’est l’heure du…* | *C’est l’heure du goûter.* |
-| *maintenant* | *Maintenant, j’ai une pomme.*, *Maintenant, j’ai soif.* |
-| *et toi* | *Et toi, tu voudrais quoi ?* |
+| *maintenant* | *Maintenant, j’ai une pomme.*, *Maintenant, j’ai soif.*, *Maintenant, que manger ?* |
+| *que manger ?* | *Maintenant, que manger ?* |
 | *sur la tête* | *J’ai du fromage sur la tête !* (garden chapter 2 now teaches *ma tête*) |
 | *drôle*, *un chapeau* | *Quel drôle de chapeau !* |
 

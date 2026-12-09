@@ -26,7 +26,7 @@ const labels: Record<SnackScene, string> = {
   want: 'Milo pense à une pomme et la demande',
   apple: 'Milo reçoit une pomme et croque dedans',
   thirsty: 'Milo pose sa pomme, trouve son verre vide et voudrait de l’eau',
-  thanks: 'On remplit le verre de Milo ; il boit, dit merci et te demande ce que tu voudrais',
+  thanks: 'On remplit le verre de Milo ; il boit, dit merci et se demande quoi manger',
   cheese: 'Milo voudrait du fromage ; il en a un morceau sur la tête, sans le savoir',
   hat: 'Milo trouve le fromage sur sa tête et le soulève comme un chapeau',
   bye: 'Milo prend le fromage, le croque et dit au revoir',
@@ -39,7 +39,7 @@ export const snackLeads: Record<SnackScene, number> = {
   want: 500,
   apple: 1000,
   thirsty: 1000,
-  thanks: 1500,
+  thanks: 2200,
   cheese: 700,
   hat: 700,
   bye: 900,
@@ -62,8 +62,9 @@ const speech: Record<SnackScene, Speech> = {
     [2.18, 3.07],
   ],
   thanks: [
-    [0.99, 1.39],
-    [2.17, 3.56],
+    [0.28, 0.72],
+    [1.46, 2.06],
+    [2.34, 2.84],
   ],
   cheese: [[0.28, 1.5]],
   hat: [
@@ -168,15 +169,17 @@ const foodAtMouth: MiloPose = { armRX: 246, armRY: 184, armRB: -12 };
 const glassOut: MiloPose = { armRX: 280, armRY: 206, armRB: 8, palmR: 0 };
 const glassAtMouth: MiloPose = { armRX: 234, armRY: 137, armRB: -22 };
 const glassDown: MiloPose = { armRX: 262, armRY: 222, armRB: -16 };
-const askYou: MiloPose = {
-  armRX: 274,
-  armRY: 236,
-  armRB: 10,
-  palmR: 1,
-  headRot: 6,
-  lookX: 0,
-  lookY: 0.1,
-  brows: 0.25,
+// « Que manger ? »: a paw at his chin, looking up, wondering.
+const wondering: MiloPose = {
+  armRX: 196,
+  armRY: 188,
+  armRB: -30,
+  palmR: 0,
+  frontR: 1,
+  headRot: -6,
+  lookX: -0.3,
+  lookY: -0.6,
+  brows: 0.45,
 };
 const armsDown: MiloPose = {
   armLX: miloRest.armLX,
@@ -231,7 +234,7 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
       milo: { ...glassOut, brows: 0.3, headRot: 6, mouth: MOUTH.smile },
       props: { ...appleDown, glassHeld: 1, glassTurn: 8, bubble: 1, thought: 1 },
     },
-    cheese: { milo: askYou, props: { ...appleDown, ...onTable, full: 0.45 } },
+    cheese: { milo: wondering, props: { ...appleDown, ...onTable, full: 0.45 } },
     hat: {
       milo: asking,
       props: { ...appleDown, ...onTable, full: 0.45, bubble: 1, thought: 2 },
@@ -444,7 +447,7 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
       },
     ],
     // Water is poured into his glass; he drinks, « ah ! ». « Merci ! » He puts it down.
-    // « Et toi, tu voudrais quoi ? », his paw held out to her.
+    // « Maintenant, que manger ? », a paw at his chin, wondering.
     thanks: [
       (tl, lead) => {
         this.say(tl, lead, speech.thanks);
@@ -472,7 +475,7 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
         this.P(tl, { glassTurn: -8 }, { duration: 0.38, ease: 'power2.inOut' }, 2.08);
         this.M(tl, { mouth: MOUTH.laugh, eyes: EYES.happy, headRot: -3 }, { duration: 0.2 }, 2.3);
         // « Merci ! »: a small bow.
-        const merci = lead + 0.99;
+        const merci = lead + speech.thanks[0][0];
         this.M(
           tl,
           { mouth: MOUTH.smile, headY: 5, headRot: 0 },
@@ -497,12 +500,12 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
           merci + 0.55,
         );
         tl.set(this.p, { glassHeld: 0 }, merci + 1.0);
-        // « Et toi, tu voudrais quoi ? »
-        const toi = lead + 2.17;
-        this.M(tl, { armRX: 240, armRY: 262, rot: 0 }, { duration: 0.14, ease: 'power2.in' }, toi - 0.2);
-        this.M(tl, askYou, { duration: 0.42, ease: 'power2.out' }, toi - 0.06);
-        this.M(tl, { headRot: 2 }, { duration: 0.5, ease: 'sine.inOut' }, toi + 0.8);
-        this.M(tl, { headRot: 6 }, { duration: 0.6, ease: 'sine.inOut' }, toi + 1.35);
+        // « Maintenant, que manger ? »: he stands straight, a paw to his chin, and wonders.
+        const what = lead + speech.thanks[1][0];
+        this.M(tl, { rot: 0 }, { duration: 0.3, ease: 'power2.inOut' }, what - 0.25);
+        this.M(tl, wondering, { duration: 0.45, ease: 'power2.inOut' }, what - 0.15);
+        this.M(tl, { headRot: -2, lookX: 0.3 }, { duration: 0.5, ease: 'sine.inOut' }, what + 0.7);
+        this.M(tl, { headRot: -6, lookX: -0.3 }, { duration: 0.6, ease: 'sine.inOut' }, what + 1.3);
       },
     ],
     // He thinks of cheese, with the cheese on his head all the while: « Je voudrais du
@@ -512,7 +515,7 @@ class SnackStage extends PuppetStage<SnackScene, Props> {
         this.say(tl, lead, speech.cheese);
         this.M(
           tl,
-          { armRX: miloRest.armRX, armRY: miloRest.armRY, armRB: miloRest.armRB, palmR: 0 },
+          { armRX: miloRest.armRX, armRY: miloRest.armRY, armRB: miloRest.armRB, palmR: 0, frontR: 0 },
           { duration: 0.4 },
           0.1,
         );
