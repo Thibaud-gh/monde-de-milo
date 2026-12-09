@@ -32,17 +32,17 @@ export function paceOf(id: GestureId): Pace {
   return kind === 'move' ? (gestureById(id)!.verb as Pace) : kind;
 }
 
-// The game's times, in seconds. The lines are not recorded yet: `line` is how long each is
-// taken to last, and the picture waits at least that long (and for the clip to end, once
-// there is one). Set them to the clips' lengths once they are recorded.
+// The game's times, in seconds. `line` is the shortest time each line is given, near its
+// recorded clips' lengths (Milo's and the mouse's « Je… » 0.9–1.8 s, « Jacques n’a pas
+// dit ! » 1.3–1.4 s, « Oups ! » 0.6–0.8 s); the picture also waits for the clip to end.
 export const jacquesTimes = {
   line: {
     // « Je touche mon nez ! », « Je lève les bras ! », « Je saute ! »…
-    me: 1.6,
+    me: 1.2,
     // « Jacques n’a pas dit ! »
-    caught: 1.6,
+    caught: 1.3,
     // « Oups ! »
-    oops: 0.8,
+    oops: 0.6,
   },
   // From the start of a gesture to the « Je… » line: once the paw is on the part, the arm
   // up, or the jump or the dance under way.

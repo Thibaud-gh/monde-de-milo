@@ -33,28 +33,28 @@ const hic = () => mouse('Hic !', 'mouse-hiccup-hic');
 // Where the voice starts in each clip (`at`), how long it speaks (`length`), and, for a
 // clip of two sentences, where the second starts (`then`), in seconds. The picture moves
 // on these times: the hiccup's jolt on the « Hic ! », a gesture on its verb.
-// ESTIMATES until the clips are recorded: measure them on the clips and correct them here
-// (the mouths follow a recorded clip's own length, from the catalog).
+// Measured on the recorded clips (silence at -35/-40 dB); the mouths follow each clip's
+// own length, from the catalog.
 export const hiccupVoice: Record<string, { at: number; length: number; then?: number }> = {
-  'narrator-hiccup-arrives': { at: 0.25, length: 2.3 },
-  'mouse-hiccup-hic': { at: 0.2, length: 0.35 },
-  'narrator-hiccup-has': { at: 0.25, length: 2.1, then: 0.95 },
-  'touch-order-raise-arms': { at: 0.25, length: 1.0 },
-  'mouse-touch-me-raise-arms': { at: 0.25, length: 1.2 },
-  'touch-order-touch-nose': { at: 0.25, length: 1.0 },
-  'mouse-touch-me-touch-nose': { at: 0.25, length: 1.3 },
-  'touch-order-lower-head': { at: 0.25, length: 1.0 },
-  'mouse-touch-me-lower-head': { at: 0.25, length: 1.3 },
-  'mouse-hiccup-your-turn': { at: 0.25, length: 2.4, then: 1.45 },
-  'touch-me-touch-foot': { at: 0.25, length: 1.3 },
-  'mouse-touch-order-raise-arms': { at: 0.25, length: 1.0 },
-  'touch-me-raise-arms': { at: 0.25, length: 1.2 },
+  'narrator-hiccup-arrives': { at: 0.09, length: 2.4 },
+  'mouse-hiccup-hic': { at: 0.26, length: 0.25 },
+  'narrator-hiccup-has': { at: 0.18, length: 2.05, then: 0.87 },
+  'touch-order-raise-arms': { at: 0.26, length: 0.7 },
+  'mouse-touch-me-raise-arms': { at: 0.09, length: 0.9 },
+  'touch-order-touch-nose': { at: 0.27, length: 0.62 },
+  'mouse-touch-me-touch-nose': { at: 0.21, length: 1.13 },
+  'touch-order-lower-head': { at: 0.29, length: 0.81 },
+  'mouse-touch-me-lower-head': { at: 0.09, length: 0.98 },
+  'mouse-hiccup-your-turn': { at: 0.2, length: 2.0, then: 1.34 },
+  'touch-me-touch-foot': { at: 0.28, length: 0.88 },
+  'mouse-touch-order-raise-arms': { at: 0.08, length: 0.67 },
+  'touch-me-raise-arms': { at: 0.28, length: 0.81 },
   // Recorded (« Sur mon nez ! »): « Oh ! » at 0.22, « Milo tombe. » from 1.65.
   'narrator-milo-falls': { at: 0.22, length: 2.2, then: 1.65 },
-  'mouse-hiccup-laugh': { at: 0.2, length: 1.4 },
-  'hiccup-listen': { at: 0.25, length: 0.6 },
-  'mouse-hiccup-gone': { at: 0.25, length: 1.6 },
-  'mouse-hiccup-thanks': { at: 0.25, length: 1.1 },
+  'mouse-hiccup-laugh': { at: 0.29, length: 0.95 },
+  'hiccup-listen': { at: 0.62, length: 0.32 },
+  'mouse-hiccup-gone': { at: 0.24, length: 1.1 },
+  'mouse-hiccup-thanks': { at: 0.45, length: 0.75 },
 };
 // How long a mouth moves for a line: the recorded clip's length once there is one.
 export function talkTime(clip: string) {
