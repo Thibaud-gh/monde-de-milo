@@ -9,8 +9,9 @@ export type CardTurn<Item> = {
   who: Mover;
   target: Item;
   choices: Item[];
-  // The line is Milo's order to the one the cards show (garden chapter 3: « Touche ton
-  // nez ! » to the mouse), rather than what the one shown says of themselves.
+  // The line is the other one's order to the one the cards show (garden chapter 3: Milo
+  // tells the mouse « Touche ton nez ! », or she tells him), rather than what the one shown
+  // says of themselves.
   order?: boolean;
 };
 export type CardLevel<Item> = {
@@ -50,6 +51,7 @@ export function makeCardTurns<Item>(level: CardLevel<Item>, random = Math.random
 }
 
 // Milo and the mouse take turns to show a list of things, as a level's examples.
-export function takeTurns<Item>(list: Item[]): { who: Mover; item: Item }[] {
-  return list.map((item, i) => ({ who: i % 2 === 0 ? 'milo' : 'mouse', item }));
+export function takeTurns<Item>(list: Item[], first: Mover = 'milo'): { who: Mover; item: Item }[] {
+  const second: Mover = first === 'milo' ? 'mouse' : 'milo';
+  return list.map((item, i) => ({ who: i % 2 === 0 ? first : second, item }));
 }

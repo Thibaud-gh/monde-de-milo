@@ -127,7 +127,7 @@ export const chapters: ChapterContent[] = [
     welcome: 'Deux jeux',
     listening: {
       title: 'Écoute bien !',
-      description: 'Écoute Milo et la souris : touche ton nez, lève les bras…',
+      description: 'Milo et la souris se donnent des ordres : touche ton nez, lève les bras, tire la langue…',
       stageTitles: touchTitles,
     },
     speaking: {

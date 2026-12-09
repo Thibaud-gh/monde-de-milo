@@ -32,6 +32,11 @@ const written: Record<string, string> = {
   ...hiccupLines.milo,
   ...hiccupLines.mouse,
 };
+// Lines a module writes itself (garden chapter 3's, built from its words), shown until
+// they are in a corpus: a corpus's text wins.
+export function addWritten(lines: Record<string, string>) {
+  for (const [id, text] of Object.entries(lines)) if (!(id in written)) written[id] = text;
+}
 const genericAlternatives: Record<string, string> = {
   bonjour: 'bonjour-generic',
   'story-1': 'story-1-generic',

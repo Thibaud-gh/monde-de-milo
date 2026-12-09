@@ -25,7 +25,16 @@ import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/l
 import { allParts, type Part } from '../content/body';
 import { answer } from '../content/ladybirdGame';
 import { currentPart, isLadybirdState, ladybirdRounds, type LadybirdState } from '../lib/liveLadybird';
-import { gestureById, gestures, gestureId, jacquesLine, orderLine, type GestureId } from '../content/touch';
+import {
+  gestureById,
+  gestures,
+  gestureId,
+  jacquesLine,
+  kindOf,
+  orderLine,
+  type GestureId,
+  type GestureKind,
+} from '../content/touch';
 import { isJacquesState, type JacquesState } from '../lib/liveJacques';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
@@ -47,7 +56,15 @@ type Heard = {
 type OnAction = (action: CafeAction, heard?: Heard) => void;
 
 // A sentence she may say: the parent taps it when she says it.
-type Line = { key: string; heard: Heard; text: ReactNode; picture?: ReactNode; accepted?: boolean };
+// `group`: a heading shown before the first line of each group (« Jacques a dit »'s orders).
+type Line = {
+  key: string;
+  heard: Heard;
+  text: ReactNode;
+  picture?: ReactNode;
+  accepted?: boolean;
+  group?: string;
+};
 
 // One speaking turn, the same in every game: what she is asked, the sentences she may
 // answer with, each a button the parent taps once she has said it (alone or after a
@@ -103,7 +120,14 @@ function SpeakingTurn({
         role="group"
         aria-label={picking ? 'Choose the sentence to play' : 'What she said'}
       >
-        {lines.map(line => (
+        {lines.flatMap((line, i) => [
+          ...(line.group && line.group !== lines[i - 1]?.group
+            ? [
+                <p key={`group-${line.group}`} className="cafe-parent-group">
+                  {line.group}
+                </p>,
+              ]
+            : []),
           <button
             key={line.key}
             className={line.accepted ? 'accepted' : undefined}
@@ -117,8 +141,8 @@ function SpeakingTurn({
             {line.picture}
             <span>{line.text}</span>
             {line.accepted && <Icon name="check" size={16} />}
-          </button>
-        ))}
+          </button>,
+        ])}
       </div>
       {note && <p className="cafe-parent-note">{note}</p>}
       <div className="cafe-parent-actions" role="group" aria-label="Hints from the narrator">
@@ -415,6 +439,12 @@ function LadybirdControls({
 // Garden chapter 3: she is Jacques and gives Milo and the mouse an order. The parent taps
 // the order she said; a switch above says whether she said « Jacques a dit » first. It is on
 // by default, and comes back on after each order.
+const orderGroups: Record<GestureKind, string> = {
+  touch: 'Touch',
+  lift: 'Up and down',
+  face: 'The face',
+  move: 'Moves',
+};
 function JacquesControls({
   game,
   onAction,
@@ -480,6 +510,7 @@ function JacquesControls({
         const order = orderLine(gesture);
         return {
           key: id,
+          group: orderGroups[kindOf(id)],
           heard: { gesture: id, jacques },
           text: jacques ? (
             <>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { narrationFor } from '../content/narration';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import { Icon } from './Icon';
@@ -6,7 +6,9 @@ import { Icon } from './Icon';
 // A level's new things, one card at a time, before she plays it: the picture appears,
 // the line is said, she can hear it again, then goes on to the next card. The garden's
 // and the café's listening games both open their levels with it.
-export type ExampleCard = { key: string; clip: string; picture: ReactNode };
+// `reply`, when there is one, is said after `clip` (an order, then the one told saying what
+// they do).
+export type ExampleCard = { key: string; clip: string; reply?: string; picture: ReactNode };
 
 export function ExampleCards({
   title,
@@ -27,13 +29,28 @@ export function ExampleCards({
   const [heard, setHeard] = useState(false);
   const [player] = useState(() => new Audio());
   const card = cards[index];
-  useHeldAudio(cards.map(each => narrationFor(each.clip).audio));
+  useHeldAudio(
+    cards.flatMap(each => [each.clip, ...(each.reply ? [each.reply] : [])]).map(id => narrationFor(id).audio),
+  );
   const last = index === cards.length - 1;
 
+  const pause = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   function play() {
-    const { audio, text } = narrationFor(cards[index].clip);
+    const { clip, reply } = cards[index];
+    const { audio, text } = narrationFor(clip);
     const done = () => setHeard(true);
-    playAudio(audio, text, done, done, undefined, player);
+    let answered = false;
+    const answer = () => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(pause.current);
+      pause.current = setTimeout(() => {
+        const said = narrationFor(reply!);
+        playAudio(said.audio, said.text, done, done, undefined, player);
+      }, 400);
+    };
+    if (reply) playAudio(audio, text, answer, answer, undefined, player);
+    else playAudio(audio, text, done, done, undefined, player);
   }
 
   useEffect(() => {
@@ -42,6 +59,7 @@ export function ExampleCards({
     const wait = setTimeout(play, 500);
     return () => {
       clearTimeout(wait);
+      clearTimeout(pause.current);
       stopAudio();
     };
     // Each card plays its own line once it appears.
@@ -68,6 +86,11 @@ export function ExampleCards({
         <p className="garden-example-says" lang="fr">
           {narrationFor(card.clip).text}
         </p>
+        {card.reply && (
+          <p className="garden-example-says garden-example-reply" lang="fr">
+            {narrationFor(card.reply).text}
+          </p>
+        )}
       </div>
       <div className="garden-example-actions">
         <button className="secondary" onClick={play}>

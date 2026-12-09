@@ -4718,6 +4718,13 @@ tbody tr:last-child td {
   font-size: 12px;
   color: #6c5b4f;
 }
+.cafe-parent-group {
+  grid-column: 1 / -1;
+  margin: 6px 0 -2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6c5b4f;
+}
 .cafe-parent-lines.single {
   grid-template-columns: minmax(0, 320px);
 }
@@ -5630,11 +5637,24 @@ tbody tr:last-child td {
     cursive;
   text-align: center;
 }
+.jacques-play {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px;
+}
 .jacques-stage {
   position: relative;
-  width: min(calc(100% - 32px), calc((100dvh - 300px) * 720 / 530), 900px);
+  flex: 0 1 auto;
+  width: min(
+    calc(100vw - 2 * (3 * clamp(42px, 5vw, 56px) + 2 * 5px) - 60px),
+    calc((100dvh - 240px) * 720 / 530),
+    900px
+  );
   aspect-ratio: 720 / 530;
-  margin: 4px auto 0;
 }
 .jacques-scene {
   display: block;
@@ -5676,14 +5696,16 @@ tbody tr:last-child td {
   margin: 0;
 }
 .jacques-reminder {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, auto);
+  gap: 5px;
 }
 .jacques-reminder button {
   display: grid;
   place-items: center;
-  width: clamp(44px, 5.4vw, 58px);
-  height: clamp(44px, 5.4vw, 58px);
+  width: clamp(42px, 5vw, 56px);
+  height: clamp(42px, 5vw, 56px);
   padding: 4px;
   border: 2px solid #9db2c1;
   border-radius: 14px;
@@ -5722,4 +5744,36 @@ tbody tr:last-child td {
 .jacques-switch button.chosen.forgot {
   border-color: #c9583f;
   background: #fbe0d6;
+}
+
+/* Garden chapter 3: an example is an order and its answer; a found card gives way to the
+   one told doing it, big. */
+.garden-example:has(.garden-example-reply) > .garden-figure {
+  height: min(38dvh, 340px);
+}
+.garden-example-reply {
+  border: 3px dashed #c9d8bf;
+  font-size: clamp(24px, 3.4vw, 34px);
+}
+.garden-payoff {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+}
+.garden-payoff > svg {
+  width: auto;
+  height: min(58dvh, 500px);
+  animation: garden-payoff-in 0.3s ease-out;
+}
+@keyframes garden-payoff-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-payoff > svg {
+    animation: none;
+  }
 }

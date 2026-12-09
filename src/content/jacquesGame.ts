@@ -1,4 +1,13 @@
-import { gestureById, gestures, touchClips, verbs, type BodyWord, type GestureId, type Verb } from './touch';
+import {
+  gestureById,
+  gestures,
+  kindOf,
+  touchClips,
+  verbs,
+  type BodyWord,
+  type GestureId,
+  type Verb,
+} from './touch';
 import type { Mover } from './garden';
 
 // Garden chapter 3's speaking game, « Jacques a dit ». She is Jacques: she gives Milo and
@@ -17,10 +26,10 @@ export const caughtClip = (who: Mover) => (who === 'milo' ? touchClips.miloCaugh
 export const oopsClip = (who: Mover) => (who === 'milo' ? touchClips.miloOops : touchClips.mouseOops);
 
 // The kinds of gesture, which take different times.
-export type Pace = 'touch' | 'lift' | 'jump' | 'dance' | 'turn';
+export type Pace = 'touch' | 'lift' | 'face' | 'jump' | 'dance' | 'turn' | 'run' | 'sleep' | 'walk';
 export function paceOf(id: GestureId): Pace {
-  const { verb } = gestureById(id)!;
-  return verb === 'raise' || verb === 'lower' ? 'lift' : verb;
+  const kind = kindOf(id);
+  return kind === 'move' ? (gestureById(id)!.verb as Pace) : kind;
 }
 
 // The game's times, in seconds. The lines are not recorded yet: `line` is how long each is
@@ -37,12 +46,42 @@ export const jacquesTimes = {
   },
   // From the start of a gesture to the « Je… » line: once the paw is on the part, the arm
   // up, or the jump or the dance under way.
-  lead: { touch: 0.6, lift: 0.55, jump: 0.5, dance: 0.5, turn: 0.3 } satisfies Record<Pace, number>,
+  lead: {
+    touch: 0.6,
+    lift: 0.55,
+    face: 0.5,
+    jump: 0.5,
+    dance: 0.5,
+    turn: 0.3,
+    run: 0.5,
+    sleep: 0.7,
+    walk: 0.5,
+  } satisfies Record<Pace, number>,
   // How long a gesture plays, from its start, before they stand again: the jump is three
   // hops, the dance one phrase.
-  gesture: { touch: 2.4, lift: 1.9, jump: 4.0, dance: 3.5, turn: 1.8 } satisfies Record<Pace, number>,
+  gesture: {
+    touch: 2.4,
+    lift: 1.9,
+    face: 2.2,
+    jump: 4.0,
+    dance: 3.5,
+    turn: 1.8,
+    run: 3.0,
+    sleep: 3.4,
+    walk: 3.2,
+  } satisfies Record<Pace, number>,
   // Without « Jacques a dit »: how long the one who moves goes on before being caught.
-  slip: { touch: 1.5, lift: 1.3, jump: 2.7, dance: 2.4, turn: 1.6 } satisfies Record<Pace, number>,
+  slip: {
+    touch: 1.5,
+    lift: 1.3,
+    face: 1.4,
+    jump: 2.7,
+    dance: 2.4,
+    turn: 1.6,
+    run: 2.0,
+    sleep: 2.2,
+    walk: 2.0,
+  } satisfies Record<Pace, number>,
   // Before the first order: they wave, then the narrator says « À toi de parler ! ».
   hello: 1.4,
   // Between « Jacques n’a pas dit ! » and « Oups ! », hiding; and the shrug after it.
@@ -72,5 +111,5 @@ export function jacquesGameClips() {
 // The words of the reminder on her screen, in the order they are shown.
 export const reminderWords: { verbs: Verb[]; parts: BodyWord[] } = {
   verbs: Object.keys(verbs) as Verb[],
-  parts: ['head', 'nose', 'belly', 'foot', 'arms', 'hand'],
+  parts: ['head', 'nose', 'belly', 'foot', 'arms', 'hand', 'eyes', 'mouth', 'tongue'],
 };

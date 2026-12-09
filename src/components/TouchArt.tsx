@@ -1,10 +1,10 @@
 import gsap from 'gsap';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Mover } from '../content/garden';
 import { gestureById, type BodyWord, type GestureId, type Verb } from '../content/touch';
 import { PuppetMarks, PuppetShadow } from './GardenArt';
 import { MiloFigure, MouseFigure, type MiloAct, type MouseAct } from './rig/Figures';
-import { touchCardActs } from './rig/touchActs';
+import { miloStageAct, mouseStageAct, touchCardActs, type Raised } from './rig/touchActs';
 
 // Garden chapter 3's pictures: Milo and the mouse doing the chapter's gestures, played by
 // the puppets with the acts of rig/touchActs.ts. `TouchMilo` and `TouchMouse` are the two
@@ -50,6 +50,25 @@ function Arrow() {
   );
 }
 
+// The « Zzz » of a sleeper, above the head (touchActs.ts makes it rise).
+function Snore({ x, y, size }: { x: number; y: number; size: number }) {
+  return (
+    <g data-x="zzz" opacity="0" transform={`translate(${x} ${y}) scale(${size})`}>
+      {[0, 1, 2].map(i => (
+        <path
+          key={i}
+          d={`M${i * 12} ${-i * 14}h${10 + i * 3}l-${10 + i * 3} ${12 + i * 3}h${10 + i * 3}`}
+          fill="none"
+          stroke="#365878"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>
+  );
+}
+
 type Box = { x?: number; y?: number; width?: number; height?: number };
 type FigureOptions = {
   still?: boolean;
@@ -66,6 +85,7 @@ export function TouchMilo({ act, arrow = false, children, ...props }: FigureOpti
       <g data-x="hook" />
       <g data-x="garden-box" />
       <MiloBackBare />
+      <Snore x={238} y={40} size={1.3} />
       {arrow && <Arrow />}
       {children}
     </MiloFigure>
@@ -112,6 +132,7 @@ export function TouchMouse({ act, arrow = false, children, ...props }: FigureOpt
         <circle data-at="armF" r="5" />
         <circle data-at="armN" r="5.5" />
       </g>
+      <Snore x={98} y={14} size={0.6} />
       {arrow && <Arrow />}
       {children}
     </MouseFigure>
@@ -195,6 +216,41 @@ export function GestureFigure({
   );
 }
 
+// Once she has found the card: the one who was told does it, big, in place of the cards,
+// from standing (or, for a « Baisse… », with the part up first), and holds it while saying
+// what they do. They are not still cards: their mouth moves with their voice.
+export function GesturePayoff({ who, gesture }: { who: Mover; gesture: GestureId }) {
+  const [doing, setDoing] = useState(false);
+  useEffect(() => {
+    const wait = setTimeout(() => setDoing(true), 250);
+    return () => clearTimeout(wait);
+  }, []);
+  const found = gestureById(gesture)!;
+  const raised: Raised = found.verb === 'lower' ? [found.part] : [];
+  const act = doing ? { kind: 'do' as const, gesture, raised } : { kind: 'stand' as const, raised };
+  return (
+    <svg
+      className={`garden-figure garden-figure-${who} touch-figure touch-payoff`}
+      viewBox={who === 'mouse' ? '10 116 300 284' : '0 0 320 400'}
+      aria-hidden="true"
+    >
+      <ellipse
+        cx="160"
+        cy="386"
+        rx={who === 'milo' ? 112 : 70}
+        ry={who === 'milo' ? 13 : 9}
+        fill="#65885C"
+        opacity=".3"
+      />
+      {who === 'milo' ? (
+        <TouchMilo act={miloStageAct(act)} {...cardBoxes.milo} />
+      ) : (
+        <TouchMouse act={mouseStageAct(act)} {...cardBoxes.mouse} />
+      )}
+    </svg>
+  );
+}
+
 // The little pictures of the reminder in the live game: each verb and each part of the
 // body, drawn simply, in a 64 × 64 box.
 const stroke = { fill: 'none', stroke: '#47362F', strokeWidth: 4, strokeLinecap: 'round' as const };
@@ -248,11 +304,64 @@ export const verbPictures: Record<Verb, ReactNode> = {
       <path d="M26 44V14l26-6v30" fill="none" stroke="#365878" strokeWidth="4" strokeLinejoin="round" />
     </g>
   ),
+  // Two lids opening, arrows out; then two lids closed, arrows in.
+  open: (
+    <>
+      <path d="M10 26q22-14 44 0M10 40q22 14 44 0" {...stroke} strokeWidth="5" />
+      <path d="M32 16V4m-6 6 6-6 6 6M32 50v10m-6-6 6 6 6-6" {...stroke} stroke="#C98A1C" strokeWidth="4" />
+    </>
+  ),
+  close: (
+    <>
+      <path d="M10 32q22 10 44 0" {...stroke} strokeWidth="5" />
+      <path d="M32 4v14m-6-6 6 6 6-6M32 60V46m-6 6 6-6 6 6" {...stroke} stroke="#C98A1C" strokeWidth="4" />
+    </>
+  ),
+  // The tongue, pulled out of the mouth: an arrow.
+  pull: (
+    <>
+      <path d="M8 24q14 8 28 0" {...stroke} strokeWidth="5" />
+      <path d="M12 27q10 5 20 0 2 20-10 20t-10-20Z" fill="#E0757A" />
+      <path d="M40 40h16m-6-6 6 6-6 6" {...stroke} stroke="#C98A1C" strokeWidth="4" strokeLinejoin="round" />
+    </>
+  ),
   // A round arrow.
   turn: (
     <>
       <path d="M50 32a18 18 0 1 1-6-13" {...stroke} stroke="#365878" strokeWidth="6" />
       <path d="M46 8l0 14-14 0" {...stroke} stroke="#365878" strokeWidth="6" strokeLinejoin="round" />
+    </>
+  ),
+  // Leaning forward, legs wide apart, with speed lines.
+  run: (
+    <>
+      <circle cx="40" cy="12" r="7" fill={fur} />
+      <path
+        d="M37 20 30 36M30 36l12 6-2 14M30 36l-12 4-6 12M34 26l10 6M34 26l-12-2"
+        {...stroke}
+        stroke={fur}
+        strokeWidth="6"
+      />
+      <path d="M2 22h10M4 32h8M2 42h8" {...stroke} stroke="#9DB2C1" />
+    </>
+  ),
+  // Upright, one small step.
+  walk: (
+    <>
+      <circle cx="32" cy="10" r="7" fill={fur} />
+      <path
+        d="M32 18v20M32 38l-7 18M32 38l7 18M32 24l-8 10M32 24l8 10"
+        {...stroke}
+        stroke={fur}
+        strokeWidth="6"
+      />
+    </>
+  ),
+  // A moon and a « z ».
+  sleep: (
+    <>
+      <path d="M38 8a22 22 0 1 0 18 34A18 18 0 0 1 38 8Z" fill="#F2D27A" />
+      <path d="M8 10h10L8 22h10" {...stroke} stroke="#365878" strokeWidth="3.5" strokeLinejoin="round" />
     </>
   ),
 };
@@ -294,6 +403,27 @@ export const partPictures: Record<BodyWord, ReactNode> = {
       <circle cx="20" cy="24" r="4" fill="#E8C7A0" />
       <circle cx="32" cy="20" r="4" fill="#E8C7A0" />
       <circle cx="44" cy="24" r="4" fill="#E8C7A0" />
+    </>
+  ),
+  eyes: (
+    <>
+      <ellipse cx="18" cy="32" rx="12" ry="14" fill="#fff" stroke="#47362F" strokeWidth="2" />
+      <ellipse cx="46" cy="32" rx="12" ry="14" fill="#fff" stroke="#47362F" strokeWidth="2" />
+      <circle cx="19" cy="34" r="6" fill="#47362F" />
+      <circle cx="45" cy="34" r="6" fill="#47362F" />
+    </>
+  ),
+  mouth: (
+    <>
+      <path d="M8 24q24 10 48 0-4 28-24 28T8 24Z" fill="#47362F" />
+      <path d="M20 44q12-8 24 0-5 8-12 8t-12-8Z" fill="#D9736A" />
+    </>
+  ),
+  tongue: (
+    <>
+      <path d="M10 16q22 8 44 0" {...stroke} strokeWidth="5" />
+      <path d="M18 20q14 5 28 0 3 34-14 34T18 20Z" fill="#E0757A" />
+      <path d="M32 26v16" {...stroke} stroke="#B9525A" strokeWidth="3" />
     </>
   ),
 };
