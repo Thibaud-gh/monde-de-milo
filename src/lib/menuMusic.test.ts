@@ -28,6 +28,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
   };
   vi.stubGlobal('document', page);
+  vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
   vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem: vi.fn() });
   vi.stubGlobal(
     'Audio',
@@ -35,6 +36,8 @@ beforeEach(() => {
       paused = true;
       loop = false;
       preload = '';
+      currentTime = 0;
+      addEventListener = vi.fn();
       src: string;
       play = vi.fn(async () => {
         this.paused = false;
@@ -135,9 +138,14 @@ describe('quiet menu music', () => {
     handlers.visibilitychange();
     vi.advanceTimersByTime(300);
     expect(media[0].paused).toBe(true);
+    // Back: a new player and a new context take over, the old ones are let go.
     page.hidden = false;
     handlers.visibilitychange();
-    expect(media[0].paused).toBe(false);
+    expect(media).toHaveLength(2);
+    expect(media[0].paused).toBe(true);
+    expect(contexts[0].state).toBe('closed');
+    expect(media[1].loop).toBe(true);
+    expect(media[1].paused).toBe(false);
     dispose();
   });
 });
