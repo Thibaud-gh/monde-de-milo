@@ -11,15 +11,16 @@ These are the best candidates for a game: she has met them in more than one stor
 | Word | Where | Notes |
 |---|---|---|
 | *sur* | *Sur la table ?* (café 1), *sur la tête* (café 2), *Je monte sur Milo !* (garden 1), *Sur mon nez !* (garden 2) | Four stories, and the whole of garden 2's: ready for a game. Garden chapter 3 (*touche ton nez*) could place things *sur la tête*. |
-| *dans* | *dans le panier* (café 1), *Dans le jardin* (gardens 1 and 2) | |
+| *dans* | *dans le panier* (café 1), *Dans le jardin* (gardens 1, 2 and 3) | |
 | *c’est* | *Non, c’est de l’eau !* (café 1), *C’est l’heure du goûter.* (café 2), *C’est mon fromage !* (café 3) | Three stories. |
 | *partager* | *Je partage.* (café 3), *Je partage.* and *La souris partage la pomme.* (garden 1) | Reused on purpose: the same line in the mouse’s voice, then in the third person. |
 | *mon, ma* | *ma pomme* (café 1), *mon fromage* (café 3) | |
-| *Oh !*, *Ah !* | Cafés 1, 2 and 3, gardens 1 and 2 | Exclamations; nothing to teach. |
-| *arrive* | *Milo arrive.* (garden 1), *Une coccinelle arrive.*, *La souris arrive.* (garden 2) | The narrator's word for someone coming in; it could join the moves. |
-| *a* (from *J’ai*) | *La souris a la pomme !* (garden 1), *La souris a la coccinelle !* (garden 2) | The same sentence, reused on purpose. |
+| *Oh !*, *Ah !* | Cafés 1, 2 and 3, gardens 1, 2 and 3 | Exclamations; nothing to teach. |
+| *arrive* | *Milo arrive.* (garden 1), *Une coccinelle arrive.*, *La souris arrive.* (garden 2), *la souris arrive* (garden 3) | The narrator's word for someone coming in; it could join the moves. |
+| *a* (from *J’ai*) | *La souris a la pomme !* (garden 1), *La souris a la coccinelle !* (garden 2), *La souris a le hoquet.* (garden 3) | The same sentence, reused on purpose. |
 | *non* (alone) | *Sur la table ? Non, c’est de l’eau !* (café 1), *Mon pied ? Non.* (garden 2) | The same pattern of looking and not finding. The games only teach *Non, merci*. |
 | *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2) | |
+| *Ha ha ha !* | *Ha ha ha ! Sur mon ventre !* (garden 2), *Ha ha ha !* (garden 3) | A sound; nothing to teach. |
 
 ## By story
 
@@ -94,3 +95,17 @@ The game teaches five parts of the body as *ma tête, ma main, mon pied, mon nez
 
 From the games and heard again here: *Milo dort.* and *Je dors.*, *Milo tombe.* (garden chapter 1), *Montre-moi…* (café chapter 1) and *Merci !*
 
+### Garden 3 · « Hic ! »
+
+The games teach thirteen gestures as orders and as what one does: *touche ta tête, ton nez, ton ventre, ton pied*; *lève* and *baisse les bras, la tête, la main*; *saute, danse, tourne*; *Je touche mon nez !*, *Je lève les bras !*.
+
+| Story only | Line |
+|---|---|
+| *le hoquet* | *Oh ! La souris a le hoquet.*, *Je n’ai plus le hoquet !* (the picture carries it: each hiccup is a jolt and a « hic ! » bubble) |
+| *Hic !* | the mouse's hiccup, four times; Milo's *Hic ?* as he listens for the next one (a sound; nothing to teach) |
+| *à toi* | *À toi, Milo ! Touche ton pied !* (the café's speaking game is called *À toi de servir !*, and the narrator says *À toi de parler !*: heard, never taught) |
+| *plus* (in *je n’ai plus…*) | *Je n’ai plus le hoquet !* (« no more »: the first negative with *ne… plus*; only the picture, the hiccups gone, carries it) |
+| *Ha ha ha !* | her laugh, as Milo's in garden 2 |
+| *dans le jardin*, *arrive*, *a* | *Dans le jardin, la souris arrive.*, *La souris a le hoquet.* (all three from gardens 1 and 2) |
+
+From the games and heard again here: Milo's orders *Lève les bras !*, *Touche ton nez !*, *Baisse la tête !* and the mouse's *Je lève les bras !*, *Je touche mon nez !*, *Je baisse la tête !*; then the other way round, the mouse's *Touche ton pied !* and *Lève les bras !* and Milo's *Je touche mon pied !* and *Je lève les bras !*; *Milo tombe.* (garden chapter 1, and the narrator's line in garden 2) and *Merci, Milo !*

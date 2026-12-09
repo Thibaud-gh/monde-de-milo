@@ -123,8 +123,8 @@ export const chapters: ChapterContent[] = [
     subtitle: 'Jacques a dit…',
     available: true,
     picture: 'bear',
-    summary: '2 jeux',
-    welcome: 'Deux jeux',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
     listening: {
       title: 'Écoute bien !',
       description: 'Milo et la souris se donnent des ordres : touche ton nez, lève les bras, tire la langue…',
@@ -134,8 +134,7 @@ export const chapters: ChapterContent[] = [
       title: 'Jacques a dit',
       description: 'Dis à Milo et à la souris ce qu’ils doivent faire. N’oublie pas « Jacques a dit » !',
     },
-    // Its story, « Hic ! » (the mouse has the hiccups), is still to come: until it is built
-    // the chapter shows its two games alone, as chapter 1 has no speaking game.
+    story: { title: 'Hic !', teaser: 'La souris a le hoquet…' },
   },
   {
     id: 'pique-nique',
