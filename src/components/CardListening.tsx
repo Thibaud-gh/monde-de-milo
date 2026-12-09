@@ -45,10 +45,15 @@ export type CardGame<Item extends string> = {
     activity: ActivityId,
   ) => { trials: CardTurn<Item>[]; completedTurns: number } | undefined;
   // The clips: the line she answers, the line that names an example, and the cheer.
-  // `order`: the turn is Milo's order to the one shown (see CardTurn).
+  // `order`: the turn is the other one's order to the one shown (see CardTurn).
   ask: (who: Mover, item: Item, order?: boolean) => string;
   show: (who: Mover, item: Item) => string;
+  // A second line for an example, said after the first (the one told saying what they do).
+  showReply?: (who: Mover, item: Item) => string;
   cheer: (who: Mover, item: Item, order?: boolean) => string;
+  // Once she has found it, shown in place of the cards while the cheer plays (the one told
+  // doing it); `lead`, in seconds, before the cheer, and `hold` after it.
+  payoff?: { show: (who: Mover, item: Item) => ReactNode; lead: number; hold: number };
   Figure: CardFigure<Item>;
   label: (who: Mover, item: Item) => string;
   // What the journal keeps, under this chapter's own fields.
@@ -193,6 +198,7 @@ export function CardListening<Item extends string>({
     }
     // Found: the cheer. Not this one: « On essaie encore ! », then the line again.
     const voice = narrationFor(correct ? game.cheer(turn.who, turn.target, turn.order) : 'encore');
+    const payoff = correct ? game.payoff : undefined;
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -209,11 +215,15 @@ export function CardListening<Item extends string>({
           blocked.current = false;
           playPrompt();
         },
-        correct ? 1000 : 500,
+        correct ? (payoff ? payoff.hold * 1000 : 1000) : 500,
       );
     };
-    timer.current = setTimeout(finish, 5000);
-    playAudio(voice.audio, voice.text, finish, finish, undefined, player);
+    const cheer = () => {
+      timer.current = setTimeout(finish, 5000);
+      playAudio(voice.audio, voice.text, finish, finish, undefined, player);
+    };
+    if (payoff) timer.current = setTimeout(cheer, payoff.lead * 1000);
+    else cheer();
   }
 
   if (showing) {
@@ -222,7 +232,7 @@ export function CardListening<Item extends string>({
       <CardExamples
         game={game}
         title={review ? game.reviewTitle : game.titles[activity]}
-        items={takeTurns(review ? game.known(activity) : fresh)}
+        items={takeTurns(review ? game.known(activity) : fresh, game.payoff ? 'mouse' : 'milo')}
         doneLabel={review ? 'On reprend !' : 'On joue !'}
         // Leaving the review goes back to the game, not to the chapter.
         onBack={review ? () => setShowing(undefined) : onHome}
@@ -252,8 +262,9 @@ export function CardListening<Item extends string>({
       </main>
     );
 
-  // Who speaks: the one the cards show, or Milo giving them an order.
-  let status = turn.order || turn.who === 'milo' ? 'Écoute Milo !' : 'Écoute la souris !';
+  // Who speaks: the one the cards show, or the other one giving them an order.
+  const speaker = turn.order ? (turn.who === 'milo' ? 'mouse' : 'milo') : turn.who;
+  let status = speaker === 'milo' ? 'Écoute Milo !' : 'Écoute la souris !';
   if (picked) status = picked.correct ? 'Bravo !' : 'On essaie encore !';
   const line = askOf(turn).text;
 
@@ -293,26 +304,30 @@ export function CardListening<Item extends string>({
         </span>
         <span lang="fr">{line}</span>
       </button>
-      <div
-        className={`garden-choices garden-choices-${turn.choices.length}`}
-        role="group"
-        aria-label="Les images"
-      >
-        {turn.choices.map(item => {
-          const chosen = picked?.item === item;
-          return (
-            <button
-              key={item}
-              disabled={!ready || !!picked}
-              aria-label={game.label(turn.who, item)}
-              data-result={chosen ? (picked.correct ? 'correct' : 'wrong') : undefined}
-              onClick={() => choose(item)}
-            >
-              <game.Figure who={turn.who} item={item} close found={chosen && picked.correct} />
-            </button>
-          );
-        })}
-      </div>
+      {picked?.correct && game.payoff ? (
+        <div className="garden-payoff">{game.payoff.show(turn.who, turn.target)}</div>
+      ) : (
+        <div
+          className={`garden-choices garden-choices-${turn.choices.length}`}
+          role="group"
+          aria-label="Les images"
+        >
+          {turn.choices.map(item => {
+            const chosen = picked?.item === item;
+            return (
+              <button
+                key={item}
+                disabled={!ready || !!picked}
+                aria-label={game.label(turn.who, item)}
+                data-result={chosen ? (picked.correct ? 'correct' : 'wrong') : undefined}
+                onClick={() => choose(item)}
+              >
+                <game.Figure who={turn.who} item={item} close found={chosen && picked.correct} />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </main>
   );
 }
@@ -336,6 +351,7 @@ function CardExamples<Item extends string>({
       cards={items.map(({ who, item }) => ({
         key: `${who}-${item}`,
         clip: game.show(who, item),
+        reply: game.showReply?.(who, item),
         picture: (
           <game.Figure who={who} item={item} className="garden-star" label={game.label(who, item)} close />
         ),

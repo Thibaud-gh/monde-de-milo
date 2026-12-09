@@ -11,7 +11,7 @@ import {
 import type { MiloAct, MouseAct } from './Figures';
 import { EYES, MOUTH, miloWhole, type MiloPose, type MiloRig } from './MiloRig';
 import { miloMoves, mouseMoves } from './moveActs';
-import { MOUSE_EYES, mouseWhole, type MousePose, type MouseRig } from './MouseRig';
+import { MOUSE_EYES, MOUSE_MOUTH, mouseWhole, type MousePose, type MouseRig } from './MouseRig';
 
 // Garden chapter 3's gestures, for Milo and the mouse: the four parts touched, the arms,
 // the head and the hand raised and lowered, the jump, the dance and the turn; and the
@@ -202,6 +202,295 @@ function mouseTaps(tl: gsap.core.Timeline, rig: MouseRig, part: TouchPart, at: n
   return 0.6;
 }
 
+// ---------- The face ----------
+// Opening and closing the eyes and the mouth, and sticking the tongue out: a change of
+// face, from `from` to `to`, made by `move` (on the rig's numbers, from `at`). Eyes that
+// open open wide, under raised brows; a mouth that opens opens wide (« Aaah ! »); a mouth
+// that closes is pressed shut, a flat line; the tongue comes out and wags.
+type FaceGesture = 'open-eyes' | 'close-eyes' | 'open-mouth' | 'close-mouth' | 'pull-tongue';
+type FaceChange<Pose> = {
+  from: Pose;
+  to: Pose;
+  move: (tl: gsap.core.Timeline, s: Pose, at: number) => void;
+};
+const isFace = (id: GestureId): id is FaceGesture =>
+  ['open-eyes', 'close-eyes', 'open-mouth', 'close-mouth', 'pull-tongue'].includes(id);
+
+function wag(tl: gsap.core.Timeline, s: object, at: number) {
+  tl.to(s, { tongueRot: 14, duration: 0.16, ease: 'sine.inOut' }, at)
+    .to(s, { tongueRot: -14, duration: 0.3, ease: 'sine.inOut' }, at + 0.16)
+    .to(s, { tongueRot: 10, duration: 0.26, ease: 'sine.inOut' }, at + 0.46)
+    .to(s, { tongueRot: 0, duration: 0.18, ease: 'sine.inOut' }, at + 0.72);
+}
+const miloFace: Record<FaceGesture, FaceChange<MiloPose>> = {
+  'open-eyes': {
+    from: { eyes: EYES.closed, brows: 0 },
+    to: { eyes: EYES.open, eyeOpen: 1.6, brows: 1 },
+    move: (tl, s, at) => {
+      tl.set(s, { eyes: EYES.open, eyeOpen: 0.08 }, at).to(
+        s,
+        { eyeOpen: 1.6, brows: 1, duration: 0.35, ease: 'back.out(2.2)' },
+        at,
+      );
+    },
+  },
+  'close-eyes': {
+    from: { eyes: EYES.open, eyeOpen: 1, brows: 0 },
+    to: { eyes: EYES.closed, brows: 0 },
+    move: (tl, s, at) => {
+      tl.to(s, { eyeOpen: 0.08, duration: 0.3, ease: 'power2.in' }, at).set(
+        s,
+        { eyes: EYES.closed, eyeOpen: 1 },
+        at + 0.3,
+      );
+    },
+  },
+  'open-mouth': {
+    from: { mouth: MOUTH.shut },
+    to: { mouth: MOUTH.oh, mouthOpen: 2.4, eyeOpen: 1.1 },
+    move: (tl, s, at) => {
+      tl.set(s, { mouth: MOUTH.oh, mouthOpen: 0.1 }, at).to(
+        s,
+        { mouthOpen: 2.4, eyeOpen: 1.1, duration: 0.45, ease: 'back.out(1.6)' },
+        at,
+      );
+    },
+  },
+  'close-mouth': {
+    from: { mouth: MOUTH.oh, mouthOpen: 2.4 },
+    to: { mouth: MOUTH.shut },
+    move: (tl, s, at) => {
+      tl.to(s, { mouthOpen: 0.1, duration: 0.3, ease: 'power2.in' }, at).set(
+        s,
+        { mouth: MOUTH.shut },
+        at + 0.3,
+      );
+    },
+  },
+  'pull-tongue': {
+    from: { mouth: MOUTH.smile },
+    to: { mouth: MOUTH.tongue, tongue: 1, tongueRot: 0 },
+    move: (tl, s, at) => {
+      tl.set(s, { mouth: MOUTH.tongue, tongue: 0.05 }, at).to(
+        s,
+        { tongue: 1, duration: 0.35, ease: 'back.out(2)' },
+        at,
+      );
+      wag(tl, s, at + 0.4);
+    },
+  },
+};
+const mouseFace: Record<FaceGesture, FaceChange<MousePose>> = {
+  'open-eyes': {
+    from: { eyes: MOUSE_EYES.shut },
+    to: { eyes: MOUSE_EYES.open, eyeOpen: 1.7, headRot: 4 },
+    move: (tl, s, at) => {
+      tl.set(s, { eyes: MOUSE_EYES.open, eyeOpen: 0.1 }, at).to(
+        s,
+        { eyeOpen: 1.7, headRot: 4, duration: 0.35, ease: 'back.out(2.2)' },
+        at,
+      );
+    },
+  },
+  'close-eyes': {
+    from: { eyes: MOUSE_EYES.open, eyeOpen: 1 },
+    to: { eyes: MOUSE_EYES.shut },
+    move: (tl, s, at) => {
+      tl.to(s, { eyeOpen: 0.1, duration: 0.3, ease: 'power2.in' }, at).set(
+        s,
+        { eyes: MOUSE_EYES.shut, eyeOpen: 1 },
+        at + 0.3,
+      );
+    },
+  },
+  'open-mouth': {
+    from: { mouth: MOUSE_MOUTH.shut },
+    to: { mouth: MOUSE_MOUTH.open, mouthOpen: 1.6, headRot: 5 },
+    move: (tl, s, at) => {
+      tl.set(s, { mouth: MOUSE_MOUTH.open, mouthOpen: 0.1 }, at).to(
+        s,
+        { mouthOpen: 1.6, headRot: 5, duration: 0.45, ease: 'back.out(1.6)' },
+        at,
+      );
+    },
+  },
+  'close-mouth': {
+    from: { mouth: MOUSE_MOUTH.open, mouthOpen: 1.6 },
+    to: { mouth: MOUSE_MOUTH.shut },
+    move: (tl, s, at) => {
+      tl.to(s, { mouthOpen: 0.1, duration: 0.3, ease: 'power2.in' }, at).set(
+        s,
+        { mouth: MOUSE_MOUTH.shut },
+        at + 0.3,
+      );
+    },
+  },
+  'pull-tongue': {
+    from: { mouth: MOUSE_MOUTH.smile },
+    to: { mouth: MOUSE_MOUTH.tongue, tongue: 1, tongueRot: 0 },
+    move: (tl, s, at) => {
+      tl.set(s, { mouth: MOUSE_MOUTH.tongue, tongue: 0.05 }, at).to(
+        s,
+        { tongue: 1, duration: 0.35, ease: 'back.out(2)' },
+        at,
+      );
+      wag(tl, s, at + 0.4);
+    },
+  },
+};
+
+// ---------- Walking, running, sleeping ----------
+// On the spot, side by side as they stand: Milo, seen from the front, lifts one foot and
+// then the other, his arms swinging; running, faster, his knees higher, his paws pumping
+// at his chest and his whole body bouncing. The mouse, seen from the side, walks with her
+// own steps (her feet go back under her as she would move on) and runs leaning forward.
+// Asleep, both stand with their paws together under a cheek, head on one side, eyes shut,
+// and a « Zzz » rises (`zzz`, drawn by TouchArt.tsx).
+
+function miloStep(tl: gsap.core.Timeline, s: MiloPose, beat: number, high: number, run: boolean) {
+  const arm = run ? 20 : 30;
+  const lean = run ? 2 : 4;
+  const sides = [
+    { footLY: high, footL: -10, footRY: 0, footR: 0, rot: -lean, armDL: -arm, armDR: arm },
+    { footLY: 0, footL: 0, footRY: high, footR: 10, rot: lean, armDL: arm, armDR: -arm },
+  ];
+  const base = run ? { l: 222, r: 222 } : { l: 254, r: 254 };
+  sides.forEach(({ armDL, armDR, ...feet }, i) => {
+    const at = i * beat;
+    tl.to(
+      s,
+      {
+        ...feet,
+        armLY: base.l + armDL,
+        armRY: base.r + armDR,
+        y: run ? -16 : -4,
+        duration: beat * 0.5,
+        ease: 'sine.out',
+      },
+      at,
+    ).to(s, { footLY: 0, footRY: 0, y: 0, duration: beat * 0.5, ease: 'sine.in' }, at + beat * 0.5);
+  });
+}
+const miloWalking: MiloPose = { ...miloStand, armLX: 76, armRX: 244, eyes: EYES.open, mouth: MOUTH.smile };
+// Paws in loose fists at his chest, mouth open to puff.
+const miloRunning: MiloPose = {
+  ...miloStand,
+  armLX: 116,
+  armLY: 222,
+  armLB: -26,
+  armRX: 204,
+  armRY: 222,
+  armRB: 26,
+  mouth: MOUTH.oh,
+  mouthOpen: 0.4,
+  brows: 0.7,
+};
+// His paws together under his left cheek (the arms behind his head, the paws in front),
+// his head laid on them.
+const miloSleeping: MiloPose = {
+  ...miloStand,
+  armLX: 80,
+  armLY: 172,
+  armLB: -12,
+  palmL: 0,
+  armRX: 102,
+  armRY: 184,
+  armRB: 26,
+  palmR: 0,
+  headRot: -16,
+  headX: -8,
+  headY: 6,
+  eyes: EYES.closed,
+  mouth: MOUTH.smile,
+};
+const mouseWalking: MousePose = { ...mouseStand, walk: 1 };
+const mouseRunning: MousePose = {
+  ...mouseStand,
+  walk: 1,
+  rot: -9,
+  armNX: 30,
+  armNY: 96,
+  armNB: -20,
+  armFX: 116,
+  armFY: 96,
+  armFB: 18,
+};
+const mouseSleeping: MousePose = {
+  ...mouseStand,
+  armNX: 36,
+  armNY: 84,
+  armNB: -20,
+  armFX: 46,
+  armFY: 80,
+  armFB: -16,
+  headRot: -16,
+  headY: 3,
+  eyes: MOUSE_EYES.shut,
+  tail: 10,
+};
+// The « Zzz »: three letters rising from the head in turn, growing and fading.
+function snoring(tl: gsap.core.Timeline, extra: Extra) {
+  const zzz = extra('zzz');
+  if (!zzz) return;
+  const letters = [...zzz.children];
+  tl.set(zzz, { opacity: 1 }, 0);
+  const loop = gsap.timeline({ repeat: -1 });
+  letters.forEach((letter, i) => {
+    loop.fromTo(
+      letter,
+      { opacity: 0, x: 0, y: 0, scale: 0.5, svgOrigin: '0 0' },
+      { opacity: 1, x: 10 + i * 4, y: -22, scale: 1, duration: 0.7, ease: 'sine.out' },
+      i * 0.55,
+    );
+    loop.to(letter, { opacity: 0, y: -36, duration: 0.5, ease: 'sine.in' }, i * 0.55 + 0.7);
+  });
+  loop.set({}, {}, 2.3);
+  tl.add(loop, start);
+}
+// What a move does once its pose is reached; it goes on until the next act.
+type Moving = 'walk' | 'run' | 'sleep';
+function miloMoving(move: Moving) {
+  return {
+    pose: move === 'walk' ? miloWalking : move === 'run' ? miloRunning : miloSleeping,
+    play: (tl: gsap.core.Timeline, rig: MiloRig, extra: Extra) => {
+      if (move === 'sleep') {
+        snoring(tl, extra);
+        tl.to(
+          rig.s,
+          { sy: 1.025, sx: 0.99, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 },
+          start,
+        );
+        return;
+      }
+      const beat = move === 'walk' ? 0.42 : 0.22;
+      const loop = gsap.timeline({ repeat: -1 });
+      miloStep(loop, rig.s, beat, move === 'walk' ? 24 : 36, move === 'run');
+      loop.set({}, {}, beat * 2);
+      tl.add(loop, start);
+    },
+  };
+}
+function mouseMoving(move: Moving) {
+  return {
+    pose: move === 'walk' ? mouseWalking : move === 'run' ? mouseRunning : mouseSleeping,
+    play: (tl: gsap.core.Timeline, rig: MouseRig, extra: Extra) => {
+      if (move === 'sleep') {
+        snoring(tl, extra);
+        tl.to(rig.s, { sy: 1.03, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }, start);
+        return;
+      }
+      const two = move === 'walk' ? 0.9 : 0.46;
+      tl.fromTo(rig.s, { step: 0 }, { step: 2, duration: two, ease: 'none', repeat: -1 }, start);
+      // A bob at each step, higher running.
+      tl.to(
+        rig.s,
+        { y: move === 'run' ? -8 : -3, duration: two / 4, ease: 'sine.out', yoyo: true, repeat: -1 },
+        start,
+      );
+    },
+  };
+}
+
 // ---------- Both ----------
 
 type Kit<Pose extends object, Rig> = {
@@ -217,6 +506,8 @@ type Kit<Pose extends object, Rig> = {
   reach: (tl: gsap.core.Timeline, rig: Rig, part: TouchPart, at: number, base: Pose, extra: Extra) => number;
   letGo: (tl: gsap.core.Timeline, rig: Rig, to: Pose, at: number, extra: Extra) => number;
   taps: (tl: gsap.core.Timeline, rig: Rig, part: TouchPart, at: number) => number;
+  face: Record<FaceGesture, FaceChange<Pose>>;
+  moving: (move: Moving) => { pose: Pose; play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => void };
 };
 type AnyRig = {
   s: object;
@@ -235,6 +526,8 @@ const miloKit: Kit<MiloPose, MiloRig> = {
   reach: miloReach,
   letGo: miloLetGo,
   taps: miloTaps,
+  face: miloFace,
+  moving: miloMoving,
 };
 const mouseKit: Kit<MousePose, MouseRig> = {
   stand: mouseStand,
@@ -259,6 +552,8 @@ const mouseKit: Kit<MousePose, MouseRig> = {
     return 0.45;
   },
   taps: mouseTaps,
+  face: mouseFace,
+  moving: mouseMoving,
 };
 
 // Standing with some parts up. Both arms up wins over one hand.
@@ -325,6 +620,25 @@ function cardLift<Pose extends object, Rig extends AnyRig>(kit: Kit<Pose, Rig>, 
           .to(rig.s, { sy: 0.97, duration: 0.12, ease: 'power2.out' }, 3.45)
           .to(rig.s, { sy: 1, duration: 0.3, ease: 'power2.out' }, 3.57);
       loop.set({}, {}, 3.6);
+      tl.add(loop, start);
+    },
+  };
+}
+
+// A change of face: its end, held; then out, and back in as it was, and the change again.
+function cardFace<Pose extends object, Rig extends AnyRig>(kit: Kit<Pose, Rig>, id: FaceGesture) {
+  const change = kit.face[id];
+  const from = { ...kit.stand, ...change.from };
+  return {
+    pose: { ...kit.stand, ...change.to },
+    play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
+      const svg = svgOf(extra);
+      const loop = gsap.timeline({ repeat: -1 });
+      if (svg) loop.to(svg, { opacity: 0, duration: 0.22, ease: 'power1.in' }, 1.9);
+      loop.set(rig.s, from, 2.12);
+      if (svg) loop.to(svg, { opacity: 1, duration: 0.22, ease: 'power1.out' }, 2.14);
+      change.move(loop, rig.s as Pose, 2.8);
+      loop.set({}, {}, 4);
       tl.add(loop, start);
     },
   };
@@ -426,6 +740,9 @@ function cardActs<Pose extends object, Rig extends AnyRig>(
     acts[`raise-${part}`] = cardLift(kit, part, true);
     acts[`lower-${part}`] = cardLift(kit, part, false);
   }
+  for (const id of ['open-eyes', 'close-eyes', 'open-mouth', 'close-mouth', 'pull-tongue'] as const)
+    acts[id] = cardFace(kit, id);
+  for (const move of ['walk', 'run', 'sleep'] as const) acts[move] = kit.moving(move);
   return acts;
 }
 
@@ -574,6 +891,8 @@ function cheeks(tl: gsap.core.Timeline, extra: Extra, who: Who, red: boolean, at
 }
 
 function tidy(tl: gsap.core.Timeline, extra: Extra) {
+  const zzz = extra('zzz');
+  if (zzz) tl.set(zzz, { opacity: 0 }, 0);
   const foot = extra('foot');
   if (foot) tl.to(foot, { ...footDown, duration: 0.3 }, 0);
   const back = extra('back');
@@ -609,7 +928,15 @@ function ending<Pose extends object>(kit: Kit<Pose, never>, id: GestureId, raise
   if (verb === 'raise') return standing(kit, liftUp(raised, part as LiftPart));
   if (verb === 'lower')
     return { ...standing(kit, liftDown(raised, part as LiftPart)), ...kit.down[part as LiftPart] };
+  if (isFace(id)) return { ...standing(kit, raised), ...kit.face[id].to };
+  if (verb === 'sleep') return kit.moving('sleep').pose;
   return standing(kit, []);
+}
+// Caught with a face pulled: the face stays, the rest is surprise.
+function surprisedAt<Pose extends object>(kit: Kit<Pose, never>, id: GestureId): Pose {
+  const surprised = { ...kit.surprised } as Record<string, unknown>;
+  if (isFace(id)) for (const key of Object.keys(kit.face[id].to)) delete surprised[key];
+  return surprised as Pose;
 }
 
 function stageAct<Pose extends object, Rig extends AnyRig & { s: Pose }>(
@@ -657,8 +984,9 @@ function stageAct<Pose extends object, Rig extends AnyRig & { s: Pose }>(
     case 'caught':
       // Frozen in the middle of it, eyes wide.
       return {
-        pose: { ...ending(kit, act.gesture, act.raised), ...kit.surprised },
+        pose: { ...ending(kit, act.gesture, act.raised), ...surprisedAt(kit, act.gesture) },
         play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
+          tidy(tl, extra);
           tl.to(rig.s, { y: -6, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
           cheeks(tl, extra, who, true, 0.3);
         },
@@ -698,6 +1026,28 @@ function stageAct<Pose extends object, Rig extends AnyRig & { s: Pose }>(
           play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
             calm(tl, extra);
             move.play?.(tl, rig, extra);
+          },
+        };
+      }
+      if (verb === 'walk' || verb === 'run' || verb === 'sleep') {
+        const move = kit.moving(verb);
+        return {
+          pose: move.pose,
+          play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
+            calm(tl, extra);
+            move.play(tl, rig, extra);
+          },
+        };
+      }
+      if (isFace(act.gesture)) {
+        const change = kit.face[act.gesture];
+        return {
+          pose: { ...stand, ...change.to },
+          play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
+            calm(tl, extra);
+            // As it was, then the change, once the rest of the pose is reached.
+            tl.set(rig.s, change.from, 0);
+            change.move(tl, rig.s, start);
           },
         };
       }

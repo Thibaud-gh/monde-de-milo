@@ -4,13 +4,16 @@ import miloCorpus from '../../scripts/touch-corpus.json';
 import mouseCorpus from '../../scripts/touch-mouse-corpus.json';
 import narratorCorpus from '../../scripts/touch-narrator-corpus.json';
 import { chapters } from './chapters';
-import { jacquesGameClips } from './jacquesGame';
+import { jacquesGameClips, reminderWords } from './jacquesGame';
 import { narrationFor } from './narration';
 import {
   afterGesture,
+  bodyGestures,
   gestureById,
+  gestureId,
   gestureIds,
   isTouchTurn,
+  kindOf,
   knownGestures,
   liftDown,
   liftUp,
@@ -20,17 +23,23 @@ import {
   orderLine,
   touchAskClip,
   touchCheerClip,
+  touchClips,
   touchLabel,
   touchLevels,
+  touchTexts,
   touchTitles,
+  verbs,
 } from './touch';
 import { activityKey, activityState, touchCheckpoint } from '../lib/progression';
 import type { LearningEvent } from '../lib/model';
 
 // The lines are shown without sound until their clips are installed.
 const recorded = 'touch-me-touch-nose' in catalog.clips;
+const allRecorded = 'mouse-touch-order-pull-tongue' in catalog.clips;
 const chapter = chapters.findIndex(each => each.id === 'jacques');
 const corpora: Record<string, string> = { ...miloCorpus, ...mouseCorpus, ...narratorCorpus };
+const texts = touchTexts();
+const bodyIds = bodyGestures.map(gestureId);
 function seeded(seed: number) {
   let value = seed;
   return () => {
@@ -40,30 +49,91 @@ function seeded(seed: number) {
 }
 const activities = ['find', 'give', 'mission'] as const;
 
-describe('« Écoute bien ! »', () => {
-  it('brings the four touches, then up and down, then mixes all thirteen', () => {
-    expect(touchLevels.find.fresh).toEqual(['touch-head', 'touch-nose', 'touch-belly', 'touch-foot']);
-    expect(touchLevels.give.fresh).toEqual([
+describe('the language of garden chapter 3', () => {
+  it('has twenty-one gestures: fifteen of the body, then the six moves of chapter 1', () => {
+    expect(gestureIds).toEqual([
+      'touch-head',
+      'touch-nose',
+      'touch-belly',
+      'touch-foot',
       'raise-arms',
       'lower-arms',
       'raise-head',
       'lower-head',
       'raise-hand',
       'lower-hand',
+      'open-eyes',
+      'close-eyes',
+      'open-mouth',
+      'close-mouth',
+      'pull-tongue',
+      'jump',
+      'dance',
+      'turn',
+      'run',
+      'sleep',
+      'walk',
+    ]);
+    expect(bodyIds).toEqual(gestureIds.slice(0, 15));
+    expect(gestureIds.map(kindOf).filter(kind => kind === 'face')).toHaveLength(5);
+    expect(gestureIds.map(kindOf).filter(kind => kind === 'move')).toHaveLength(6);
+  });
+
+  it('says each one as an order and as « Je… », « J’ouvre » elided', () => {
+    const say = (id: string) => [orderLine(gestureById(id)!), meLine(gestureById(id)!)];
+    expect(say('open-eyes')).toEqual(['Ouvre les yeux !', 'J’ouvre les yeux !']);
+    expect(say('close-eyes')).toEqual(['Ferme les yeux !', 'Je ferme les yeux !']);
+    expect(say('open-mouth')).toEqual(['Ouvre la bouche !', 'J’ouvre la bouche !']);
+    expect(say('close-mouth')).toEqual(['Ferme la bouche !', 'Je ferme la bouche !']);
+    expect(say('pull-tongue')).toEqual(['Tire la langue !', 'Je tire la langue !']);
+    expect(say('run')).toEqual(['Cours !', 'Je cours !']);
+    expect(say('sleep')).toEqual(['Dors !', 'Je dors !']);
+    expect(say('walk')).toEqual(['Marche !', 'Je marche !']);
+    expect(say('touch-nose')).toEqual(['Touche ton nez !', 'Je touche mon nez !']);
+  });
+
+  it('names its clips as the corpora do, with the same texts', () => {
+    const gesture = gestureById('pull-tongue')!;
+    expect(touchClips.miloOrder(gesture)).toBe('touch-order-pull-tongue');
+    expect(touchClips.mouseOrder(gesture)).toBe('mouse-touch-order-pull-tongue');
+    expect(touchClips.miloMe(gesture)).toBe('touch-me-pull-tongue');
+    expect(touchClips.mouseMe(gesture)).toBe('mouse-touch-me-pull-tongue');
+    expect(touchClips.jacques(gesture)).toBe('narrator-jacques-pull-tongue');
+    expect(texts['narrator-verb-open']).toBe('Ouvre !');
+    expect(texts['narrator-part-tongue']).toBe('la langue');
+    // Every line already in a corpus says what the chapter writes.
+    for (const [clip, text] of Object.entries(corpora))
+      if (clip in texts) expect(text, clip).toBe(texts[clip]);
+    // A line not in a corpus yet is shown with its text.
+    for (const [clip, text] of Object.entries(texts))
+      expect(narrationFor(clip).text, clip).toBe(corpora[clip] ?? text);
+  });
+});
+
+describe('« Écoute bien ! »', () => {
+  it('brings ten gestures, then the five of the face, then mixes all fifteen', () => {
+    expect(touchLevels.find.fresh).toEqual(bodyIds.slice(0, 10));
+    expect(touchLevels.give.fresh).toEqual([
+      'open-eyes',
+      'close-eyes',
+      'open-mouth',
+      'close-mouth',
+      'pull-tongue',
     ]);
     expect(touchLevels.mission.fresh).toEqual([]);
-    expect(knownGestures('mission')).toEqual(gestureIds);
-    expect(gestureIds).toHaveLength(13);
-    expect(activities.map(activity => touchLevels[activity].cards)).toEqual([2, 4, 4]);
-    expect(activities.map(activity => touchLevels[activity].turns)).toEqual([6, 6, 8]);
+    expect(knownGestures('find')).toEqual(bodyIds.slice(0, 10));
+    expect(knownGestures('give')).toEqual(bodyIds);
+    expect(knownGestures('mission')).toEqual(bodyIds);
+    expect(activities.map(activity => touchLevels[activity].cards)).toEqual([4, 4, 4]);
+    expect(activities.map(activity => touchLevels[activity].turns)).toEqual([10, 8, 10]);
     expect(touchTitles).toEqual({
       find: 'Touche ton nez !',
-      give: 'Lève les bras !',
+      give: 'Tire la langue !',
       mission: 'Tout le monde bouge !',
     });
   });
 
-  it('asks every new gesture, on cards from what she knows, the opposite always among them', () => {
+  it('has Milo and the mouse give each other orders, in turn, on cards that show the one told', () => {
     for (const activity of activities)
       for (let seed = 1; seed < 40; seed++) {
         const turns = makeTouchTurns(activity, seeded(seed * 7919));
@@ -71,85 +141,47 @@ describe('« Écoute bien ! »', () => {
         expect(turns).toHaveLength(count);
         for (const id of fresh) expect(turns.map(turn => turn.target)).toContain(id);
         expect(turns.some((turn, i) => turn.target === turns[i - 1]?.target)).toBe(false);
+        // Milo tells the mouse first, then she tells him.
+        expect(turns.map(turn => turn.who)).toEqual(turns.map((_, i) => (i % 2 === 0 ? 'mouse' : 'milo')));
         for (const turn of turns) {
           expect(isTouchTurn(turn)).toBe(true);
+          expect(turn.order).toBe(true);
           expect(turn.choices).toHaveLength(cards);
           expect(new Set(turn.choices).size).toBe(cards);
           expect(turn.choices.every(id => knownGestures(activity).includes(id))).toBe(true);
+          expect(turn.choices.some(id => kindOf(id) === 'move')).toBe(false);
           const opposite = oppositeOf(turn.target);
-          if (opposite) expect(turn.choices).toContain(opposite);
+          if (opposite && knownGestures(activity).includes(opposite))
+            expect(turn.choices).toContain(opposite);
         }
-        if (activity === 'mission') {
-          expect(new Set(turns.map(turn => turn.target)).size).toBe(count);
-          // Half the turns are Milo's orders to the mouse, whose cards show her.
-          const orders = turns.filter(turn => turn.order);
-          expect(orders).toHaveLength(count / 2);
-          expect(orders.every(turn => turn.who === 'mouse')).toBe(true);
-          const said = turns.filter(turn => !turn.order);
-          expect(said.filter(turn => turn.who === 'milo')).toHaveLength(count / 4);
-        } else {
-          expect(turns.some(turn => turn.order)).toBe(false);
-          expect(turns.filter(turn => turn.who === 'milo')).toHaveLength(count / 2);
-        }
+        if (activity === 'mission') expect(new Set(turns.map(turn => turn.target)).size).toBe(count);
       }
   });
 
-  it('pairs each up with its down, and nothing else', () => {
+  it('pairs up with down, and open with close', () => {
     expect(oppositeOf('raise-arms')).toBe('lower-arms');
     expect(oppositeOf('lower-hand')).toBe('raise-hand');
+    expect(oppositeOf('open-eyes')).toBe('close-eyes');
+    expect(oppositeOf('close-mouth')).toBe('open-mouth');
+    expect(oppositeOf('pull-tongue')).toBeUndefined();
     expect(oppositeOf('touch-nose')).toBeUndefined();
     expect(oppositeOf('jump')).toBeUndefined();
   });
 
-  it('says each turn with a clip the chapter names, in the voice of the one who says it', () => {
-    for (const id of gestureIds) {
+  it('has the other one give the order, and the one told say what they do', () => {
+    for (const id of bodyIds) {
       const gesture = gestureById(id)!;
-      const milo = touchAskClip({ who: 'milo', target: id });
-      const mouse = touchAskClip({ who: 'mouse', target: id });
-      const order = touchAskClip({ who: 'mouse', target: id, order: true });
-      expect(milo in miloCorpus).toBe(true);
-      expect(mouse in mouseCorpus).toBe(true);
-      expect(order in miloCorpus).toBe(true);
-      expect(narrationFor(milo).text).toBe(meLine(gesture));
-      expect(narrationFor(mouse).text).toBe(meLine(gesture));
-      expect(narrationFor(order).text).toBe(orderLine(gesture));
-      // After Milo's order, the mouse says what she does.
-      expect(touchCheerClip({ who: 'mouse', target: id, order: true })).toBe(mouse);
+      // The mouse is shown: Milo gives the order; then she says what she does.
+      expect(touchAskClip({ who: 'mouse', target: id, order: true })).toBe(touchClips.miloOrder(gesture));
+      expect(touchCheerClip({ who: 'mouse', target: id, order: true })).toBe(touchClips.mouseMe(gesture));
+      expect(touchAskClip({ who: 'milo', target: id, order: true })).toBe(touchClips.mouseOrder(gesture));
+      expect(touchCheerClip({ who: 'milo', target: id, order: true })).toBe(touchClips.miloMe(gesture));
+      expect(narrationFor(touchAskClip({ who: 'milo', target: id, order: true })).text).toBe(
+        orderLine(gesture),
+      );
+      expect(narrationFor(touchCheerClip({ who: 'milo', target: id })).text).toBe(meLine(gesture));
     }
-    expect(touchCheerClip({ who: 'milo', target: 'jump' })).toBe('bravo');
-    expect(touchCheerClip({ who: 'mouse', target: 'jump' })).toBe('mouse-youpi');
-    expect(narrationFor('bravo').text).toBeTruthy();
-    expect(narrationFor('mouse-youpi').text).toBeTruthy();
     expect(touchLabel('mouse', 'touch-nose')).toBe('La souris : Je touche mon nez !');
-  });
-
-  it('plays in « Jacques a dit » only clips the chapter names, with their texts', () => {
-    const clips = jacquesGameClips();
-    expect(new Set(clips).size).toBe(clips.length);
-    for (const clip of clips) {
-      expect(clip in corpora || clip === 'narrator-your-turn', clip).toBe(true);
-      expect(narrationFor(clip).text, clip).toBe(corpora[clip] ?? narrationFor(clip).text);
-    }
-    // Every line written for the chapter is used by one of its two games.
-    const listening = gestureIds.flatMap(id => [
-      touchAskClip({ who: 'milo', target: id }),
-      touchAskClip({ who: 'mouse', target: id }),
-      touchAskClip({ who: 'mouse', target: id, order: true }),
-    ]);
-    for (const clip of Object.keys(corpora)) expect([...clips, ...listening], clip).toContain(clip);
-  });
-
-  it.runIf(recorded)('has every line recorded in its speaker’s voice', () => {
-    const clips = catalog.clips as unknown as Record<string, { voice: string; text: string }>;
-    for (const [lines, voice] of [
-      [miloCorpus, catalog.voice.name],
-      [mouseCorpus, catalog.mouseVoice.name],
-    ] as const)
-      for (const [clip, text] of Object.entries(lines)) {
-        expect(clips[clip]?.voice, clip).toBe(voice);
-        expect(clips[clip].text, clip).toBe(text);
-      }
-    for (const [clip, text] of Object.entries(narratorCorpus)) expect(clips[clip]?.text, clip).toBe(text);
   });
 
   it('is open with its two games, and stores its progress under the chapter’s own name', () => {
@@ -162,14 +194,14 @@ describe('« Écoute bien ! »', () => {
     expect(activityState([], chapter, 'give', 'understanding')).toBe('locked');
   });
 
-  it('resumes a level from its saved turns, unless they are not touch turns of that level', () => {
+  it('resumes a level from its saved turns, unless they are not order turns of that level', () => {
     const turns = makeTouchTurns('find', seeded(3));
     const saved = (touchTurns: unknown): LearningEvent[] => [
       {
         id: 'e',
         profileId: 'p',
         ownerId: null,
-        createdAt: '2026-12-08T10:00:00Z',
+        createdAt: '2026-12-09T10:00:00Z',
         synced: false,
         payload: {
           kind: 'engagement',
@@ -183,14 +215,43 @@ describe('« Écoute bien ! »', () => {
     ];
     expect(touchCheckpoint(saved(turns), chapter, 'find')).toEqual({ trials: turns, completedTurns: 2 });
     expect(activityState(saved(turns), chapter, 'find', 'understanding')).toBe('resume');
-    const later = turns.map(turn => ({ ...turn, choices: [turn.target, 'raise-arms'] }));
+    // A gesture of the next level, a turn of the first version (no order), or of another game.
+    const later = turns.map(turn => ({ ...turn, choices: [turn.target, 'open-eyes'] }));
     expect(touchCheckpoint(saved(later), chapter, 'find')).toBeUndefined();
+    const first = turns.map(turn => ({ ...turn, order: undefined }));
+    expect(touchCheckpoint(saved(first), chapter, 'find')).toBeUndefined();
     expect(
       touchCheckpoint(saved([{ id: 't', who: 'milo', move: 'jump', choices: ['jump'] }]), chapter, 'find'),
     ).toBeUndefined();
-    // An order is only ever given to the mouse.
-    expect(isTouchTurn({ ...turns[0], who: 'milo', order: true })).toBe(false);
-    expect(isTouchTurn({ ...turns[0], who: 'mouse', order: true })).toBe(true);
+  });
+
+  it.runIf(recorded)('has the first lines recorded in their speaker’s voice', () => {
+    const clips = catalog.clips as unknown as Record<string, { voice: string; text: string }>;
+    for (const [lines, voice] of [
+      [miloCorpus, catalog.voice.name],
+      [mouseCorpus, catalog.mouseVoice.name],
+    ] as const)
+      for (const [clip, text] of Object.entries(lines)) {
+        expect(clips[clip]?.voice, clip).toBe(voice);
+        expect(clips[clip].text, clip).toBe(text);
+      }
+    for (const [clip, text] of Object.entries(narratorCorpus)) expect(clips[clip]?.text, clip).toBe(text);
+  });
+
+  it.runIf(allRecorded)('has every clip the two games play recorded, with its text', () => {
+    const clips = catalog.clips as unknown as Record<string, { text: string }>;
+    for (const [clip, text] of Object.entries(texts)) expect(clips[clip]?.text, clip).toBe(text);
+  });
+});
+
+describe('« Jacques a dit »', () => {
+  it('plays only clips the chapter names', () => {
+    const clips = jacquesGameClips();
+    expect(new Set(clips).size).toBe(clips.length);
+    for (const clip of clips) expect(clip in texts || clip === 'narrator-your-turn', clip).toBe(true);
+    expect(reminderWords.verbs).toEqual(Object.keys(verbs));
+    expect(reminderWords.verbs).toHaveLength(12);
+    expect(reminderWords.parts).toHaveLength(9);
   });
 });
 
@@ -209,9 +270,12 @@ describe('what Milo and the mouse hold up', () => {
     expect(liftDown([], 'head')).toEqual([]);
   });
 
-  it('brings the arms down for a touch, and everything for a jump, a dance or a turn', () => {
+  it('brings the arms down for a touch, keeps them for the face, and drops all for a move', () => {
     expect(afterGesture(['arms', 'head'], 'touch-nose')).toEqual(['head']);
-    for (const id of ['jump', 'dance', 'turn']) expect(afterGesture(['arms', 'head'], id)).toEqual([]);
+    for (const id of ['open-eyes', 'close-mouth', 'pull-tongue'])
+      expect(afterGesture(['arms', 'head'], id)).toEqual(['arms', 'head']);
+    for (const id of ['jump', 'dance', 'turn', 'run', 'sleep', 'walk'])
+      expect(afterGesture(['arms', 'head'], id)).toEqual([]);
     expect(afterGesture([], 'raise-head')).toEqual(['head']);
     expect(afterGesture(['head'], 'lower-head')).toEqual([]);
   });

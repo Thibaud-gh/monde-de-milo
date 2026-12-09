@@ -322,25 +322,9 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
           {' '}
         </p>
       )}
-      <div className="jacques-stage">
-        <svg
-          className="jacques-scene"
-          viewBox="0 -110 720 530"
-          role="img"
-          aria-label="Milo et la souris, côte à côte, attendent ce que dit Jacques"
-        >
-          <ellipse cx="200" cy="388" rx="132" ry="15" fill="#65885C" opacity=".25" />
-          <ellipse cx="533" cy="388" rx="80" ry="10" fill="#65885C" opacity=".25" />
-          <TouchMilo act={miloStageAct(acts.milo)} x={40} y={40} width={320} height={350} />
-          <TouchMouse act={mouseStageAct(acts.mouse)} x={430} y={168} width={204} height={218} />
-        </svg>
-        {bubble && (
-          <div className={`speech-paper jacques-says jacques-says-${bubble.who}`} aria-live="polite">
-            <p>{bubble.text}</p>
-          </div>
-        )}
-      </div>
-      <div className="jacques-bottom">
+      {/* The verbs on her left and the words of the body on her right, out of the way of
+          Milo and the mouse; a row of each kind (touch, up and down, the face, the moves). */}
+      <div className="jacques-play">
         <Reminder
           words={reminderWords.verbs.map(verb => ({
             key: verb,
@@ -352,9 +336,24 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
           onSay={clip => void speak(clip, 'narrator')}
           label="Les gestes"
         />
-        <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
-          <Icon name="speak" size={52} /> À toi de parler !
-        </p>
+        <div className="jacques-stage">
+          <svg
+            className="jacques-scene"
+            viewBox="0 -110 720 530"
+            role="img"
+            aria-label="Milo et la souris, côte à côte, attendent ce que dit Jacques"
+          >
+            <ellipse cx="200" cy="388" rx="132" ry="15" fill="#65885C" opacity=".25" />
+            <ellipse cx="533" cy="388" rx="80" ry="10" fill="#65885C" opacity=".25" />
+            <TouchMilo act={miloStageAct(acts.milo)} x={40} y={40} width={320} height={350} />
+            <TouchMouse act={mouseStageAct(acts.mouse)} x={430} y={168} width={204} height={218} />
+          </svg>
+          {bubble && (
+            <div className={`speech-paper jacques-says jacques-says-${bubble.who}`} aria-live="polite">
+              <p>{bubble.text}</p>
+            </div>
+          )}
+        </div>
         <Reminder
           words={reminderWords.parts.map(part => ({
             key: part,
@@ -367,11 +366,16 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
           label="Le corps"
         />
       </div>
+      <div className="jacques-bottom">
+        <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
+          <Icon name="speak" size={52} /> À toi de parler !
+        </p>
+      </div>
     </main>
   );
 }
 
-// A row of little pictures she can touch to hear the narrator say the word.
+// Little pictures she can touch to hear the narrator say the word, three to a row.
 function Reminder({
   words,
   disabled,

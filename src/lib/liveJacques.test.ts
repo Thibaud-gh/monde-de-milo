@@ -88,7 +88,7 @@ describe('« Jacques a dit »', () => {
     game = settleJacques(again)!;
     expect(game.slip).toBe('mouse');
     // Milo and the mouse are both caught, as many times as she likes: there is no end.
-    for (let i = 0; i < 20; i++) game = order(game, gestureIds[i % 13], i % 3 !== 0);
+    for (let i = 0; i < 20; i++) game = order(game, gestureIds[i % gestureIds.length], i % 3 !== 0);
     expect(game.orders).toBe(23);
     expect(game.phase).toBe('watch');
   });
@@ -103,6 +103,24 @@ describe('« Jacques a dit »', () => {
     expect(game.raised.milo).toEqual(['arms']);
     game = order(game, 'touch-belly');
     expect(game.raised).toEqual({ milo: [], mouse: [] });
+  });
+
+  it('takes the twenty-one orders, the face keeping what is up and a move bringing it down', () => {
+    expect(gestureIds).toHaveLength(21);
+    let game = order(started(), 'raise-arms');
+    for (const face of ['open-eyes', 'close-eyes', 'open-mouth', 'close-mouth', 'pull-tongue']) {
+      game = order(game, face);
+      expect(game.raised.milo).toEqual(['arms']);
+    }
+    for (const move of ['run', 'sleep', 'walk']) {
+      game = order(order(game, 'raise-hand'), move);
+      expect(game.raised).toEqual({ milo: [], mouse: [] });
+      expect(isJacquesCommand(command(game, { gesture: move, jacques: false }))).toBe(true);
+    }
+    expect(saidLine('walk', true)).toBe('Jacques a dit : marche !');
+    expect(saidLine('open-eyes', false)).toBe('Ouvre les yeux !');
+    expect(paceOf('pull-tongue')).toBe('face');
+    expect(paceOf('sleep')).toBe('sleep');
   });
 
   it('gives the narrator’s hints: « Jacques a dit… », then the order the parent picks', () => {

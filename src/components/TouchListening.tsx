@@ -11,13 +11,19 @@ import {
 import type { ActivityId } from '../content/week1';
 import { touchCheckpoint } from '../lib/progression';
 import { CardListening, type CardGame } from './CardListening';
-import { GestureFigure } from './TouchArt';
+import { GestureFigure, GesturePayoff } from './TouchArt';
 
-// Garden chapter 3's listening game, « Écoute bien ! ». Milo or the mouse says what they
-// do (« Je touche mon nez ! ») and she touches the card where it is done; every card shows
-// the same figure doing another gesture, again and again. In stage 3 Milo also gives the
-// mouse orders (« Touche ton nez ! »), and the cards show her. The game itself is
-// CardListening, shared with the garden's other chapters.
+// Garden chapter 3's listening game, « Écoute bien ! ». Milo and the mouse take turns to
+// give each other an order (« Touche ton nez ! »); she touches the card where the one told
+// does it, every card showing that one doing another gesture, again and again. Found, the
+// one told does it, big, and says so (« Je touche mon nez ! »). Not this one: the order
+// again. The game itself is CardListening, shared with the garden's other chapters.
+// Once she has found it: from the card's disappearing to « Je… » (the payoff figure starts
+// to move after 0.25 s, and a paw lands about 0.5 s later), and from the end of « Je… » to
+// the next turn. Set `lead` once the clips are recorded, so that the line lands with the
+// gesture.
+export const touchPayoffTimes = { lead: 0.8, hold: 1.4 };
+
 const game: CardGame<GestureId> = {
   chapterId: 'jacques',
   titles: touchTitles,
@@ -27,9 +33,15 @@ const game: CardGame<GestureId> = {
   makeTurns: makeTouchTurns,
   savedTurns: touchCheckpoint,
   ask: (who, target, order) => touchAskClip({ who, target, order }),
-  // The examples say the same line as the game: « Je touche mon nez ! ».
-  show: (who, target) => touchAskClip({ who, target }),
+  // The examples are a turn played for her: the order, then the one told saying what they do.
+  show: (who, target) => touchAskClip({ who, target, order: true }),
+  showReply: (who, target) => touchCheerClip({ who, target }),
   cheer: (who, target, order) => touchCheerClip({ who, target, order }),
+  payoff: {
+    show: (who, target) => <GesturePayoff who={who} gesture={target} />,
+    lead: touchPayoffTimes.lead,
+    hold: touchPayoffTimes.hold,
+  },
   // Found, the card glows; it was moving already.
   Figure: ({ item, found, className = '', ...props }) => (
     <GestureFigure gesture={item} className={`${className} ${found ? 'garden-proud' : ''}`} {...props} />

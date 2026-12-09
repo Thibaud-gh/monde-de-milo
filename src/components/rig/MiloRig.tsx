@@ -15,7 +15,8 @@ const pale = '#E8C7A0';
 const ink = '#47362F';
 
 export const EYES = { open: 0, closed: 1, happy: 2, squeeze: 3 } as const;
-export const MOUTH = { smile: 0, oh: 1, laugh: 2, sad: 3 } as const;
+// `shut`: the lips pressed together; `tongue`: the tongue out (how far: `tongue`).
+export const MOUTH = { smile: 0, oh: 1, laugh: 2, sad: 3, shut: 4, tongue: 5 } as const;
 
 const shoulderL = { x: 97, y: 204 };
 const shoulderR = { x: 223, y: 204 };
@@ -50,6 +51,9 @@ export const miloRest = {
   mouthOpen: 1,
   // 0 to 1, his mouth moving as he speaks.
   talk: 0,
+  // With MOUTH.tongue: how far out his tongue is, 0 to 1, and its wag, in degrees.
+  tongue: 1,
+  tongueRot: 0,
   brows: 0,
   earL: 0,
   earR: 0,
@@ -249,6 +253,22 @@ export function MiloPuppet({
             <path d="M149 173q12-8 24 0-4 7-12 7t-12-7Z" fill="#D9736A" />
           </g>
           <ellipse data-p="mouthTalk" cx="161" cy="161" rx="9" ry="6" fill={ink} />
+          <path
+            data-p="mouthShut"
+            d="M161 145v13m-20 3h40"
+            fill="none"
+            stroke={ink}
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <g data-p="mouthTongue">
+            <path d="M161 145v10" fill="none" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+            <path d="M143 158q18 9 36 0-2 9-18 9t-18-9Z" fill={ink} />
+            <g data-p="tongue">
+              <path d="M145 160q16 5 32 0 3 32-16 34t-16-34Z" fill="#E0757A" />
+              <path d="M161 166v15" stroke="#B9525A" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+          </g>
           <g data-p="nose">
             <ellipse cx="161" cy="136" rx="16" ry="11" fill={ink} />
             <g data-anchor="nose" transform="translate(161 127)" />
@@ -430,6 +450,13 @@ export class MiloRig {
     this.show('mouthSad', s.mouth === MOUTH.sad && !speaking);
     this.show('mouthOh', s.mouth === MOUTH.oh);
     this.show('mouthLaugh', s.mouth === MOUTH.laugh);
+    this.show('mouthShut', s.mouth === MOUTH.shut);
+    this.show('mouthTongue', s.mouth === MOUTH.tongue);
+    if (s.mouth === MOUTH.tongue)
+      this.part('tongue').setAttribute(
+        'transform',
+        about(161, 161, s.tongueRot, 1, Math.max(0.05, s.tongue + s.talk * 0.12)),
+      );
     this.show('mouthTalk', speaking);
     if (speaking)
       this.part('mouthTalk').setAttribute(

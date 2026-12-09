@@ -10,6 +10,9 @@ const pink = '#e9a9a9';
 const ink = '#47362f';
 
 export const MOUSE_EYES = { open: 0, happy: 1, shut: 2 } as const;
+// `open`: her mouth wide open (how wide: `mouthOpen`); `shut`: pressed shut; `tongue`: her
+// tongue out (how far: `tongue`).
+export const MOUSE_MOUTH = { smile: 0, open: 1, shut: 2, tongue: 3 } as const;
 
 const shoulderNear = { x: 54, y: 96 };
 const shoulderFar = { x: 93, y: 98 };
@@ -30,6 +33,10 @@ export const mouseRest = {
   headY: 0,
   eyes: MOUSE_EYES.open as number,
   eyeOpen: 1,
+  mouth: MOUSE_MOUTH.smile as number,
+  mouthOpen: 1,
+  tongue: 1,
+  tongueRot: 0,
   talk: 0,
   // Each arm goes from its shoulder to its hand (x, y), bowed by `B`.
   armNX: 48,
@@ -107,6 +114,22 @@ export function MousePuppet({ held }: { held?: ReactNode }) {
             strokeLinecap="round"
           />
           <ellipse data-p="mouthTalk" cx="38" cy="75" rx="5" ry="3.4" fill={ink} />
+          <ellipse data-p="mouthOpen" cx="37" cy="77" rx="7" ry="6" fill={ink} />
+          <path
+            data-p="mouthShut"
+            d="M28 73.5h18"
+            fill="none"
+            stroke={ink}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          <g data-p="mouthTongue">
+            <path d="M30 73q8 5 16 0-2 5-8 5t-8-5Z" fill={ink} />
+            <g data-p="tongue">
+              <path d="M31 75q7 2.5 14 0 2 18-7 19t-7-19Z" fill="#e0757a" />
+              <path d="M38 78v9" stroke="#b9525a" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+          </g>
           <g data-p="eyeOpen">
             <ellipse cx="50" cy="50" rx="4.5" ry="5.5" fill={ink} />
             <circle cx="48.5" cy="48" r="1.5" fill="#fff9ed" />
@@ -169,8 +192,11 @@ export class MouseRig {
     Object.assign(this.s, pose);
   }
   to(timeline: gsap.core.Timeline, pose: MousePose, vars: gsap.TweenVars = {}, at?: gsap.Position) {
-    const { eyes, ...moving } = pose;
-    if (eyes !== undefined) timeline.set(this.s, { eyes }, at);
+    const { eyes, mouth, ...moving } = pose;
+    const kinds: MousePose = {};
+    if (eyes !== undefined) kinds.eyes = eyes;
+    if (mouth !== undefined) kinds.mouth = mouth;
+    if (Object.keys(kinds).length) timeline.set(this.s, kinds, at);
     if (Object.keys(moving).length)
       timeline.to(
         this.s,
@@ -267,10 +293,25 @@ export class MouseRig {
     this.part('eyeHappy').setAttribute('display', s.eyes === MOUSE_EYES.happy ? 'inline' : 'none');
     this.part('eyeShut').setAttribute('display', s.eyes === MOUSE_EYES.shut ? 'inline' : 'none');
     if (open) this.part('eyeOpen').setAttribute('transform', about(50, 50, 0, 1, Math.max(0.08, s.eyeOpen)));
-    const speaking = s.talk > 0.03;
-    this.part('mouth').setAttribute('display', speaking ? 'none' : 'inline');
-    this.part('mouthTalk').setAttribute('display', speaking ? 'inline' : 'none');
+    const speaking = s.talk > 0.03 && s.mouth === MOUSE_MOUTH.smile;
+    const shown = (name: string, on: boolean) =>
+      this.part(name).setAttribute('display', on ? 'inline' : 'none');
+    shown('mouth', s.mouth === MOUSE_MOUTH.smile && !speaking);
+    shown('mouthTalk', speaking);
+    shown('mouthOpen', s.mouth === MOUSE_MOUTH.open);
+    shown('mouthShut', s.mouth === MOUSE_MOUTH.shut);
+    shown('mouthTongue', s.mouth === MOUSE_MOUTH.tongue);
     if (speaking) this.part('mouthTalk').setAttribute('transform', about(38, 75, 0, 1, 0.3 + s.talk));
+    if (s.mouth === MOUSE_MOUTH.open)
+      this.part('mouthOpen').setAttribute(
+        'transform',
+        about(37, 73, 0, 0.6 + 0.4 * s.mouthOpen, Math.max(0.1, s.mouthOpen + s.talk * 0.25)),
+      );
+    if (s.mouth === MOUSE_MOUTH.tongue)
+      this.part('tongue').setAttribute(
+        'transform',
+        about(38, 75, s.tongueRot, 1, Math.max(0.05, s.tongue + s.talk * 0.12)),
+      );
     // Walking, her arms swing against her feet.
     const nearX = s.armNX - swing * 7;
     const farX = s.armFX + swing * 7;
