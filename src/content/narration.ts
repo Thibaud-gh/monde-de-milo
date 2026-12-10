@@ -7,6 +7,8 @@ import gardenMouseLines from '../../scripts/garden-mouse-corpus.json';
 import hiccupLines from '../../scripts/hiccup-corpus.json';
 import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
+import picnicLines from '../../scripts/picnic-corpus.json';
+import picnicMouseLines from '../../scripts/picnic-mouse-corpus.json';
 import touchLines from '../../scripts/touch-corpus.json';
 import touchMouseLines from '../../scripts/touch-mouse-corpus.json';
 import { learner, personal } from './learner';
@@ -25,6 +27,8 @@ const written: Record<string, string> = {
   ...bodyMouseLines,
   ...touchLines,
   ...touchMouseLines,
+  ...picnicLines,
+  ...picnicMouseLines,
   ...ladybirdLines.narrator,
   ...ladybirdLines.milo,
   ...ladybirdLines.mouse,

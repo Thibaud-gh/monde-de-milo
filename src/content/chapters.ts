@@ -1,5 +1,6 @@
 import { partTitles } from './body';
 import { moveTitles } from './garden';
+import { picnicTitles } from './picnic';
 import { serviceTitles } from './session3';
 import { touchTitles } from './touch';
 import type { ActivityId, Food } from './week1';
@@ -140,17 +141,17 @@ export const chapters: ChapterContent[] = [
     id: 'pique-nique',
     theme: 'garden',
     title: 'Le pique-nique',
-    subtitle: 'On bouge, puis on goûte !',
-    available: false,
+    subtitle: 'Une pomme sur la tête !',
+    available: true,
     picture: 'picnic',
-    summary: '2 jeux · 1 histoire',
-    welcome: 'Deux jeux et une histoire',
+    // Its game with an adult and its story are still to come.
+    summary: '1 jeu',
+    welcome: 'Un jeu',
     listening: {
-      title: 'Le panier du pique-nique',
-      description: 'Écoute Milo : bouge, puis sers le goûter.',
+      title: 'Sur la tête !',
+      description: 'Milo et la souris jouent avec le pique-nique : une pomme sur la tête, lève le pain…',
+      stageTitles: picnicTitles,
     },
-    speaking: { title: 'Le grand jeu', description: 'Tous les mots que tu connais, avec Milo.' },
-    story: { title: 'Reviens, petite souris !', teaser: 'La souris part avec le pique-nique…' },
   },
 ];
 

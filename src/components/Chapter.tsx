@@ -11,6 +11,7 @@ import { Icon } from './Icon';
 import { PartFigure } from './BodyArt';
 import { MoveFigure } from './GardenArt';
 import { GestureFigure } from './TouchArt';
+import { PicnicFigure } from './PicnicArt';
 export function Chapter({
   index,
   onHome,
@@ -91,6 +92,8 @@ export function Chapter({
                       gesture={game.kind === 'speaking' ? 'raise-arms' : 'touch-nose'}
                       still
                     />
+                  ) : chapter.id === 'pique-nique' ? (
+                    <PicnicFigure who="milo" item="on-apple-head" still />
                   ) : chapter.theme === 'garden' ? (
                     <MoveFigure who="milo" move={game.kind === 'speaking' ? 'dance' : 'jump'} still />
                   ) : (

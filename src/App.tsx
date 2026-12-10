@@ -17,6 +17,7 @@ import { ServiceSpeaking } from './components/ServiceSpeaking';
 import { GardenListening } from './components/GardenListening';
 import { BodyListening } from './components/BodyListening';
 import { TouchListening } from './components/TouchListening';
+import { PicnicListening } from './components/PicnicListening';
 import { JacquesSpeaking } from './components/JacquesSpeaking';
 import { LadybirdStory } from './components/LadybirdStory';
 import { HiccupStory } from './components/HiccupStory';
@@ -45,6 +46,7 @@ const chapterScreens: Record<
   bouge: { Listening: GardenListening, Speaking: MovesSpeaking, Story: GardenStory },
   corps: { Listening: BodyListening, Speaking: LadybirdSpeaking, Story: LadybirdStory },
   jacques: { Listening: TouchListening, Speaking: JacquesSpeaking, Story: HiccupStory },
+  'pique-nique': { Listening: PicnicListening },
 };
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>

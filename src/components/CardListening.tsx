@@ -49,7 +49,7 @@ export type CardGame<Item extends string> = {
   ask: (who: Mover, item: Item, order?: boolean) => string;
   show: (who: Mover, item: Item) => string;
   // A second line for an example, said after the first (the one told saying what they do).
-  showReply?: (who: Mover, item: Item) => string;
+  showReply?: (who: Mover, item: Item) => string | undefined;
   cheer: (who: Mover, item: Item, order?: boolean) => string;
   // Once she has found it, shown in place of the cards while the cheer plays (the one told
   // doing it); `lead`, in seconds, before the cheer, and `hold` after it.

@@ -1,6 +1,7 @@
 import { chapters } from '../content/chapters';
 import { isPartTurn, knownParts } from '../content/body';
 import { isMoveTurn, knownMoves } from '../content/garden';
+import { isPicnicTurn, knownPicnics } from '../content/picnic';
 import { isTouchTurn, knownGestures } from '../content/touch';
 import type { ActivityId } from '../content/week1';
 import type { Engagement, LearningEvent } from './model';
@@ -100,14 +101,24 @@ export function touchCheckpoint(events: LearningEvent[], chapter: number, activi
       : undefined,
   );
 }
+export function picnicCheckpoint(events: LearningEvent[], chapter: number, activity: ActivityId) {
+  return savedTurns(events, chapter, activity, 'understanding', ({ picnicTurns }) =>
+    picnicTurns?.every(
+      turn => isPicnicTurn(turn) && turn.choices.every(id => knownPicnics(activity).includes(id)),
+    )
+      ? picnicTurns
+      : undefined,
+  );
+}
 // The garden's card games keep their turns under their own field.
 const cardCheckpoints: Record<
   string,
-  typeof moveCheckpoint | typeof partCheckpoint | typeof touchCheckpoint
+  typeof moveCheckpoint | typeof partCheckpoint | typeof touchCheckpoint | typeof picnicCheckpoint
 > = {
   bouge: moveCheckpoint,
   corps: partCheckpoint,
   jacques: touchCheckpoint,
+  'pique-nique': picnicCheckpoint,
 };
 function savedTurns<T>(
   events: LearningEvent[],

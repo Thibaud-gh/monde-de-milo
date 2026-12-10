@@ -3,6 +3,7 @@ import { phrase } from '../content/week1';
 import type { ServiceAnswer, ServiceScene, ServiceTurn } from '../content/session3';
 import type { Mime, Move, MoveTurn, Mover } from '../content/garden';
 import type { GestureId, TouchTurn } from '../content/touch';
+import type { PicnicId, PicnicTurn } from '../content/picnic';
 import type { Part, PartTurn, Shown } from '../content/body';
 export type PerformedAction = Action | 'tap' | 'incomplete';
 export type Attempt = {
@@ -74,6 +75,17 @@ export type Engagement = {
     phrase: string;
     target: { who: Mover; gesture: GestureId; order?: boolean };
     answer: { who: Mover; gesture: GestureId };
+    correct: boolean;
+    assisted: boolean;
+  };
+  // Garden chapter 4, the same three records for the picnic's cards. `order`: the other
+  // one gave the order, rather than the one shown saying what they have.
+  picnicTurns?: PicnicTurn[];
+  picnics?: PicnicId[];
+  picnicResponse?: {
+    phrase: string;
+    target: { who: Mover; picnic: PicnicId; order?: boolean };
+    answer: { who: Mover; picnic: PicnicId };
     correct: boolean;
     assisted: boolean;
   };
