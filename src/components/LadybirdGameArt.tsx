@@ -23,7 +23,7 @@ import { EYES, MOUTH, MiloPuppet, MiloRig, miloWhole, type MiloPose } from './ri
 // The picture of « Où est la coccinelle ? »: Milo in the garden of the story « Sur mon nez ! »,
 // with the flower beside him. Each round a ladybird flies in and lands on him while he
 // watches the sky; found, it flies to the flower, which keeps the ladybirds of the game:
-// three on the flower is the goal, and its three places are drawn from the start.
+// five on the flower is the goal, and its five places are drawn from the start.
 // The screen (LadybirdSpeaking.tsx) asks the stage for each moment of a round and plays the
 // voices; the moves are placed on the times of the lines (`lineTimes`).
 
@@ -31,16 +31,22 @@ import { EYES, MOUTH, MiloPuppet, MiloRig, miloWhole, type MiloPose } from './ri
 const grass = 372;
 const miloScale = 250 / 320;
 const miloAt = { x: 175, y: grass - 346 * miloScale };
-// The flower is the story's, drawn large enough to hold three ladybirds side by side.
+// The flower is the story's, drawn at the story's size, with a head made larger to hold
+// five ladybirds.
 const flowerAt = { x: 552, y: 390 };
 const flowerSize = 3.1;
-// Where the ladybirds sit on the flower's head, about its middle: two side by side and one
-// below, clear of each other (a ladybird is about 50 by 25 of the picture's units).
+const flowerHead = 1.37;
+// Where the ladybirds sit on the flower's head: a crown around its heart, filled from the
+// left round to the right and back along the bottom. A ladybird is about 50 by 28 of the
+// picture's units and stands above its mark; the middles of the five are 52 from the
+// heart, which leaves each clear of its neighbours.
 const spots = [
-  { x: -26, y: -6 },
-  { x: 30, y: -6 },
-  { x: 2, y: 32 },
-].map(({ x, y }) => ({ x: x / flowerSize, y: y / flowerSize }));
+  { x: -49.5, y: -16 },
+  { x: 0, y: -52 },
+  { x: 49.5, y: -16 },
+  { x: 30.6, y: 42 },
+  { x: -30.6, y: 42 },
+].map(({ x, y }) => ({ x: x / (flowerSize * flowerHead), y: (y + 11) / (flowerSize * flowerHead) }));
 
 const propsRest = {
   // The flower's head, bent by a ladybird landing.
@@ -58,6 +64,8 @@ const propsRest = {
   ghost0: 1,
   ghost1: 1,
   ghost2: 1,
+  ghost3: 1,
+  ghost4: 1,
 };
 type Props = typeof propsRest;
 const ringKey = (part: RingPart) => `ring${part[0].toUpperCase()}${part.slice(1)}` as keyof Props;
@@ -115,10 +123,13 @@ export class LadybirdStage {
     this.milo.set(waiting);
     this.bugs = Array.from(
       { length: ladybirdRounds },
-      (_, index) => new BugRig(this.part(`bug-${index}`), this.anchor('sky')),
+      // The first comes from far off to the right, the others from the sky just above him to
+      // the right, clear of the flower where the one before is landing.
+      (_, index) => new BugRig(this.part(`bug-${index}`), this.anchor(index ? 'above' : 'sky')),
     );
     for (let index = 0; index < start.found; index++) {
-      this.bugs[index].sit(this.anchor(`spot-${index}`));
+      // Facing the way the ones that flew there from Milo face.
+      this.bugs[index].sit(this.anchor(`spot-${index}`), -1);
       this.p[ghostKey(index)] = 0;
     }
     if (start.current && start.found < ladybirdRounds)
@@ -157,7 +168,6 @@ export class LadybirdStage {
   // he looks around for it, and asks. Returns when, from now, he asks, and when it is over.
   arrive(index: number, part: Part) {
     const tl = this.begin();
-    const { seconds } = lineTimes.where;
     this.M(tl, waiting, { duration: 0.4 }, 0);
     this.M(tl, { ...watching, lookX: 0.95, lookY: -0.95 }, { duration: 0.5, ease: 'power2.out' }, 0.25);
     // It comes in from the sky and swoops in front of him, where he follows it…
@@ -180,29 +190,14 @@ export class LadybirdStage {
     this.M(tl, { lookX: 0.9, lookY: 0.05, headRot: 8 }, { duration: 0.5, ease: 'power2.inOut' }, look + 0.6);
     // « Où est la coccinelle ? », to her, his paws out.
     const ask = look + 1.3;
-    this.M(
-      tl,
-      {
-        lookX: 0,
-        lookY: 0.1,
-        headRot: -5,
-        brows: 1,
-        mouth: MOUTH.smile,
-        ...shrugL,
-        ...(part === 'hand' ? {} : shrugR),
-      },
-      { duration: 0.35, ease: 'back.out(1.6)' },
-      ask - 0.3,
-    );
-    this.M(tl, { headRot: 4 }, { duration: 0.5, ease: 'sine.inOut' }, ask + 0.2);
-    this.M(tl, { ...armsRest, headRot: 0, brows: 0.6 }, { duration: 0.45 }, ask + seconds);
-    tl.addLabel('still', ask);
-    return this.end(tl, { ask, end: ask + seconds + 0.2 });
+    return this.end(tl, { ask, end: this.asks(tl, part, ask) });
   }
 
-  // She said where it is: he looks there, finds it and says so, the ladybird flies to the
-  // flower, and he cheers. Time 0 is the start of his line.
-  found(index: number, part: Part) {
+  // She said where it is: he looks there, finds it and says so, and the ladybird flies to
+  // the flower. After the last one he cheers; before that, the `next` one comes in while
+  // this one is on its way (see `handOver`). Time 0 is the start of his line; `ask` is when
+  // he asks about the next one, `clear` when his line's bubble goes.
+  found(index: number, part: Part, next?: Part): { end: number; ask?: number; clear?: number } {
     const tl = this.begin();
     const { seconds, word } = lineTimes.found[part];
     const bug = this.bugs[index];
@@ -275,7 +270,8 @@ export class LadybirdStage {
     }
     this.ring(tl, part, word + 0.05);
     tl.addLabel('still', word + 0.4);
-    // Off it goes to the flower; he watches it, delighted.
+    if (next) return this.handOver(tl, index, part, next);
+    // The last one. Off it goes to the flower; he watches it, delighted.
     const off = Math.max(seconds, word + 0.6) + 0.15;
     const flight = 1.1;
     const lands = off + flight;
@@ -302,17 +298,7 @@ export class LadybirdStage {
     );
     if (part === 'head') tl.set(this.milo.s, { frontL: 0 }, off + 0.45);
     this.M(tl, { lookY: 0.15 }, { duration: flight - 0.3, ease: 'sine.inOut' }, off + 0.6);
-    // It lands: the flower bows, its place fills, little stars burst out.
-    this.P(tl, { flower: -8 }, { duration: 0.1, ease: 'power1.out' }, lands);
-    this.P(tl, { flower: 0 }, { duration: 0.9, ease: 'elastic.out(1.3, 0.3)' }, lands + 0.1);
-    this.P(tl, { [ghostKey(index)]: 0 }, { duration: 0.2 }, lands);
-    tl.fromTo(
-      this.p,
-      { burst: 0 },
-      { burst: 1, duration: 0.8, ease: 'power2.out', immediateRender: false },
-      lands,
-    );
-    tl.set(this.p, { burst: 0 }, lands + 0.82);
+    this.landOnFlower(tl, index, lands);
     // He claps twice and hops.
     const clap = lands + 0.1;
     for (const at of [clap, clap + 0.3]) {
@@ -330,6 +316,117 @@ export class LadybirdStage {
     bug.flutter(tl, lands + 0.5, 0.35);
     this.M(tl, { ...armsRest, mouth: MOUTH.smile }, { duration: 0.4 }, clap + 0.75);
     return this.end(tl, { end: clap + 1.1 });
+  }
+
+  // From the end of a found line to the next question, with the two ladybirds in the air
+  // together. The found one takes off as he finishes naming the part; he sees it off with
+  // a glance and a hop, then looks up to the sky, where the next one comes in. It lands on
+  // the flower while he looks up there (she sees it; he already knows), and the next one
+  // darts down onto him while he still looks up. He blinks, looks away for it, and asks.
+  private handOver(tl: gsap.core.Timeline, index: number, part: Part, next: Part) {
+    const { seconds, word } = lineTimes.found[part];
+    const off = Math.max(word + 0.55, seconds - 0.3);
+    const flight = 0.85;
+    this.P(tl, { [ringKey(part)]: 0 }, { duration: 0.2 }, off - 0.05);
+    // From low on him it keeps low, across his tummy rather than in front of his face.
+    const low = part === 'foot' || part === 'belly';
+    this.bugs[index].fly(tl, this.anchor(`spot-${index}`), off, {
+      seconds: flight,
+      hop: low ? 12 : 45,
+      weave: 8,
+    });
+    this.landOnFlower(tl, index, off + flight);
+    // His eyes open to follow it (laughing, they would be shut), his paws back down out of
+    // its way, and a little hop.
+    this.M(
+      tl,
+      {
+        ...armsRest,
+        eyes: EYES.open,
+        mouth: MOUTH.smile,
+        brows: 0,
+        cross: 0,
+        eyeOpen: 1.15,
+        lookX: 0.95,
+        lookY: 0.1,
+        headRot: 7,
+        headY: 0,
+        footL: 0,
+        footLY: 0,
+        rot: 0,
+      },
+      { duration: 0.3, ease: 'power2.out' },
+      off,
+    );
+    if (part === 'head') tl.set(this.milo.s, { frontL: 0 }, off + 0.2);
+    this.M(tl, { y: -10, sy: 1.04, sx: 0.98 }, { duration: 0.15, ease: 'power2.out' }, off + 0.05);
+    this.M(tl, { y: 0, sy: 0.96, sx: 1.03 }, { duration: 0.13, ease: 'power2.in' }, off + 0.2);
+    this.M(tl, { sy: 1, sx: 1 }, spring(0.3), off + 0.33);
+    // The next one, from the sky above him to the right, straight down onto him.
+    const comes = off + 0.1;
+    const flies = 0.95;
+    this.bugs[index + 1].fly(tl, this.milo.anchor(next), comes, {
+      seconds: flies,
+      hop: next === 'head' ? 34 : 24,
+      weave: 18,
+    });
+    this.M(
+      tl,
+      { ...watching, eyes: EYES.open, mouth: MOUTH.smile, brows: 0.35 },
+      { duration: 0.35, ease: 'sine.inOut' },
+      off + 0.4,
+    );
+    const lands = comes + flies;
+    this.M(tl, { eyeOpen: 0.08 }, { duration: 0.07 }, lands + 0.15);
+    this.M(tl, { eyeOpen: 1.15 }, { duration: 0.12 }, lands + 0.22);
+    this.M(
+      tl,
+      { lookX: -0.9, lookY: -0.15, headRot: -8, headY: 0, brows: 0.6, mouth: MOUTH.oh, mouthOpen: 0.3 },
+      { duration: 0.3, ease: 'power2.inOut' },
+      lands + 0.3,
+    );
+    const ask = lands + 0.8;
+    const end = this.asks(tl, next, ask);
+    return this.end(tl, { end, ask, clear: comes });
+  }
+
+  // He turns to her, paws out, and asks « Où est la coccinelle ? » at `ask`; returns when
+  // it is over.
+  private asks(tl: gsap.core.Timeline, part: Part, ask: number) {
+    const { seconds } = lineTimes.where;
+    this.M(
+      tl,
+      {
+        lookX: 0,
+        lookY: 0.1,
+        headRot: -5,
+        brows: 1,
+        mouth: MOUTH.smile,
+        ...shrugL,
+        ...(part === 'hand' ? {} : shrugR),
+      },
+      { duration: 0.35, ease: 'back.out(1.6)' },
+      ask - 0.3,
+    );
+    this.M(tl, { headRot: 4 }, { duration: 0.5, ease: 'sine.inOut' }, ask + 0.2);
+    this.M(tl, { ...armsRest, headRot: 0, brows: 0.6 }, { duration: 0.45 }, ask + seconds);
+    tl.addLabel('still', ask);
+    return ask + seconds + 0.2;
+  }
+
+  // A ladybird lands on the flower at `at`: the flower bows, its place fills, little stars
+  // burst out.
+  private landOnFlower(tl: gsap.core.Timeline, index: number, at: number) {
+    this.P(tl, { flower: -8 }, { duration: 0.1, ease: 'power1.out' }, at);
+    this.P(tl, { flower: 0 }, { duration: 0.9, ease: 'elastic.out(1.3, 0.3)' }, at + 0.1);
+    this.P(tl, { [ghostKey(index)]: 0 }, { duration: 0.2 }, at);
+    tl.fromTo(
+      this.p,
+      { burst: 0 },
+      { burst: 1, duration: 0.8, ease: 'power2.out', immediateRender: false },
+      at,
+    );
+    tl.set(this.p, { burst: 0 }, at + 0.82);
   }
 
   // She named another part: he looks there (its ring asks « ? »), « Non. », he shakes his
@@ -379,7 +476,7 @@ export class LadybirdStage {
     return this.end(tl, { end: Math.max(seconds, back + 0.6) + 0.1 });
   }
 
-  // The end of the game: the three ladybirds on the flower, and Milo waves, delighted.
+  // The end of the game: the five ladybirds on the flower, and Milo waves, delighted.
   finale() {
     const tl = this.begin();
     this.M(tl, { ...handUp, ...delighted, lookX: 0.5, lookY: 0, headRot: 4 }, { duration: 0.3 }, 0);
@@ -471,7 +568,7 @@ export class LadybirdStage {
       const middle = this.place(this.anchor('flowerMiddle'));
       [0, 1, 2, 3, 4].forEach(index => {
         const turn = -Math.PI / 2 + ((index - 2) * Math.PI) / 3.2;
-        const far = 50 + 45 * p.burst;
+        const far = 72 + 45 * p.burst;
         this.part(`burst-${index}`).setAttribute(
           'transform',
           `translate(${(middle.x + far * Math.cos(turn)).toFixed(1)} ${(middle.y + far * Math.sin(turn)).toFixed(1)}) scale(${(1.6 - 0.6 * p.burst).toFixed(2)})`,
@@ -486,7 +583,7 @@ export class LadybirdStage {
 // one lands there (from Milo's side, so to the right).
 function Ghost({ index }: { index: number }) {
   const { x, y } = spots[index];
-  const size = (1.4 / flowerSize).toFixed(3);
+  const size = (1.4 / (flowerSize * flowerHead)).toFixed(3);
   return (
     <g
       data-s={`ghost-${index}`}
@@ -511,7 +608,7 @@ const Drawing = memo(function Drawing() {
       </g>
       <ellipse cx={flowerAt.x} cy={flowerAt.y - 1} rx="34" ry="6" fill="#65885C" opacity=".35" />
       <g transform={`translate(${flowerAt.x} ${flowerAt.y}) scale(${flowerSize})`}>
-        <Flower>
+        <Flower head={flowerHead}>
           <g data-anchor="flowerMiddle" />
           {spots.map((_, index) => (
             <Ghost key={index} index={index} />
@@ -534,6 +631,7 @@ const Drawing = memo(function Drawing() {
         <Ring key={part} part={part} />
       ))}
       <g data-anchor="sky" transform="translate(790 -40)" />
+      <g data-anchor="above" transform="translate(440 -50)" />
       {/* Where the ladybird hovers before it darts onto him: up to his right, where he
           looks. */}
       <g data-anchor="watch" transform="translate(478 128)" />

@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import {
+  cardTouchParts,
   gestureById,
   liftDown,
   liftUp,
@@ -13,7 +14,8 @@ import { EYES, MOUTH, miloWhole, type MiloPose, type MiloRig } from './MiloRig';
 import { miloMoves, mouseMoves } from './moveActs';
 import { MOUSE_EYES, MOUSE_MOUTH, mouseWhole, type MousePose, type MouseRig } from './MouseRig';
 
-// Garden chapter 3's gestures, for Milo and the mouse: the four parts touched, the arms,
+// Garden chapter 3's gestures, for Milo and the mouse: the nine parts touched (the cards
+// of the listening game show the first four: head, nose, belly, foot), the arms,
 // the head and the hand raised and lowered, the jump, the dance and the turn; and the
 // reactions of « Jacques a dit »: laughing and pointing at the one who moved, and the
 // embarrassment of being caught. See Figures.tsx for what an act is.
@@ -72,7 +74,7 @@ const miloDown: Record<LiftPart, MiloPose> = {
   hand: { armRX: 242, armRY: 298, armRB: -3, palmR: 1 },
 };
 // His right paw on each part. A paw that reaches his face or the top of his head is drawn
-// in front of his head (`frontR`), and he looks at what he touches.
+// in front of his head (`frontR`, `frontL`), and he looks at what he touches.
 const miloTouch: Record<TouchPart, MiloPose> = {
   head: { armRX: 192, armRY: 24, armRB: 80, palmR: 1, frontR: 1, headRot: -5, lookY: -0.5 },
   nose: { armRX: 182, armRY: 138, armRB: -30, palmR: 0, frontR: 1, cross: 1, eyeOpen: 1.15, lookY: 0.2 },
@@ -92,26 +94,122 @@ const miloTouch: Record<TouchPart, MiloPose> = {
     footRY: 8,
     footR: -6,
   },
+  // His left arm a little out from his side, and his right paw across his chest, pads
+  // on its upper arm: not folded (the « wait »), not a hug, since the left paw is out.
+  arms: {
+    armLX: 48,
+    armLY: 288,
+    armLB: 8,
+    palmL: 0,
+    armRX: 74,
+    armRY: 240,
+    armRB: -24,
+    palmR: 1,
+    // He looks at the arm he touches, his head turned to it.
+    headRot: -9,
+    headY: 4,
+    lookX: -1,
+    lookY: 0.9,
+  },
+  // His left paw held out beside his tummy, pads showing, clear of his body, and the tip
+  // of his right paw across his tummy landing on its pads. He looks at it, his head
+  // turned to it: someone waving looks at the one waved to.
+  hand: {
+    armLX: 46,
+    armLY: 262,
+    armLB: -6,
+    palmL: 1,
+    armRX: 64,
+    armRY: 234,
+    armRB: -26,
+    palmR: 0,
+    headRot: -9,
+    headY: 4,
+    lookX: -1,
+    lookY: 0.9,
+  },
+  // The pads of a paw beside each eye, the toes at its corner; his eyes stay open, wide,
+  // so that it is not hiding (`miloHide`, paws over the eyes).
+  eyes: {
+    armLX: 84,
+    armLY: 122,
+    armLB: -26,
+    palmL: 1,
+    frontL: 1,
+    armRX: 237,
+    armRY: 122,
+    armRB: 26,
+    palmR: 1,
+    frontR: 1,
+    eyeOpen: 1.35,
+    brows: 0.8,
+  },
+  // The tip of his paw on his mouth, from below; his nose and eyes show.
+  mouth: {
+    armRX: 164,
+    armRY: 196,
+    armRB: -40,
+    palmR: 1,
+    frontR: 1,
+    mouth: MOUTH.oh,
+    mouthOpen: 0.45,
+    lookY: 0.5,
+  },
+  // His tongue out, as in « Tire la langue ! », and the tip of his paw touching its tip
+  // from below; he looks at it cross-eyed.
+  tongue: {
+    armRX: 165,
+    armRY: 211,
+    armRB: -36,
+    palmR: 1,
+    frontR: 1,
+    mouth: MOUTH.tongue,
+    tongue: 1,
+    tongueRot: 0,
+    cross: 1,
+    eyeOpen: 1.15,
+  },
 };
+// The parts on his head: when his head is up (`miloUp.head`), the paws go up with it, so
+// that they still land on the part.
+const onHead: readonly TouchPart[] = ['head', 'nose', 'eyes', 'mouth', 'tongue'];
+// His touch of a part, from a pose (what he holds up).
+function miloOn(part: TouchPart, base: MiloPose): MiloPose {
+  const pose = { ...miloTouch[part] };
+  const lift = onHead.includes(part) ? (base.headY ?? 0) : 0;
+  if (lift && pose.armRY !== undefined) pose.armRY += lift;
+  if (lift && pose.armLY !== undefined) pose.armLY += lift;
+  return pose;
+}
 // The pose a part's arrow sits beside, in his box: [x, y].
 const miloArrow: Record<LiftPart, [number, number]> = { arms: [300, 120], head: [296, 40], hand: [306, 150] };
 
 // What the paw does once on the part: pats on the head and the tummy, a « boop » on the
-// nose (which squashes), a tap on the foot. Returns how long it takes.
-function miloTaps(tl: gsap.core.Timeline, rig: MiloRig, part: TouchPart, at: number) {
+// nose (which squashes), a tap on the foot, the arm and the held paw (which gives a
+// little), a tap beside each eye with both paws at once (the eyes stay open), and on the
+// mouth; the tongue wobbles at each touch. Returns how long it takes.
+function miloTaps(tl: gsap.core.Timeline, rig: MiloRig, part: TouchPart, at: number, base: MiloPose) {
   const s = rig.s;
-  const touched = miloTouch[part];
+  const touched = miloOn(part, base);
+  const x = touched.armRX ?? 0;
+  const y = touched.armRY ?? 0;
   const away: Record<TouchPart, MiloPose> = {
-    head: { armRY: (touched.armRY ?? 0) - 12 },
-    nose: { armRX: (touched.armRX ?? 0) + 10, armRY: (touched.armRY ?? 0) + 6 },
-    belly: { armRY: (touched.armRY ?? 0) - 16, armRX: (touched.armRX ?? 0) + 6 },
-    foot: { armRY: (touched.armRY ?? 0) - 12 },
+    head: { armRY: y - 12 },
+    nose: { armRX: x + 10, armRY: y + 6 },
+    belly: { armRY: y - 16, armRX: x + 6 },
+    foot: { armRY: y - 12 },
+    arms: { armRY: y - 16, armRX: x + 4 },
+    hand: { armRY: y - 14, armRX: x + 8 },
+    eyes: { armLX: (touched.armLX ?? 0) - 9, armRX: x + 9 },
+    mouth: { armRX: x + 8, armRY: y + 8 },
+    tongue: { armRX: x + 8, armRY: y + 10 },
   };
+  const back = Object.fromEntries(Object.keys(away[part]).map(key => [key, touched[key as keyof MiloPose]]));
   for (let i = 0; i < 2; i++) {
     const t = at + i * 0.3;
     tl.to(s, { ...away[part], duration: 0.14, ease: 'power2.out' }, t).to(
       s,
-      { armRX: touched.armRX, armRY: touched.armRY, duration: 0.12, ease: 'power3.in' },
+      { ...back, duration: 0.12, ease: 'power3.in' },
       t + 0.14,
     );
     if (part === 'nose')
@@ -122,23 +220,56 @@ function miloTaps(tl: gsap.core.Timeline, rig: MiloRig, part: TouchPart, at: num
         { sy: 1, sx: 1, duration: 0.14 },
         t + 0.3,
       );
+    if (part === 'hand')
+      tl.to(s, { armLY: (touched.armLY ?? 0) + 5, duration: 0.06 }, t + 0.24).to(
+        s,
+        { armLY: touched.armLY, duration: 0.14 },
+        t + 0.3,
+      );
+    if (part === 'tongue')
+      tl.to(s, { tongue: 0.82, tongueRot: i ? -12 : 12, duration: 0.06 }, t + 0.24).to(
+        s,
+        { tongue: 1, tongueRot: 0, duration: 0.2, ease: 'back.out(3)' },
+        t + 0.3,
+      );
   }
   return 0.6;
 }
 
 // The paw goes to the part: a reach that eases in, the arm in front of the head from the
-// moment the paw is past his shoulder.
+// moment the paw is past his shoulder. The tongue comes out first, as in « Tire la
+// langue ! ».
 function miloReach(tl: gsap.core.Timeline, rig: MiloRig, part: TouchPart, at: number, base: MiloPose) {
-  const { frontR, ...pose } = miloTouch[part];
+  const { frontR, frontL, mouth, mouthOpen, ...pose } = miloOn(part, base);
+  const s = rig.s;
   rig.to(tl, { ...base, ...pose }, { duration: 0.5, ease: 'power2.inOut' }, at);
-  tl.set(rig.s, { frontR: frontR ?? 0 }, at + 0.18);
+  tl.set(s, { frontR: frontR ?? 0, frontL: frontL ?? 0 }, at + 0.18);
+  // A paw that is up (both arms raised) and goes across to his other side comes down
+  // beside him first, instead of sweeping across his face.
+  if ((pose.armRX ?? 0) < 160 && s.armRY < 170)
+    tl.to(s, { armRX: 262, armRY: 250, duration: 0.22, ease: 'power2.in' }, at).to(
+      s,
+      { armRX: pose.armRX, armRY: pose.armRY, duration: 0.3, ease: 'power2.out' },
+      at + 0.22,
+    );
+  // The mouth changes once the paw is on it, not before.
+  if (mouth !== undefined && part === 'mouth')
+    tl.set(s, { mouth: base.mouth ?? MOUTH.smile }, at).set(
+      s,
+      { mouth, mouthOpen: mouthOpen ?? 1 },
+      at + 0.45,
+    );
+  else if (mouth !== undefined) tl.set(s, { mouth, mouthOpen: mouthOpen ?? 1 }, at);
+  if (part === 'tongue')
+    tl.set(s, { tongue: 0.05 }, at).to(s, { tongue: 1, duration: 0.35, ease: 'back.out(2)' }, at);
   return 0.5;
 }
 function miloLetGo(tl: gsap.core.Timeline, rig: MiloRig, to: MiloPose, at: number) {
   const pose = { ...to };
   delete pose.frontR;
+  delete pose.frontL;
   rig.to(tl, pose, { duration: 0.45, ease: 'power2.inOut' }, at);
-  tl.set(rig.s, { frontR: 0 }, at + 0.26);
+  tl.set(rig.s, { frontR: 0, frontL: 0 }, at + 0.26);
   return 0.45;
 }
 
@@ -169,6 +300,37 @@ const mouseTouch: Record<TouchPart, MousePose> = {
   // Bent right over, her hand on her near foot; her body turns about her feet, so the hand
   // is placed where the foot is once she is bent (62, 142 in her box).
   foot: { rot: -20, sy: 0.95, headRot: -8, armNX: 62, armNY: 132, armNB: -6 },
+  // Her near arm held out in front of her, low, and her far hand across her chest on it.
+  // She looks at it, her snout down to it.
+  arms: { armNX: 8, armNY: 118, armNB: 4, armFX: 34, armFY: 102, armFB: 8, headRot: -14, headY: 1 },
+  // Her near hand held up in front of her, and her far hand across her chest, on it; she
+  // looks at it.
+  hand: { armNX: 12, armNY: 86, armNB: -10, armFX: 19, armFY: 93, armFB: 12, headRot: -12, headY: 1 },
+  // A hand just under her eye and the other behind it; the eye stays open, wide.
+  eyes: {
+    armNX: 43,
+    armNY: 64,
+    armNB: -12,
+    armFX: 63,
+    armFY: 50,
+    armFB: 22,
+    headRot: 0,
+    headY: 0,
+    eyeOpen: 1.4,
+  },
+  // Her near hand on the corner of her mouth, under her snout, where her smile is drawn.
+  mouth: { armNX: 33, armNY: 76, armNB: -16, headRot: 0, headY: 0, mouth: MOUSE_MOUTH.smile },
+  // Her tongue out, forward, and her near hand touching its tip.
+  tongue: {
+    armNX: 25,
+    armNY: 99,
+    armNB: -6,
+    headRot: 0,
+    headY: 0,
+    mouth: MOUSE_MOUTH.tongue,
+    tongue: 1,
+    tongueRot: 24,
+  },
 };
 // Her near foot (drawn again by TouchMouse, as `foot`), its toes up to meet her hand.
 const footUp = { x: -3, y: -3, rotation: 16, svgOrigin: '72 143' };
@@ -178,17 +340,22 @@ const mouseArrow: Record<LiftPart, [number, number]> = { arms: [146, 40], head: 
 function mouseTaps(tl: gsap.core.Timeline, rig: MouseRig, part: TouchPart, at: number) {
   const s = rig.s;
   const touched = mouseTouch[part];
-  // The head is patted with her far hand, the rest with her near one.
+  const n = { x: touched.armNX ?? 0, y: touched.armNY ?? 0 };
+  const f = { x: touched.armFX ?? 0, y: touched.armFY ?? 0 };
+  // The head, the arm and the hand are patted with her far hand, the rest with her near
+  // one; both hands tap beside her eye.
   const away: Record<TouchPart, MousePose> = {
-    head: { armFY: (touched.armFY ?? 0) - 7 },
-    nose: { armNX: (touched.armNX ?? 0) + 6, armNY: (touched.armNY ?? 0) + 3 },
-    belly: { armNY: (touched.armNY ?? 0) - 8, armNX: (touched.armNX ?? 0) - 4 },
-    foot: { armNY: (touched.armNY ?? 0) - 7 },
+    head: { armFY: f.y - 7 },
+    nose: { armNX: n.x + 6, armNY: n.y + 3 },
+    belly: { armNY: n.y - 8, armNX: n.x - 4 },
+    foot: { armNY: n.y - 7 },
+    arms: { armFY: f.y - 8 },
+    hand: { armFY: f.y - 8, armFX: f.x + 3 },
+    eyes: { armNX: n.x - 4, armNY: n.y + 3, armFX: f.x + 4, armFY: f.y - 3 },
+    mouth: { armNX: n.x + 3, armNY: n.y + 5 },
+    tongue: { armNX: n.x + 2, armNY: n.y + 6 },
   };
-  const back =
-    part === 'head'
-      ? { armFX: touched.armFX, armFY: touched.armFY }
-      : { armNX: touched.armNX, armNY: touched.armNY };
+  const back = Object.fromEntries(Object.keys(away[part]).map(key => [key, touched[key as keyof MousePose]]));
   for (let i = 0; i < 2; i++) {
     const t = at + i * 0.3;
     tl.to(s, { ...away[part], duration: 0.14, ease: 'power2.out' }, t).to(
@@ -198,6 +365,14 @@ function mouseTaps(tl: gsap.core.Timeline, rig: MouseRig, part: TouchPart, at: n
     );
     if (part === 'nose')
       tl.to(s, { eyeOpen: 0.3, duration: 0.06 }, t + 0.24).to(s, { eyeOpen: 1, duration: 0.12 }, t + 0.3);
+    if (part === 'hand')
+      tl.to(s, { armNY: n.y + 3, duration: 0.06 }, t + 0.24).to(s, { armNY: n.y, duration: 0.14 }, t + 0.3);
+    if (part === 'tongue')
+      tl.to(s, { tongue: 0.8, tongueRot: 24 + (i ? -10 : 10), duration: 0.06 }, t + 0.24).to(
+        s,
+        { tongue: 1, tongueRot: 24, duration: 0.2, ease: 'back.out(3)' },
+        t + 0.3,
+      );
   }
   return 0.6;
 }
@@ -498,6 +673,8 @@ type Kit<Pose extends object, Rig> = {
   up: Record<Up, Pose>;
   down: Record<LiftPart, Pose>;
   touch: Record<TouchPart, Pose>;
+  // A touch of a part from a pose, which may hold the head up.
+  on: (part: TouchPart, base: Pose) => Pose;
   arrow: Record<LiftPart, [number, number]>;
   arrowSize: number;
   // The faces of the reactions.
@@ -505,7 +682,7 @@ type Kit<Pose extends object, Rig> = {
   surprised: Pose;
   reach: (tl: gsap.core.Timeline, rig: Rig, part: TouchPart, at: number, base: Pose, extra: Extra) => number;
   letGo: (tl: gsap.core.Timeline, rig: Rig, to: Pose, at: number, extra: Extra) => number;
-  taps: (tl: gsap.core.Timeline, rig: Rig, part: TouchPart, at: number) => number;
+  taps: (tl: gsap.core.Timeline, rig: Rig, part: TouchPart, at: number, base: Pose) => number;
   face: Record<FaceGesture, FaceChange<Pose>>;
   moving: (move: Moving) => { pose: Pose; play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => void };
 };
@@ -519,6 +696,7 @@ const miloKit: Kit<MiloPose, MiloRig> = {
   up: miloUp,
   down: miloDown,
   touch: miloTouch,
+  on: miloOn,
   arrow: miloArrow,
   arrowSize: 1,
   happy: { eyes: EYES.happy, mouth: MOUTH.smile },
@@ -534,6 +712,8 @@ const mouseKit: Kit<MousePose, MouseRig> = {
   up: mouseUp,
   down: mouseDown,
   touch: mouseTouch,
+  // Her touches of the face set her head level themselves.
+  on: part => mouseTouch[part],
   arrow: mouseArrow,
   arrowSize: 0.55,
   happy: { eyes: MOUSE_EYES.happy },
@@ -543,6 +723,13 @@ const mouseKit: Kit<MousePose, MouseRig> = {
     // Her near foot comes up a little to meet her hand.
     const foot = extra('foot');
     if (part === 'foot' && foot) tl.to(foot, { ...footUp, duration: 0.5, ease: 'power2.inOut' }, at);
+    // Her tongue comes out first, as in « Tire la langue ! ».
+    if (part === 'tongue')
+      tl.set(rig.s, { tongue: 0.05, tongueRot: 0 }, at).to(
+        rig.s,
+        { tongue: 1, tongueRot: 24, duration: 0.35, ease: 'back.out(2)' },
+        at,
+      );
     return 0.5;
   },
   letGo: (tl, rig, to, at, extra) => {
@@ -586,7 +773,7 @@ function cardTouch<Pose extends object, Rig extends AnyRig>(kit: Kit<Pose, Rig>,
       const foot = extra('foot');
       if (part === 'foot' && foot) gsap.set(foot, footUp);
       const loop = gsap.timeline({ repeat: -1 });
-      kit.taps(loop, rig, part, 0.1);
+      kit.taps(loop, rig, part, 0.1, kit.stand);
       kit.letGo(loop, rig, kit.stand, 1.5, extra);
       kit.reach(loop, rig, part, 2.7, kit.stand, extra);
       loop.set({}, {}, 3.3);
@@ -735,7 +922,7 @@ function cardActs<Pose extends object, Rig extends AnyRig>(
   turn: unknown,
 ) {
   const acts: Record<string, unknown> = { jump: moves.jump, dance: moves.dance, turn };
-  for (const part of ['head', 'nose', 'belly', 'foot'] as const) acts[`touch-${part}`] = cardTouch(kit, part);
+  for (const part of cardTouchParts) acts[`touch-${part}`] = cardTouch(kit, part);
   for (const part of ['arms', 'head', 'hand'] as const) {
     acts[`raise-${part}`] = cardLift(kit, part, true);
     acts[`lower-${part}`] = cardLift(kit, part, false);
@@ -917,14 +1104,13 @@ export type StageAct =
 // The pose a gesture ends in, from what was up before.
 function ending<Pose extends object>(kit: Kit<Pose, never>, id: GestureId, raised: Raised): Pose {
   const { verb, part } = partOf(id);
-  if (verb === 'touch')
-    return {
-      ...standing(
-        kit,
-        raised.filter(up => up === 'head'),
-      ),
-      ...kit.touch[part as TouchPart],
-    };
+  if (verb === 'touch') {
+    const base = standing(
+      kit,
+      raised.filter(up => up === 'head'),
+    );
+    return { ...base, ...kit.on(part as TouchPart, base) };
+  }
   if (verb === 'raise') return standing(kit, liftUp(raised, part as LiftPart));
   if (verb === 'lower')
     return { ...standing(kit, liftDown(raised, part as LiftPart)), ...kit.down[part as LiftPart] };
@@ -932,10 +1118,17 @@ function ending<Pose extends object>(kit: Kit<Pose, never>, id: GestureId, raise
   if (verb === 'sleep') return kit.moving('sleep').pose;
   return standing(kit, []);
 }
-// Caught with a face pulled: the face stays, the rest is surprise.
+// Caught with a face pulled: the face stays, the rest is surprise. Caught touching the
+// mouth or the tongue, the mouth stays as it is (the tongue out).
 function surprisedAt<Pose extends object>(kit: Kit<Pose, never>, id: GestureId): Pose {
   const surprised = { ...kit.surprised } as Record<string, unknown>;
-  if (isFace(id)) for (const key of Object.keys(kit.face[id].to)) delete surprised[key];
+  const { verb, part } = partOf(id);
+  const kept = isFace(id)
+    ? Object.keys(kit.face[id].to)
+    : verb === 'touch' && 'mouth' in kit.touch[part as TouchPart]
+      ? ['mouth', 'mouthOpen']
+      : [];
+  for (const key of kept) delete surprised[key];
   return surprised as Pose;
 }
 
@@ -981,16 +1174,26 @@ function stageAct<Pose extends object, Rig extends AnyRig & { s: Pose }>(
           laughing(tl, rig.s as never, faces.point);
         },
       };
-    case 'caught':
+    case 'caught': {
       // Frozen in the middle of it, eyes wide.
+      const pose = { ...ending(kit, act.gesture, act.raised), ...surprisedAt(kit, act.gesture) };
+      const { mouth, mouthOpen } = pose as { mouth?: number; mouthOpen?: number };
       return {
-        pose: { ...ending(kit, act.gesture, act.raised), ...surprisedAt(kit, act.gesture) },
+        pose,
         play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
           tidy(tl, extra);
+          // Touching the mouth, it changes once the paw is on it.
+          if (act.gesture === 'touch-mouth')
+            tl.set(rig.s, { mouth: (kit.stand as { mouth?: number }).mouth }, 0).set(
+              rig.s,
+              { mouth, mouthOpen },
+              0.3,
+            );
           tl.to(rig.s, { y: -6, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
           cheeks(tl, extra, who, true, 0.3);
         },
       };
+    }
     case 'hide':
       return {
         pose: { ...kit.stand, ...faces.hide },
@@ -1066,18 +1269,12 @@ function stageAct<Pose extends object, Rig extends AnyRig & { s: Pose }>(
           play: (tl: gsap.core.Timeline, rig: Rig, extra: Extra) => {
             calm(tl, extra);
             // A slower reach than the figure's own move, so that she sees the paw go.
-            kit.reach(
-              tl,
-              rig,
-              part as TouchPart,
-              0,
-              standing(
-                kit,
-                act.raised.filter(up => up === 'head'),
-              ),
-              extra,
+            const base = standing(
+              kit,
+              act.raised.filter(up => up === 'head'),
             );
-            kit.taps(tl, rig, part as TouchPart, 0.55);
+            kit.reach(tl, rig, part as TouchPart, 0, base, extra);
+            kit.taps(tl, rig, part as TouchPart, 0.55, base);
           },
         };
       const was =

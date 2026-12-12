@@ -13,6 +13,7 @@ import {
   gestureId,
   gestureIds,
   isTouchTurn,
+  jacquesTouches,
   kindOf,
   knownGestures,
   liftDown,
@@ -55,13 +56,39 @@ function seeded(seed: number) {
 }
 const activities = ['find', 'give', 'mission'] as const;
 
+// The fifteen gestures of the listening game's cards, which the five touches of « Jacques a
+// dit » alone leave as they were.
+const cardIds = [
+  'touch-head',
+  'touch-nose',
+  'touch-belly',
+  'touch-foot',
+  'raise-arms',
+  'lower-arms',
+  'raise-head',
+  'lower-head',
+  'raise-hand',
+  'lower-hand',
+  'open-eyes',
+  'close-eyes',
+  'open-mouth',
+  'close-mouth',
+  'pull-tongue',
+];
+const newTouches = ['touch-arms', 'touch-hand', 'touch-eyes', 'touch-mouth', 'touch-tongue'];
+
 describe('the language of garden chapter 3', () => {
-  it('has twenty-one gestures: fifteen of the body, then the six moves of chapter 1', () => {
+  it('has twenty-six gestures: the nine touches, up and down, the face, then the six moves of chapter 1', () => {
     expect(gestureIds).toEqual([
       'touch-head',
       'touch-nose',
       'touch-belly',
       'touch-foot',
+      'touch-arms',
+      'touch-hand',
+      'touch-eyes',
+      'touch-mouth',
+      'touch-tongue',
       'raise-arms',
       'lower-arms',
       'raise-head',
@@ -80,9 +107,46 @@ describe('the language of garden chapter 3', () => {
       'sleep',
       'walk',
     ]);
-    expect(bodyIds).toEqual(gestureIds.slice(0, 15));
+    expect(gestureIds.map(kindOf).filter(kind => kind === 'touch')).toHaveLength(9);
+    expect(gestureIds.map(kindOf).filter(kind => kind === 'lift')).toHaveLength(6);
     expect(gestureIds.map(kindOf).filter(kind => kind === 'face')).toHaveLength(5);
     expect(gestureIds.map(kindOf).filter(kind => kind === 'move')).toHaveLength(6);
+  });
+
+  it('lists each kind together, so that the dashboard prints each heading once', () => {
+    const kinds = gestureIds.map(kindOf);
+    const runs = kinds.filter((kind, i) => kind !== kinds[i - 1]);
+    expect(runs).toEqual(['touch', 'lift', 'face', 'move']);
+  });
+
+  it('touches the other five body words in « Jacques a dit » only', () => {
+    expect(jacquesTouches.map(gestureId)).toEqual(newTouches);
+    const say = (id: string) => [orderLine(gestureById(id)!), meLine(gestureById(id)!)];
+    expect(say('touch-arms')).toEqual(['Touche tes bras !', 'Je touche mes bras !']);
+    expect(say('touch-hand')).toEqual(['Touche ta main !', 'Je touche ma main !']);
+    expect(say('touch-eyes')).toEqual(['Touche tes yeux !', 'Je touche mes yeux !']);
+    expect(say('touch-mouth')).toEqual(['Touche ta bouche !', 'Je touche ma bouche !']);
+    expect(say('touch-tongue')).toEqual(['Touche ta langue !', 'Je touche ma langue !']);
+    for (const id of newTouches) {
+      const gesture = gestureById(id)!;
+      expect(kindOf(id), id).toBe('touch');
+      expect(touchClips.miloMe(gesture)).toBe(`touch-me-${id}`);
+      expect(touchClips.mouseMe(gesture)).toBe(`mouse-touch-me-${id}`);
+      expect(touchClips.jacques(gesture)).toBe(`narrator-jacques-${id}`);
+      expect(texts[`touch-me-${id}`]).toBe(meLine(gesture));
+      expect(texts[`mouse-touch-me-${id}`]).toBe(meLine(gesture));
+      expect(texts[`narrator-jacques-${id}`]).toBe(`Jacques a dit : t${orderLine(gesture).slice(1)}`);
+      // In the corpora, to be recorded; never an order of the listening game.
+      expect(miloCorpus, id).toHaveProperty([`touch-me-${id}`], meLine(gesture));
+      expect(mouseCorpus, id).toHaveProperty([`mouse-touch-me-${id}`], meLine(gesture));
+      expect(narratorCorpus, id).toHaveProperty([`narrator-jacques-${id}`], texts[`narrator-jacques-${id}`]);
+      expect(texts).not.toHaveProperty([touchClips.miloOrder(gesture)]);
+      expect(texts).not.toHaveProperty([touchClips.mouseOrder(gesture)]);
+      expect(jacquesGameClips()).toEqual(
+        expect.arrayContaining([`touch-me-${id}`, `mouse-touch-me-${id}`, `narrator-jacques-${id}`]),
+      );
+    }
+    expect(texts['narrator-jacques-touch-eyes']).toBe('Jacques a dit : touche tes yeux !');
   });
 
   it('says each one as an order and as « Je… », « J’ouvre » elided', () => {
@@ -117,6 +181,16 @@ describe('the language of garden chapter 3', () => {
 });
 
 describe('« Écoute bien ! »', () => {
+  it('shows the same fifteen gestures as before « Jacques a dit » touched every body word', () => {
+    expect(bodyIds).toEqual(cardIds);
+    for (const activity of activities) {
+      expect(knownGestures(activity).some(id => newTouches.includes(id))).toBe(false);
+      for (let seed = 1; seed < 20; seed++)
+        for (const turn of makeTouchTurns(activity, seeded(seed * 104729)))
+          expect([turn.target, ...turn.choices].every(id => cardIds.includes(id))).toBe(true);
+    }
+  });
+
   it('brings ten gestures, then the five of the face, then mixes all fifteen', () => {
     expect(touchLevels.find.fresh).toEqual(bodyIds.slice(0, 10));
     expect(touchLevels.give.fresh).toEqual([
@@ -278,6 +352,10 @@ describe('what Milo and the mouse hold up', () => {
 
   it('brings the arms down for a touch, keeps them for the face, and drops all for a move', () => {
     expect(afterGesture(['arms', 'head'], 'touch-nose')).toEqual(['head']);
+    for (const id of newTouches) {
+      expect(afterGesture(['arms', 'head'], id), id).toEqual(['head']);
+      expect(afterGesture(['other', 'hand'], id), id).toEqual([]);
+    }
     for (const id of ['open-eyes', 'close-mouth', 'pull-tongue'])
       expect(afterGesture(['arms', 'head'], id)).toEqual(['arms', 'head']);
     for (const id of ['jump', 'dance', 'turn', 'run', 'sleep', 'walk'])

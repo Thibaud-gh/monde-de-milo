@@ -4,8 +4,9 @@ import { hintKind, isHintKind, type CafeAction, type HintKind } from './liveCafe
 
 // Garden chapter 1's speaking game, « Que fait Milo ? », played over the same live
 // channel as the café games. Milo does a move on the iPad, the narrator asks what he is
-// doing, and she says « Milo saute. ». The parent taps the move she said.
-export const moveRounds = 3;
+// doing, and she says « Milo saute. ». The parent taps the move she said. Each of the five
+// moves once ends the game.
+export const moveRounds = 5;
 export type MovesBusy =
   // The narrator asks the first question: « Que fait Milo ? À toi de parler ! »
   | 'opening'
@@ -21,7 +22,7 @@ export type MovesState = {
   version: number;
   round: number;
   phase: 'watch' | 'finished';
-  // The moves of this game, one per round, all different.
+  // The moves of this game, one per round: each of the five once.
   plan: Move[];
   // What she said last, when it was not his move.
   said: Move | null;
@@ -46,7 +47,7 @@ export function newMoves(id: string, random = Math.random): MovesState {
     version: 0,
     round: 1,
     phase: 'watch',
-    plan: shuffled(speakingMoves, random).slice(0, moveRounds),
+    plan: shuffled(speakingMoves, random),
     said: null,
     hints: 0,
     model: null,
@@ -54,6 +55,11 @@ export function newMoves(id: string, random = Math.random): MovesState {
 }
 export function currentMove(state: MovesState) {
   return state.plan[state.round - 1];
+}
+// What the round sound button plays while the game waits for her answer: the narrator's
+// question, rather than « À toi de parler ! » or a hint said last.
+export function movesQuestion(state: MovesState) {
+  return state.phase === 'watch' && !state.busy ? 'narrator-what' : undefined;
 }
 export function openMoves(state: MovesState): MovesState {
   return { ...state, version: state.version + 1, busy: 'opening' };
@@ -108,6 +114,7 @@ export function isMovesState(value: unknown): value is MovesState {
     Array.isArray(state.plan) &&
     state.plan.length === moveRounds &&
     state.plan.every(isMove) &&
+    new Set(state.plan).size === moveRounds &&
     (state.said === null || isMove(state.said)) &&
     Number.isInteger(state.hints) &&
     state.hints >= 0 &&

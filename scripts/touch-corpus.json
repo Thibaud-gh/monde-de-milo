@@ -39,5 +39,10 @@
   "touch-me-pull-tongue": "Je tire la langue !",
   "touch-me-run": "Je cours !",
   "touch-me-sleep": "Je dors !",
-  "touch-me-walk": "Je marche !"
+  "touch-me-walk": "Je marche !",
+  "touch-me-touch-arms": "Je touche mes bras !",
+  "touch-me-touch-hand": "Je touche ma main !",
+  "touch-me-touch-eyes": "Je touche mes yeux !",
+  "touch-me-touch-mouth": "Je touche ma bouche !",
+  "touch-me-touch-tongue": "Je touche ma langue !"
 }

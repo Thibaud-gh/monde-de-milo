@@ -288,5 +288,10 @@
   "picnic-order-drink-milk": "Bois le lait !",
   "picnic-me-drink-milk": "Je bois le lait !",
   "picnic-order-drink-water": "Bois l’eau !",
-  "picnic-me-drink-water": "Je bois l’eau !"
+  "picnic-me-drink-water": "Je bois l’eau !",
+  "touch-me-touch-arms": "Je touche mes bras !",
+  "touch-me-touch-hand": "Je touche ma main !",
+  "touch-me-touch-eyes": "Je touche mes yeux !",
+  "touch-me-touch-mouth": "Je touche ma bouche !",
+  "touch-me-touch-tongue": "Je touche ma langue !"
 }

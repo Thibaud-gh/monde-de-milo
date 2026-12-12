@@ -19,6 +19,7 @@ import {
   currentPart,
   isLadybirdCommand,
   isLadybirdState,
+  ladybirdQuestion,
   ladybirdRounds,
   ladybirdsFound,
   newLadybird,
@@ -49,17 +50,21 @@ describe('« Où est la coccinelle ? »', () => {
     expect(activityState([], index, 'mission', 'speaking')).toBe('ready');
   });
 
-  it('lands three ladybirds, each on a different part, from all five parts', () => {
-    const seen = new Set<Part>();
+  it('lands five ladybirds, one on each part, in an order of its own', () => {
+    expect(ladybirdRounds).toBe(5);
+    const firsts = new Set<Part>();
+    const orders = new Set<string>();
     for (let seed = 1; seed < 40; seed++) {
       // Seeds far apart: the first draw of small seeds is always close to 0.
       const game = newLadybird('g', seeded(seed * 104729));
       expect(isLadybirdState(game)).toBe(true);
       expect(game.plan).toHaveLength(ladybirdRounds);
-      expect(new Set(game.plan).size).toBe(ladybirdRounds);
-      game.plan.forEach(part => seen.add(part));
+      expect(new Set(game.plan)).toEqual(new Set(allParts));
+      firsts.add(game.plan[0]);
+      orders.add(game.plan.join());
     }
-    expect(seen).toEqual(new Set(allParts));
+    expect(firsts).toEqual(new Set(allParts));
+    expect(orders.size).toBeGreaterThan(20);
   });
 
   it('opens with the first ladybird, then waits for her answer', () => {
@@ -105,7 +110,7 @@ describe('« Où est la coccinelle ? »', () => {
     expect(ladybirdsFound(next)).toBe(1);
   });
 
-  it('ends with three ladybirds on the flower', () => {
+  it('ends with five ladybirds on the flower', () => {
     let game = started(6);
     for (let round = 1; round <= ladybirdRounds; round++) {
       game = settleLadybird(tap(game, 'approve', currentPart(game))!)!;
@@ -114,7 +119,20 @@ describe('« Où est la coccinelle ? »', () => {
     expect(game.phase).toBe('finished');
     expect(ladybirdsFound(game)).toBe(ladybirdRounds);
     expect(isLadybirdState(game)).toBe(true);
-    expect(tap(game, 'approve', game.plan[2])).toBeUndefined();
+    expect(tap(game, 'approve', game.plan[4])).toBeUndefined();
+  });
+
+  it('replays his question while it waits for her answer, whatever was said last', () => {
+    const opening = openLadybird(newLadybird('g', seeded(5)));
+    expect(ladybirdQuestion(opening)).toBeUndefined();
+    const game = settleLadybird(opening)!;
+    expect(ladybirdQuestion(game)).toBe(whereClip);
+    const hinted = tap(game, 'hint')!;
+    expect(ladybirdQuestion(hinted)).toBe(whereClip);
+    const other = allParts.find(part => part !== currentPart(game))!;
+    const wrong = tap(game, 'approve', other)!;
+    expect(ladybirdQuestion(wrong)).toBeUndefined();
+    expect(ladybirdQuestion(settleLadybird(wrong)!)).toBe(whereClip);
   });
 
   it('ignores a command for another game or an older state', () => {
@@ -134,8 +152,12 @@ describe('« Où est la coccinelle ? »', () => {
     expect(isLadybirdCommand({ ...command, hint: 'whole' })).toBe(true);
     expect(isLadybirdCommand({ ...command, hint: 'all' })).toBe(false);
     const game = newLadybird('g', seeded(1));
-    expect(isLadybirdState({ ...game, plan: ['foot', 'tail', 'nose'] })).toBe(false);
-    expect(isLadybirdState({ ...game, round: 4 })).toBe(false);
+    expect(isLadybirdState({ ...game, plan: ['foot', 'tail', 'nose', 'head', 'hand'] })).toBe(false);
+    // Three ladybirds, as the game had before, or one part twice.
+    expect(isLadybirdState({ ...game, plan: game.plan.slice(0, 3) })).toBe(false);
+    expect(isLadybirdState({ ...game, plan: [...game.plan.slice(0, 4), game.plan[0]] })).toBe(false);
+    expect(isLadybirdState({ ...game, round: 5 })).toBe(true);
+    expect(isLadybirdState({ ...game, round: 6 })).toBe(false);
     expect(isLadybirdState({ ...game, game: 'moves' })).toBe(false);
   });
 });

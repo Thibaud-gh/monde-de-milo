@@ -24,6 +24,7 @@ import {
   isMovesCommand,
   isMovesState,
   moveRounds,
+  movesQuestion,
   newMoves,
   openMoves,
   settleMoves,
@@ -126,10 +127,31 @@ group('« Que fait Milo ? »', () => {
     hint?: 'starter' | 'whole',
   ) => advanceMoves(state, { id: state.id, version: state.version, action, commandId: 'c', move, hint });
 
-  it('plans three different moves', () => {
+  it('plans the five moves, each once, in an order of its own', () => {
+    expect(moveRounds).toBe(5);
+    const orders = new Set<string>();
+    for (let seed = 1; seed < 30; seed++) {
+      const game = newMoves('g', seeded(seed * 104729));
+      expect(game.plan).toHaveLength(moveRounds);
+      expect(new Set(game.plan)).toEqual(new Set(speakingMoves));
+      expect(isMovesState(game)).toBe(true);
+      orders.add(game.plan.join());
+    }
+    expect(orders.size).toBeGreaterThan(15);
     const game = newMoves('g', seeded(2));
-    expect(new Set(game.plan).size).toBe(moveRounds);
-    expect(isMovesState(game)).toBe(true);
+    expect(isMovesState({ ...game, plan: game.plan.slice(0, 3) })).toBe(false);
+    expect(isMovesState({ ...game, plan: [...game.plan.slice(0, 4), game.plan[0]] })).toBe(false);
+    expect(isMovesState({ ...game, round: 5 })).toBe(true);
+    expect(isMovesState({ ...game, round: 6 })).toBe(false);
+  });
+
+  it('replays the narrator’s question, not « À toi de parler ! » or a hint', () => {
+    const opening = openMoves(newMoves('g', seeded(3)));
+    expect(movesQuestion(opening)).toBeUndefined();
+    const game = settleMoves(opening)!;
+    expect(movesQuestion(game)).toBe('narrator-what');
+    expect(movesQuestion(tap(game, 'hint')!)).toBe('narrator-what');
+    expect(narrationFor('narrator-what').text).toBe('Que fait Milo ?');
   });
 
   it('gives the starter « Milo… », then the whole sentence', () => {
@@ -160,7 +182,7 @@ group('« Que fait Milo ? »', () => {
     expect(settleMoves(right)).toMatchObject({ round: 2, busy: 'asking', hints: 0 });
   });
 
-  it('finishes after three moves', () => {
+  it('finishes after five moves', () => {
     let game = settleMoves(openMoves(newMoves('g', seeded(6))))!;
     for (let round = 1; round <= moveRounds; round++) {
       game = settleMoves(tap(game, 'approve', currentMove(game))!)!;

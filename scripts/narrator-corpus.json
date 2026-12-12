@@ -103,5 +103,10 @@
   "narrator-verb-walk": "Marche !",
   "narrator-part-eyes": "les yeux",
   "narrator-part-mouth": "la bouche",
-  "narrator-part-tongue": "la langue"
+  "narrator-part-tongue": "la langue",
+  "narrator-jacques-touch-arms": "Jacques a dit : touche tes bras !",
+  "narrator-jacques-touch-hand": "Jacques a dit : touche ta main !",
+  "narrator-jacques-touch-eyes": "Jacques a dit : touche tes yeux !",
+  "narrator-jacques-touch-mouth": "Jacques a dit : touche ta bouche !",
+  "narrator-jacques-touch-tongue": "Jacques a dit : touche ta langue !"
 }

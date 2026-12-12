@@ -90,6 +90,19 @@ export function openService(state: ServiceState): ServiceState {
 export function customerOf(state: ServiceState) {
   return customers[state.round - 1];
 }
+// What the round sound button plays while the game waits for her: what she is answering,
+// as it was first said (the customer's « J’ai faim. », or Milo's question), rather than a
+// hint or a « Non, merci. » said last.
+export function serviceQuestion(state: ServiceState): string | undefined {
+  if (state.busy || state.phase === 'finished') return;
+  if (state.phase === 'offer') {
+    const { who, need } = customerOf(state);
+    return `${who === 'mouse' ? 'mouse' : 's3'}-${need}`;
+  }
+  if (state.phase === 'need') return 's3-ask-need';
+  if (state.phase === 'answer') return state.food ? `s3-offer-${state.food}` : undefined;
+  return 's3-ask-doing';
+}
 export function customerAccepts(customer: Customer, food: Food) {
   return customer.who === 'mouse' ? food === 'cheese' : matchesNeed(customer.need, food);
 }

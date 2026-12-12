@@ -39,6 +39,7 @@ const pause = (seconds: number) => new Promise<void>(resolve => setTimeout(resol
 // After this many orders the game counts as played once (the chapter card then offers to
 // play it again); she can go on for as long as she likes.
 const playedAfter = 3;
+const yourTurnClip = 'narrator-your-turn';
 
 type Acts = Record<Mover, StageAct>;
 const standingActs = (raised: Record<Mover, Up[]>): Acts => ({
@@ -61,7 +62,7 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
   const [acts, setActs] = useState<Acts>(() => standingActs(game.raised));
   // What is being said, and by whom: the narrator from off-stage, or Milo or the mouse in
   // a bubble above them.
-  const [line, setLine] = useState<{ text: string; who: Mover | 'narrator' }>();
+  const [line, setLine] = useState<{ text: string; who: Mover | 'narrator'; clip: string }>();
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
   const [player] = useState(() => new Audio());
@@ -103,7 +104,7 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
   function speak(clip: string, who: Mover | 'narrator', onStart?: () => void) {
     const { audio, text } = narrationFor(clip);
     lastLine.current = { clip, who };
-    setLine({ text, who });
+    setLine({ text, who, clip });
     setAudioError(false);
     return new Promise<void>(resolve => {
       const timer = setTimeout(resolve, 6000);
@@ -151,7 +152,7 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
       await pause(jacquesTimes.hello);
       if (!alive()) return;
       setActs(standingActs(raised));
-      await speak('narrator-your-turn', 'narrator', heard);
+      await speak(yourTurnClip, 'narrator', heard);
       if (alive()) settle();
       return;
     }
@@ -293,9 +294,32 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
 
   const { busy } = game;
   const bubble = line && line.who !== 'narrator' ? line : undefined;
+  // « À toi de parler ! » is written once, at the bottom, and shows while the narrator says it.
+  const yourTurn = line?.clip === yourTurnClip;
   return (
     <main className="speaking-game live-cafe garden-speaking jacques-speaking child-screen">
-      <CafeHeader title={title} onBack={leave}>
+      <CafeHeader
+        title={title}
+        onBack={leave}
+        narrator={
+          line?.who === 'narrator' && !yourTurn ? (
+            <p className="narrator-line">{line.text}</p>
+          ) : (
+            !bubble &&
+            game.orders === 0 && (
+              // Before her first order, for the grown-up: the iPad stands up so that she can play.
+              <p className="jacques-setup">Mets la tablette debout. C’est toi, Jacques !</p>
+            )
+          )
+        }
+        notice={
+          audioError && (
+            <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
+              Touche ici pour réécouter.
+            </button>
+          )
+        }
+      >
         <button
           className="round yellow"
           aria-label="Réécouter"
@@ -305,23 +329,6 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
           <Icon name="sound" />
         </button>
       </CafeHeader>
-      {audioError && (
-        <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
-          Touche ici pour réécouter.
-        </button>
-      )}
-      {line?.who === 'narrator' ? (
-        <p className="narrator-line" aria-live="polite">
-          {line.text}
-        </p>
-      ) : game.orders === 0 ? (
-        // Before her first order, for the grown-up: the iPad stands up so that she can play.
-        <p className="jacques-setup">Mets la tablette debout. C’est toi, Jacques !</p>
-      ) : (
-        <p className="narrator-line" aria-hidden="true" style={{ visibility: 'hidden' }}>
-          {' '}
-        </p>
-      )}
       {/* The verbs on her left and the words of the body on her right, out of the way of
           Milo and the mouse; a row of each kind (touch, up and down, the face, the moves). */}
       <div className="jacques-play">
@@ -367,7 +374,7 @@ function ConnectedJacques({ owner, onHome }: { owner: string; onHome: () => void
         />
       </div>
       <div className="jacques-bottom">
-        <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
+        <p className="cafe-speaking-turn" style={busy && !yourTurn ? { visibility: 'hidden' } : undefined}>
           <Icon name="speak" size={52} /> À toi de parler !
         </p>
       </div>

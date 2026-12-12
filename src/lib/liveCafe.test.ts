@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { cafeFoods } from '../content/cafe';
 import { narrationFor } from '../content/narration';
 import { foods, type Food } from '../content/week1';
-import { advanceCafe, isCafeCommand, type CafeAction, type CafeState } from './liveCafe';
+import { advanceCafe, cafeQuestion, isCafeCommand, type CafeAction, type CafeState } from './liveCafe';
 
 const order: CafeState = {
   id: 'cafe',
@@ -20,6 +20,15 @@ const command = (state: CafeState, action: CafeAction, food?: Food) => ({
   action,
   commandId: 'tap',
   food,
+});
+
+describe('the sound button', () => {
+  it('replays Milo’s question, not the hint said since', () => {
+    const hinted = { ...order, hints: 2, hintFood: 'banana' as const };
+    expect(cafeQuestion(hinted)).toBe('s2-question');
+    expect(cafeQuestion({ ...hinted, phase: 'have', food: 'apple' })).toBe('cafe-have-question');
+    expect(cafeQuestion({ ...order, phase: 'finished' })).toBeUndefined();
+  });
 });
 
 describe('live café turn changes', () => {

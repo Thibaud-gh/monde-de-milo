@@ -58,12 +58,13 @@ export function Ring({ part }: { part: RingPart }) {
 
 // The flower, standing on the point (0, 0), its head bent by `data-s="flowerHead"`.
 // `children` are drawn on its head, about the middle of it: the marks a ladybird lands on.
-export function Flower({ children }: { children?: ReactNode }) {
+// `head` enlarges the head alone, on the same stem: the game's flower holds five ladybirds.
+export function Flower({ children, head = 1 }: { children?: ReactNode; head?: number }) {
   return (
     <g data-s="flowerHead">
       <path d="M0 0q-3-26 0-52" fill="none" stroke="#5f9160" strokeWidth="4" strokeLinecap="round" />
       <path d="M0-16q-13-2-18-13 13 0 18 13Z" fill="#5f9160" />
-      <g transform="translate(0 -54)">
+      <g transform={head === 1 ? 'translate(0 -54)' : `translate(0 -54) scale(${head})`}>
         {[0, 60, 120, 180, 240, 300].map(turn => (
           <ellipse key={turn} cy="-10" rx="6" ry="10" fill="#fffdf6" transform={`rotate(${turn})`} />
         ))}

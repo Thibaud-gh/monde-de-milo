@@ -36,5 +36,10 @@
   "mouse-touch-me-pull-tongue": "Je tire la langue !",
   "mouse-touch-me-run": "Je cours !",
   "mouse-touch-me-sleep": "Je dors !",
-  "mouse-touch-me-walk": "Je marche !"
+  "mouse-touch-me-walk": "Je marche !",
+  "mouse-touch-me-touch-arms": "Je touche mes bras !",
+  "mouse-touch-me-touch-hand": "Je touche ma main !",
+  "mouse-touch-me-touch-eyes": "Je touche mes yeux !",
+  "mouse-touch-me-touch-mouth": "Je touche ma bouche !",
+  "mouse-touch-me-touch-tongue": "Je touche ma langue !"
 }

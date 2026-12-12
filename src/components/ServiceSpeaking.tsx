@@ -20,6 +20,7 @@ import {
   isServiceCommand,
   newService,
   openService,
+  serviceQuestion,
   serviceRounds,
   settleService,
   type Customer,
@@ -427,8 +428,14 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
     show(newService(crypto.randomUUID()));
     if (status === 'connected' && parentPresent) startVisit();
   }
+  // The notice replays the line that could not be heard; the round button, what she is
+  // answering.
   function replayLine() {
     if (lastLine.current) say(lastLine.current);
+  }
+  function askAgain() {
+    const clip = serviceQuestion(latest.current);
+    if (clip) say(clip);
   }
 
   const { busy } = cafe;
@@ -494,28 +501,27 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
     : 'Mon assiette';
 
   const header = (
-    <>
-      <CafeHeader title={title} onBack={leave}>
-        <button
-          className="round yellow"
-          aria-label="Réécouter"
-          onClick={replayLine}
-          disabled={!!busy || !lastLine.current}
-        >
-          <Icon name="sound" />
-        </button>
-      </CafeHeader>
-      {audioError && (
-        <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
-          Touche ici pour réécouter.
-        </button>
-      )}
-      {narration && !busy && (
-        <p className="narrator-line" aria-live="polite">
-          {narration}
-        </p>
-      )}
-    </>
+    <CafeHeader
+      title={title}
+      onBack={leave}
+      narrator={narration && !busy && <p className="narrator-line">{narration}</p>}
+      notice={
+        audioError && (
+          <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
+            Touche ici pour réécouter.
+          </button>
+        )
+      }
+    >
+      <button
+        className="round yellow"
+        aria-label="Réécouter"
+        onClick={askAgain}
+        disabled={!serviceQuestion(cafe)}
+      >
+        <Icon name="sound" />
+      </button>
+    </CafeHeader>
   );
   const bubble = speech && (
     <div className="speech-paper" aria-live="polite">
@@ -616,11 +622,10 @@ function ConnectedService({ owner, onHome }: { owner: string; onHome: () => void
       <div className="cafe-speaking-place">
         {plate}
         <div className="cafe-speaking-caption">
-          {!busy && (
-            <p className="cafe-speaking-turn">
-              <Icon name="speak" size={52} /> À toi de parler !
-            </p>
-          )}
+          {/* Hidden rather than taken away, so that the plate above stays where it is. */}
+          <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
+            <Icon name="speak" size={52} /> À toi de parler !
+          </p>
           <span aria-live="polite">{onPlate ? labelOf(onPlate) : plateOwner}</span>
         </div>
       </div>

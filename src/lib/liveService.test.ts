@@ -23,6 +23,7 @@ import {
   oddChance,
   openService,
   pickOffer,
+  serviceQuestion,
   settleService,
   type ServiceAnswer,
   type ServiceState,
@@ -191,6 +192,34 @@ describe('part two: the child orders', () => {
     expect(pickOffer('hungry', [], () => oddChance)).not.toBe('shoe');
     for (const item of Object.keys(oddities) as Oddity[])
       expect(pickOffer(oddities[item].need, [], always)).toBe(item);
+  });
+});
+
+describe('the sound button', () => {
+  it('replays what she is answering, as first said, not a hint or a refusal', () => {
+    const opening = openService(newService('visit'));
+    expect(serviceQuestion(opening)).toBeUndefined();
+    const first = settleService(opening)!;
+    expect(serviceQuestion(first)).toBe('s3-hungry');
+    expect(serviceQuestion(tap(first, 'hint')!)).toBe('s3-hungry');
+    const refused = tap(first, 'approve', { food: 'water' })!;
+    expect(serviceQuestion(refused)).toBeUndefined();
+    expect(serviceQuestion(settled(refused))).toBe('s3-hungry');
+    const mouse = { ...newService('visit'), round: 3, need: customers[2].need };
+    expect(serviceQuestion(mouse)).toBe('mouse-hungry');
+    expect(serviceQuestion(partTwo())).toBe('s3-ask-need');
+    const offered = settled(tap(partTwo(), 'approve', { need: 'hungry' })!);
+    expect(serviceQuestion(offered)).toBe(`s3-offer-${offered.food}`);
+    const served = settled(tap(offered, 'approve', { answer: 'yes' })!);
+    expect(serviceQuestion(served)).toBe('s3-ask-doing');
+    for (const clip of [
+      's3-hungry',
+      'mouse-hungry',
+      's3-ask-need',
+      `s3-offer-${offered.food}`,
+      's3-ask-doing',
+    ])
+      expect(narrationFor(clip).text, clip).toBeTruthy();
   });
 });
 

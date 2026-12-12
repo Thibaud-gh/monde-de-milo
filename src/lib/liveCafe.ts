@@ -34,6 +34,12 @@ export type CafeCommand = {
   hint?: HintKind;
 };
 
+// What the round sound button plays: Milo's question, rather than the narrator's hint that
+// may have been said since.
+export function cafeQuestion(state: CafeState) {
+  if (state.phase === 'finished') return;
+  return state.phase === 'have' ? 'cafe-have-question' : 's2-question';
+}
 export function advanceCafe(state: CafeState, command: CafeCommand): CafeState | undefined {
   if (
     state.id !== command.id ||

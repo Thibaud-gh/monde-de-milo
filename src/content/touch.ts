@@ -5,7 +5,7 @@ import { shuffled, type ActivityId } from './week1';
 
 // Garden chapter 3, « Touche ton nez ! »: moving the body. Each gesture is heard as an
 // order (« Touche ton nez ! », « Lève les bras ! ») and as what the one doing it says
-// (« Je touche mon nez ! », « Je lève les bras ! »). « Touche » takes « ton » and « ta »;
+// (« Je touche mon nez ! », « Je lève les bras ! »). « Touche » takes « ton », « ta » and « tes »;
 // « lève » and « baisse » take « le », « la », « les », as French says them; so do « ouvre »
 // and « ferme » (les yeux, la bouche) and « tire » (la langue). The six moves of chapter 1
 // join them as orders, without a part: « Saute ! », « Cours ! »…
@@ -25,13 +25,22 @@ export const verbs = {
 } as const;
 export type Verb = keyof typeof verbs;
 
-// The parts each verb goes with, as said after it: to someone else, and of oneself.
+// The parts each verb goes with, as said after it: to someone else, and of oneself. Every
+// body word can be touched in « Jacques a dit »; the listening game touches only the first
+// four (`cardTouchParts`).
 export const touchParts = {
   head: { yours: 'ta tête', mine: 'ma tête', word: 'la tête' },
   nose: { yours: 'ton nez', mine: 'mon nez', word: 'le nez' },
   belly: { yours: 'ton ventre', mine: 'mon ventre', word: 'le ventre' },
   foot: { yours: 'ton pied', mine: 'mon pied', word: 'le pied' },
+  arms: { yours: 'tes bras', mine: 'mes bras', word: 'les bras' },
+  hand: { yours: 'ta main', mine: 'ma main', word: 'la main' },
+  eyes: { yours: 'tes yeux', mine: 'mes yeux', word: 'les yeux' },
+  mouth: { yours: 'ta bouche', mine: 'ma bouche', word: 'la bouche' },
+  tongue: { yours: 'ta langue', mine: 'ma langue', word: 'la langue' },
 } as const;
+export const cardTouchParts = ['head', 'nose', 'belly', 'foot'] as const;
+export const jacquesTouchParts = ['arms', 'hand', 'eyes', 'mouth', 'tongue'] as const;
 export const liftParts = {
   arms: { yours: 'les bras', mine: 'les bras', word: 'les bras' },
   head: { yours: 'la tête', mine: 'la tête', word: 'la tête' },
@@ -57,9 +66,8 @@ export type Gesture =
 
 const touch = (part: TouchPart): Gesture => ({ verb: 'touch', part });
 const lift = (verb: 'raise' | 'lower', part: LiftPart): Gesture => ({ verb, part });
-// The gestures of the body: something done with a part of it.
-export const bodyGestures: Gesture[] = [
-  ...(Object.keys(touchParts) as TouchPart[]).map(touch),
+const cardTouches = cardTouchParts.map(touch);
+const liftsAndFaces: Gesture[] = [
   ...(Object.keys(liftParts) as LiftPart[]).flatMap(part => [lift('raise', part), lift('lower', part)]),
   { verb: 'open', part: 'eyes' },
   { verb: 'close', part: 'eyes' },
@@ -67,14 +75,20 @@ export const bodyGestures: Gesture[] = [
   { verb: 'close', part: 'mouth' },
   { verb: 'pull', part: 'tongue' },
 ];
-// The moves of chapter 1, which « Jacques a dit » adds to them.
+// The fifteen gestures of the body that the listening game shows on its cards: something
+// done with a part of it.
+export const bodyGestures: Gesture[] = [...cardTouches, ...liftsAndFaces];
+// The other five parts to touch, and the moves of chapter 1, which « Jacques a dit » adds
+// to them.
+export const jacquesTouches: Gesture[] = jacquesTouchParts.map(touch);
 export const moveGestures: Gesture[] = (['jump', 'dance', 'turn', 'run', 'sleep', 'walk'] as const).map(
   verb => ({
     verb,
   }),
 );
-// The twenty-one gestures, in the order the parent's dashboard lists them.
-export const gestures: Gesture[] = [...bodyGestures, ...moveGestures];
+// The twenty-six gestures, in the order the parent's dashboard lists them: the nine parts
+// to touch together, then up and down, the face and the moves.
+export const gestures: Gesture[] = [...cardTouches, ...jacquesTouches, ...liftsAndFaces, ...moveGestures];
 // « touch-nose », « raise-arms », « jump »: a gesture's name in clips and commands.
 export function gestureId(gesture: Gesture) {
   return 'part' in gesture ? `${gesture.verb}-${gesture.part}` : gesture.verb;

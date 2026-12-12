@@ -6,6 +6,7 @@ import { foods, type Food } from '../content/week1';
 import { playAudio, stopAudio, useHeldAudio } from '../lib/audio';
 import {
   advanceCafe,
+  cafeQuestion,
   cafeRounds,
   isCafeCommand,
   useCafeAccount,
@@ -301,26 +302,30 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
 
   return (
     <main className="speaking-game live-cafe child-screen">
-      <CafeHeader title={title} onBack={leave}>
+      <CafeHeader
+        title={title}
+        onBack={leave}
+        narrator={hint && !cafe.serving && !cafe.praising && <p className="narrator-line">{hint}</p>}
+        notice={
+          audioError && (
+            <button className="audio-notice" onClick={() => prompt()}>
+              Touche ici pour réécouter Milo.
+            </button>
+          )
+        }
+      >
         <button
           className="round yellow"
           aria-label="Réécouter Milo"
-          onClick={() => prompt()}
+          onClick={() => {
+            const clip = cafeQuestion(latest.current);
+            if (clip) say(clip);
+          }}
           disabled={cafe.serving || cafe.praising}
         >
           <Icon name="sound" />
         </button>
       </CafeHeader>
-      {audioError && (
-        <button className="audio-notice" onClick={() => prompt()}>
-          Touche ici pour réécouter Milo.
-        </button>
-      )}
-      {hint && !cafe.serving && !cafe.praising && (
-        <p className="narrator-line" aria-live="polite">
-          {hint}
-        </p>
-      )}
       <div className="cafe-speaking-table">
         <MiloFigure
           act={
@@ -373,11 +378,13 @@ function ConnectedCafe({ owner, onHome }: { owner: string; onHome: () => void })
       <div className="cafe-speaking-place">
         <CafeSnackPlate food={having ? cafe.food : null} served={leftovers} collecting={!!cafe.praising} />
         <div className="cafe-speaking-caption">
-          {!cafe.serving && !cafe.praising && (
-            <p className="cafe-speaking-turn">
-              <Icon name="speak" size={52} /> À toi de parler !
-            </p>
-          )}
+          {/* Hidden rather than taken away, so that the plate above stays where it is. */}
+          <p
+            className="cafe-speaking-turn"
+            style={cafe.serving || cafe.praising ? { visibility: 'hidden' } : undefined}
+          >
+            <Icon name="speak" size={52} /> À toi de parler !
+          </p>
           <span aria-live="polite">{having && cafe.food ? foods[cafe.food].label : 'Mon assiette'}</span>
         </div>
       </div>

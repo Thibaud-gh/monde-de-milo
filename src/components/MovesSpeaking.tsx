@@ -8,6 +8,7 @@ import {
   currentMove,
   isMovesCommand,
   moveRounds,
+  movesQuestion,
   newMoves,
   openMoves,
   settleMoves,
@@ -22,6 +23,8 @@ import { Icon } from './Icon';
 
 const chapter = 3;
 const contentId = activityKey(chapter, 'mission', 'speaking');
+// « À toi de parler ! » is written once, at the bottom, and shows while the narrator says it.
+const yourTurnClip = 'narrator-your-turn';
 const title = 'Que fait Milo ?';
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
@@ -35,7 +38,7 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
   const [game, setGame] = useState(() => newMoves(crypto.randomUUID()));
   const latest = useRef(game);
   // What is being said, and by whom: the narrator from off-stage, or Milo in his bubble.
-  const [line, setLine] = useState<{ text: string; narrator: boolean }>();
+  const [line, setLine] = useState<{ text: string; narrator: boolean; clip: string }>();
   const [audioError, setAudioError] = useState(false);
   const [parentPresent, setParentPresent] = useState(false);
   const [player] = useState(() => new Audio());
@@ -79,7 +82,7 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
   function speak(clip: string, onStart?: () => void) {
     const { audio, text } = narrationFor(clip);
     lastLine.current = clip;
-    setLine({ text, narrator: clip.startsWith('narrator-') });
+    setLine({ text, narrator: clip.startsWith('narrator-'), clip });
     setAudioError(false);
     return new Promise<void>(resolve => {
       const timer = setTimeout(resolve, 6000);
@@ -119,7 +122,7 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
       if (!alive()) return;
       await speak('narrator-what', heard);
       if (!alive()) return;
-      await speak('narrator-your-turn');
+      await speak(yourTurnClip);
       if (alive()) settle();
     } else if (state.busy === 'asking') {
       await pause(1600);
@@ -223,11 +226,17 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
     show(newMoves(crypto.randomUUID()));
     if (status === 'connected' && parentPresent) startVisit();
   }
+  // The notice replays the line that could not be heard; the round button, the question.
   function replayLine() {
     if (lastLine.current) say(lastLine.current);
   }
+  function askAgain() {
+    const clip = movesQuestion(latest.current);
+    if (clip) say(clip);
+  }
 
   const { busy } = game;
+  const yourTurn = line?.clip === yourTurnClip;
   const stars = (
     <div className="garden-stars" aria-label={`${game.round - (busy === 'right' ? 0 : 1)} sur ${moveRounds}`}>
       {Array.from({ length: moveRounds }, (_, i) => {
@@ -265,29 +274,28 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
   const move = currentMove(game);
   return (
     <main className="speaking-game live-cafe garden-speaking child-screen">
-      <CafeHeader title={title} onBack={leave}>
+      <CafeHeader
+        title={title}
+        onBack={leave}
+        narrator={line?.narrator && !yourTurn && <p className="narrator-line">{line.text}</p>}
+        notice={
+          audioError && (
+            <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
+              Touche ici pour réécouter.
+            </button>
+          )
+        }
+      >
         <button
           className="round yellow"
           aria-label="Réécouter"
-          onClick={replayLine}
-          disabled={!!busy || !lastLine.current}
+          onClick={askAgain}
+          disabled={!movesQuestion(game)}
         >
           <Icon name="sound" />
         </button>
       </CafeHeader>
-      {audioError && (
-        <button className="audio-notice" onClick={replayLine} disabled={!!busy}>
-          Touche ici pour réécouter.
-        </button>
-      )}
       {stars}
-      <p
-        className="narrator-line"
-        aria-live="polite"
-        style={line?.narrator ? undefined : { visibility: 'hidden' }}
-      >
-        {line?.narrator ? line.text : ' '}
-      </p>
       <div className="garden-speaking-stage">
         <MoveFigure
           key={`${game.round}-${move}`}
@@ -302,7 +310,7 @@ function ConnectedMoves({ owner, onHome }: { owner: string; onHome: () => void }
           </div>
         )}
       </div>
-      <p className="cafe-speaking-turn" style={busy ? { visibility: 'hidden' } : undefined}>
+      <p className="cafe-speaking-turn" style={busy && !yourTurn ? { visibility: 'hidden' } : undefined}>
         <Icon name="speak" size={52} /> À toi de parler !
       </p>
     </main>

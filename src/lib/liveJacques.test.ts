@@ -105,8 +105,8 @@ describe('« Jacques a dit »', () => {
     expect(game.raised).toEqual({ milo: [], mouse: [] });
   });
 
-  it('takes the twenty-one orders, the face keeping what is up and a move bringing it down', () => {
-    expect(gestureIds).toHaveLength(21);
+  it('takes the twenty-six orders, the face keeping what is up and a move bringing it down', () => {
+    expect(gestureIds).toHaveLength(26);
     let game = order(started(), 'raise-arms');
     for (const face of ['open-eyes', 'close-eyes', 'open-mouth', 'close-mouth', 'pull-tongue']) {
       game = order(game, face);
@@ -121,6 +121,25 @@ describe('« Jacques a dit »', () => {
     expect(saidLine('open-eyes', false)).toBe('Ouvre les yeux !');
     expect(paceOf('pull-tongue')).toBe('face');
     expect(paceOf('sleep')).toBe('sleep');
+  });
+
+  it('takes the touches of every body word, which bring the arms down and keep the head up', () => {
+    for (const id of ['touch-arms', 'touch-hand', 'touch-eyes', 'touch-mouth', 'touch-tongue']) {
+      let game = order(order(started(), 'raise-arms'), 'raise-head');
+      expect(isJacquesCommand(command(game, { gesture: id }))).toBe(true);
+      const playing = advanceJacques(game, command(game, { gesture: id }))!;
+      expect(isJacquesState(playing)).toBe(true);
+      expect(paceOf(id)).toBe('touch');
+      game = settleJacques(playing)!;
+      expect(game.raised).toEqual({ milo: ['head'], mouse: ['head'] });
+      // Caught: nothing changes.
+      const caught = order(order(game, 'raise-hand'), id, false);
+      expect(caught.raised.milo).toEqual(['head', 'hand']);
+      const hinted = advanceJacques(game, command(game, { action: 'hint', hint: 'whole', gesture: id }))!;
+      expect(hinted.model).toBe(`narrator-jacques-${id}`);
+    }
+    expect(saidLine('touch-tongue', true)).toBe('Jacques a dit : touche ta langue !');
+    expect(saidLine('touch-arms', false)).toBe('Touche tes bras !');
   });
 
   it('gives the narrator’s hints: « Jacques a dit… », then the order the parent picks', () => {

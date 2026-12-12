@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cafeFoods } from '../content/cafe';
 import { have, requestFood } from '../content/session2';
 import { isOddity, serviceOffer, serviceScenes, type Need } from '../content/session3';
@@ -32,9 +32,11 @@ import {
   jacquesLine,
   kindOf,
   orderLine,
+  type Gesture,
   type GestureId,
   type GestureKind,
 } from '../content/touch';
+import { holdDelay, useHold } from '../lib/hold';
 import { isJacquesState, type JacquesState } from '../lib/liveJacques';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
@@ -57,6 +59,8 @@ type OnAction = (action: CafeAction, heard?: Heard) => void;
 
 // A sentence she may say: the parent taps it when she says it.
 // `group`: a heading shown before the first line of each group (« Jacques a dit »'s orders).
+// `held`: what the button sends when it is held instead of tapped, and `heldLook` the class
+// that colours its fill while it is held (« Jacques a dit »: the order the other way).
 type Line = {
   key: string;
   heard: Heard;
@@ -64,7 +68,50 @@ type Line = {
   picture?: ReactNode;
   accepted?: boolean;
   group?: string;
+  held?: Heard;
+  heldLook?: string;
 };
+
+// One sentence's button. Held for `holdDelay`, a line that has a `held` sends it at once;
+// the fill that grows on it while the finger rests there shows what it will send.
+function LineButton({
+  line,
+  picking,
+  disabled,
+  onAction,
+  onDone,
+}: {
+  line: Line;
+  picking: boolean;
+  disabled: boolean;
+  onAction: OnAction;
+  onDone: () => void;
+}) {
+  const { held } = line;
+  const hold = useHold(!!held && !picking && !disabled, () => {
+    if (held) onAction('approve', held);
+  });
+  const pressed = hold.pressing ? ['holding', line.heldLook] : [];
+  const look = [line.accepted && 'accepted', held && 'holdable', ...pressed].filter(Boolean).join(' ');
+  return (
+    <button
+      className={look || undefined}
+      style={held ? ({ '--hold-delay': `${holdDelay}ms` } as CSSProperties) : undefined}
+      disabled={disabled}
+      lang="fr"
+      {...hold.handlers}
+      onClick={event => {
+        if (!hold.tapped(event)) return;
+        onAction(picking ? 'hint' : 'approve', picking ? { ...line.heard, hint: 'whole' } : line.heard);
+        onDone();
+      }}
+    >
+      {line.picture}
+      <span>{line.text}</span>
+      {line.accepted && <Icon name="check" size={16} />}
+    </button>
+  );
+}
 
 // One speaking turn, the same in every game: what she is asked, the sentences she may
 // answer with, each a button the parent taps once she has said it (alone or after a
@@ -102,18 +149,22 @@ function SpeakingTurn({
     <>
       <p>{ask}</p>
       {scene}
+      {/* Both sentences take the same place, the one not shown kept invisible, so that the
+          list does not move under the parent's finger when « Whole sentence » swaps them. */}
       <p className="cafe-parent-expected">
-        {picking ? (
-          'Tap the sentence the narrator should say.'
-        ) : says ? (
-          <>
-            She says <strong lang="fr">« {says} »</strong> and then one of these. Tap it when she has said it.
-          </>
-        ) : lines.length === 1 ? (
-          'She says this. Tap it when she has said it.'
-        ) : (
-          'She says one of these. Tap the one she said.'
-        )}
+        <span className={picking ? undefined : 'unseen'}>Tap the sentence the narrator should say.</span>
+        <span className={picking ? 'unseen' : undefined}>
+          {says ? (
+            <>
+              She says <strong lang="fr">« {says} »</strong> and then one of these. Tap it when she has said
+              it.
+            </>
+          ) : lines.length === 1 ? (
+            'She says this. Tap it when she has said it.'
+          ) : (
+            'She says one of these. Tap the one she said.'
+          )}
+        </span>
       </p>
       <div
         className={`cafe-parent-menu cafe-parent-lines${picking ? ' modelling' : ''}${lines.length === 1 ? ' single' : ''}`}
@@ -128,20 +179,14 @@ function SpeakingTurn({
                 </p>,
               ]
             : []),
-          <button
+          <LineButton
             key={line.key}
-            className={line.accepted ? 'accepted' : undefined}
+            line={line}
+            picking={picking}
             disabled={disabled}
-            lang="fr"
-            onClick={() => {
-              onAction(picking ? 'hint' : 'approve', picking ? { ...line.heard, hint: 'whole' } : line.heard);
-              setPicking(false);
-            }}
-          >
-            {line.picture}
-            <span>{line.text}</span>
-            {line.accepted && <Icon name="check" size={16} />}
-          </button>,
+            onAction={onAction}
+            onDone={() => setPicking(false)}
+          />,
         ])}
       </div>
       {note && <p className="cafe-parent-note">{note}</p>}
@@ -456,53 +501,68 @@ function JacquesControls({
 }) {
   const [jacques, setJacques] = useState(true);
   const last = game.order;
+  const said = (gesture: Gesture, jacques: boolean) => (jacques ? jacquesLine(gesture) : orderLine(gesture));
+  // The longest order there is, said the longer way: kept invisible under the last order so
+  // that its line is always as tall, and the switch and the list stay where they are.
+  const longest = gestures
+    .map(gesture => said(gesture, true))
+    .reduce((a, b) => (b.length > a.length ? b : a));
   return (
     <SpeakingTurn
       ask={
         <>
           <strong>Order {game.orders + 1}</strong> · Milo and the mouse wait for her order. Stand the iPad up
           where she can see them, and move with them.
-          {last && (
-            <>
-              {' '}
-              Last:{' '}
-              <span lang="fr">
-                «{' '}
-                {last.jacques
-                  ? jacquesLine(gestureById(last.gesture)!)
-                  : orderLine(gestureById(last.gesture)!)}{' '}
-                »
-              </span>
-              {last.jacques
-                ? ' Both did it.'
-                : ` ${last.by === 'milo' ? 'Milo' : 'The mouse'} moved and was caught.`}
-            </>
-          )}
         </>
       }
       scene={
-        <div className="jacques-switch" role="radiogroup" aria-label="Did she say « Jacques a dit » first?">
-          <button
-            role="radio"
-            aria-checked={jacques}
-            className={jacques ? 'chosen' : undefined}
-            disabled={disabled}
-            onClick={() => setJacques(true)}
-          >
-            {jacques && <Icon name="check" size={18} />}
-            <span lang="fr">« Jacques a dit »</span> said: both do it
-          </button>
-          <button
-            role="radio"
-            aria-checked={!jacques}
-            className={jacques ? undefined : 'chosen forgot'}
-            disabled={disabled}
-            onClick={() => setJacques(false)}
-          >
-            {!jacques && <Icon name="check" size={18} />}
-            Not said: one of them is caught
-          </button>
-        </div>
+        <>
+          <p className="jacques-last">
+            <span className="jacques-last-order">
+              <span>
+                {last ? (
+                  <>
+                    Last: <span lang="fr">« {said(gestureById(last.gesture)!, last.jacques)} »</span>
+                  </>
+                ) : (
+                  'No order yet.'
+                )}
+              </span>
+              <span className="unseen" aria-hidden="true">
+                Last: <span lang="fr">« {longest} »</span>
+              </span>
+            </span>
+            <span>
+              {last
+                ? last.jacques
+                  ? 'Both did it.'
+                  : `${last.by === 'milo' ? 'Milo' : 'The mouse'} moved and was caught.`
+                : '\u00a0'}
+            </span>
+          </p>
+          <div className="jacques-switch" role="radiogroup" aria-label="Did she say « Jacques a dit » first?">
+            <button
+              role="radio"
+              aria-checked={jacques}
+              className={jacques ? 'chosen' : undefined}
+              disabled={disabled}
+              onClick={() => setJacques(true)}
+            >
+              {jacques && <Icon name="check" size={18} />}
+              <span lang="fr">« Jacques a dit »</span> said: both do it
+            </button>
+            <button
+              role="radio"
+              aria-checked={!jacques}
+              className={jacques ? undefined : 'chosen forgot'}
+              disabled={disabled}
+              onClick={() => setJacques(false)}
+            >
+              {!jacques && <Icon name="check" size={18} />}
+              Not said: one of them is caught
+            </button>
+          </div>
+        </>
       }
       says={jacques ? 'Jacques a dit :' : undefined}
       lines={gestures.map(gesture => {
@@ -512,6 +572,8 @@ function JacquesControls({
           key: id,
           group: orderGroups[kindOf(id)],
           heard: { gesture: id, jacques },
+          held: { gesture: id, jacques: !jacques },
+          heldLook: jacques ? 'hold-forgot' : 'hold-said',
           text: jacques ? (
             <>
               <small>Jacques a dit :</small> <strong>{order[0].toLowerCase() + order.slice(1)}</strong>
@@ -521,7 +583,7 @@ function JacquesControls({
           ),
         };
       })}
-      note="Whole sentence: tap it, then the order the narrator should say (« Jacques a dit : … »)."
+      note="Hold an order to send it the other way. Whole sentence: tap it, then the order the narrator should say (« Jacques a dit : … »)."
       starter="Jacques a dit…"
       onAction={onAction}
       disabled={disabled}

@@ -323,12 +323,16 @@ export function ServiceListening({
           </button>
         )}
       </header>
-      <p className="service-instructions">{instructions}</p>
-      {audioError && (
-        <p className="service-audio-caption" role="status">
-          {caption}
-        </p>
-      )}
+      {/* What Milo said, in writing when it could not be heard, hangs under the instructions
+          rather than pushing the room down. */}
+      <div className="service-instructions-place">
+        <p className="service-instructions">{instructions}</p>
+        {audioError && (
+          <p className="service-audio-caption" role="status">
+            {caption}
+          </p>
+        )}
+      </div>
       <div className={`service-room service-room-${turn.kind}`}>
         {turn.kind !== 'scene' && (
           <div

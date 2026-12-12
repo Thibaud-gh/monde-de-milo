@@ -1,13 +1,13 @@
 import { allParts, isPart, type Part } from '../content/body';
-import { answerClip, starterClip } from '../content/ladybirdGame';
+import { answerClip, starterClip, whereClip } from '../content/ladybirdGame';
 import { shuffled } from '../content/week1';
 import { hintKind, isHintKind, type CafeAction, type HintKind } from './liveCafe';
 
 // Garden chapter 2's speaking game, « Où est la coccinelle ? », played over the same live
 // channel as the other speaking games. A ladybird lands on Milo, he asks where it is, and
 // she says « Sur le pied ! ». The parent taps the part she said. Found, it flies to the
-// flower beside him; three ladybirds on the flower end the game.
-export const ladybirdRounds = 3;
+// flower beside him; five ladybirds on the flower end the game.
+export const ladybirdRounds = 5;
 export type LadybirdBusy =
   // The first ladybird lands and Milo asks; then the narrator: « À toi de parler ! »
   | 'opening'
@@ -23,7 +23,7 @@ export type LadybirdState = {
   version: number;
   round: number;
   phase: 'watch' | 'finished';
-  // Where each ladybird of this game lands, one per round, all different.
+  // Where each ladybird of this game lands, one per round: every part once.
   plan: Part[];
   // What she said last, when it was not where the ladybird is.
   said: Part | null;
@@ -48,8 +48,8 @@ export function newLadybird(id: string, random = Math.random): LadybirdState {
     version: 0,
     round: 1,
     phase: 'watch',
-    // Any three of the five parts, so that every game asks something new.
-    plan: shuffled(allParts, random).slice(0, ladybirdRounds),
+    // All five parts, once each, in an order of its own.
+    plan: shuffled(allParts, random),
     said: null,
     hints: 0,
     model: null,
@@ -62,6 +62,11 @@ export function currentPart(state: LadybirdState) {
 export function ladybirdsFound(state: LadybirdState) {
   if (state.phase === 'finished') return ladybirdRounds;
   return state.round - 1;
+}
+// What the round sound button plays while the game waits for her answer: Milo's question,
+// whatever was said last (« À toi de parler ! », a hint, « Mon pied ? Non. »).
+export function ladybirdQuestion(state: LadybirdState) {
+  return state.phase === 'watch' && !state.busy ? whereClip : undefined;
 }
 export function openLadybird(state: LadybirdState): LadybirdState {
   return { ...state, version: state.version + 1, busy: 'opening' };
@@ -115,6 +120,7 @@ export function isLadybirdState(value: unknown): value is LadybirdState {
     Array.isArray(state.plan) &&
     state.plan.length === ladybirdRounds &&
     state.plan.every(isPart) &&
+    new Set(state.plan).size === ladybirdRounds &&
     (state.said === null || isPart(state.said)) &&
     Number.isInteger(state.hints) &&
     state.hints >= 0 &&

@@ -89,10 +89,12 @@ export class BugRig {
     this.root.querySelectorAll<SVGElement>('[data-p]').forEach(el => this.parts.set(el.dataset.p!, el));
     this.anchor = anchor;
   }
-  // Put it down on an anchor, at once.
-  sit(anchor: SVGGraphicsElement) {
+  // Put it down on an anchor, at once; `facing` -1 turns it to the right, as it is after a
+  // flight from left to right.
+  sit(anchor: SVGGraphicsElement, facing?: 1 | -1) {
     gsap.killTweensOf(this.s);
     this.anchor = anchor;
+    if (facing) this.facing = facing;
     this.flying = false;
     Object.assign(this.s, { along: 1, open: 0, sy: 1 });
   }

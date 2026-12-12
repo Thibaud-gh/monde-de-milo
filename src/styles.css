@@ -578,6 +578,19 @@ a {
   position: relative;
   z-index: 5;
 }
+/* Out of the flow, under the header's right end, so that nothing moves when it comes and
+   goes (the live games hang it from their header, see .audio-notice-place). */
+.child-screen > .audio-notice {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 84px);
+  right: max(24px, env(safe-area-inset-right));
+  max-width: calc(100% - 48px);
+  padding: 8px 18px;
+  border: 2px solid #bf943d;
+  border-radius: 999px;
+  font-size: clamp(15px, 2vw, 18px);
+  text-align: center;
+}
 .completion {
   background: var(--sky);
   display: flex;
@@ -3886,6 +3899,22 @@ tbody tr:last-child td {
 .service-audio-caption {
   font-family: Delius, cursive;
 }
+.service-instructions-place {
+  position: relative;
+  z-index: 2;
+}
+.service-audio-caption {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 2px 0 #263b5920;
+}
 .service-room {
   display: flex;
   align-items: center;
@@ -4186,6 +4215,47 @@ tbody tr:last-child td {
 /* The child’s plate and the parent’s order ticket share the café palette. */
 .live-cafe .game-header > .round:last-child {
   display: grid;
+}
+/* The narrator speaks from off-stage: her line takes the place of the game's name in the
+   header, and the audio notice hangs under the header's right end, over the sky or the
+   wall. Neither takes room of its own, so that nothing under the header moves when they
+   come and go, and no empty strip waits for them when nothing is said. */
+.live-cafe .game-header {
+  position: relative;
+}
+.live-cafe .prompt {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+}
+.live-cafe .prompt.narrating > h1 {
+  visibility: hidden;
+}
+.narrator-place {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.narrator-place > p {
+  max-width: 100%;
+  margin: 0;
+}
+.audio-notice-place {
+  position: absolute;
+  top: calc(100% - 8px);
+  right: max(24px, env(safe-area-inset-right));
+  max-width: calc(100% - 48px);
+  z-index: 5;
+}
+.audio-notice-place > .audio-notice {
+  padding: 8px 18px;
+  border: 2px solid #bf943d;
+  border-radius: 999px;
+  font-size: clamp(15px, 2vw, 18px);
+  text-align: center;
 }
 .live-cafe {
   display: flex;
@@ -4705,9 +4775,18 @@ tbody tr:last-child td {
   background: var(--blue);
   color: #fff;
 }
-/* What she is expected to say: each sentence is a button, the same in every game. */
+/* What she is expected to say: each sentence is a button, the same in every game. Its
+   two sentences share one place, so that it is always as tall as the longer one. */
 .cafe-parent-expected {
+  display: grid;
   margin-bottom: 0;
+}
+.cafe-parent-expected > span {
+  grid-area: 1 / 1;
+}
+.cafe-parent-expected > .unseen,
+.jacques-last .unseen {
+  visibility: hidden;
 }
 .cafe-order-ticket + .cafe-parent-expected {
   margin-top: 14px;
@@ -4755,6 +4834,25 @@ tbody tr:last-child td {
   color: #fff;
   background: var(--green);
   border-radius: 50%;
+}
+/* A sentence that can be held: no selection, magnifier or callout under a resting finger.
+   While held, a fill grows over it in the colour of what the hold will send. */
+.cafe-parent-menu button.holdable {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cafe-parent-menu button.holding {
+  border-color: var(--hold-edge);
+  background-image: linear-gradient(var(--hold-fill), var(--hold-fill));
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  animation: hold-fill var(--hold-delay) linear forwards;
+}
+@keyframes hold-fill {
+  to {
+    background-size: 100% 100%;
+  }
 }
 /* The next tap plays a phrase instead of serving. */
 .cafe-parent-menu.modelling button {
@@ -5276,6 +5374,13 @@ tbody tr:last-child td {
     clamp(26px, 3.6vw, 36px) Delius,
     cursive;
 }
+/* On a phone a long sentence takes two lines: the place for two is kept, so that the
+   pictures under it do not move from one sentence to the next. */
+@media (max-width: 600px) {
+  .garden-says {
+    min-height: 84px;
+  }
+}
 .garden-says:disabled {
   opacity: 0.6;
 }
@@ -5415,9 +5520,19 @@ tbody tr:last-child td {
 }
 .garden-speaking-stage > .garden-figure {
   width: auto;
-  height: min(46dvh, 420px);
+  height: var(--figure);
+}
+/* Milo's bubble is beside him (under him on a narrow screen) without pushing him aside:
+   he stays in the middle whether he speaks or not. He is four fifths as wide as tall. */
+.garden-speaking-stage {
+  --figure: min(46dvh, 420px);
 }
 .garden-milo-says {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--figure) * 0.4 + 12px);
+  translate: 0 -50%;
+  max-width: calc(50% - var(--figure) * 0.4 - 28px);
   min-width: 0;
   min-height: 0;
   padding: 14px 22px;
@@ -5451,6 +5566,13 @@ tbody tr:last-child td {
 @media (max-width: 700px) {
   .garden-speaking-stage {
     flex-direction: column;
+  }
+  .garden-milo-says {
+    top: calc(50% + var(--figure) / 2 + 4px);
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - 32px);
   }
 }
 .cafe-parent-moves svg.garden-figure {
@@ -5720,6 +5842,27 @@ tbody tr:last-child td {
 .jacques-reminder svg {
   width: 100%;
   height: 100%;
+}
+/* The parent's last order, on its own two lines: the first as tall as the longest order
+   would make it, the second always there, so that nothing below moves from one to the next. */
+.jacques-last {
+  display: grid;
+  margin: 0;
+}
+.jacques-last-order {
+  display: grid;
+}
+.jacques-last-order > span {
+  grid-area: 1 / 1;
+}
+/* What holding an order sends: the other side of the switch, in its colours. */
+.cafe-parent-menu button.hold-said {
+  --hold-edge: #5b8a4a;
+  --hold-fill: #e3f1d6;
+}
+.cafe-parent-menu button.hold-forgot {
+  --hold-edge: #c9583f;
+  --hold-fill: #fbe0d6;
 }
 /* The parent's switch: did she say « Jacques a dit » first? */
 .jacques-switch {

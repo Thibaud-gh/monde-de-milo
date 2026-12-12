@@ -7,13 +7,20 @@ import { ParentAuth } from './ParentAuth';
 
 // What the two live games share: the header, the sign-in screen and the wait for
 // the parent's dashboard.
+// `narrator`: the narrator's line, which takes the place of the game's name while she
+// speaks; `notice`: the audio notice, hung under the header's right end. Neither takes room
+// of its own, so that nothing on the stage moves when they come and go.
 export function CafeHeader({
   title,
   onBack,
+  narrator,
+  notice,
   children,
 }: {
   title: string;
   onBack: () => void;
+  narrator?: ReactNode;
+  notice?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -21,9 +28,13 @@ export function CafeHeader({
       <button className="round" aria-label="Retour au chapitre" onClick={onBack}>
         <Icon name="left" />
       </button>
-      <div className="prompt">
+      <div className={narrator ? 'prompt narrating' : 'prompt'}>
         <h1>{title}</h1>
+        <div className="narrator-place" aria-live="polite">
+          {narrator}
+        </div>
       </div>
+      {notice && <div className="audio-notice-place">{notice}</div>}
       {children}
     </header>
   );
