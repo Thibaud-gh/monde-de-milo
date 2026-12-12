@@ -13,6 +13,7 @@ import type { ActivityId } from '../content/week1';
 import { picnicCheckpoint } from '../lib/progression';
 import { CardListening, type CardGame } from './CardListening';
 import { PicnicFigure, PicnicPayoff } from './PicnicArt';
+import { PicnicSpeaker } from './PicnicSpeaker';
 
 // Garden chapter 4's listening game, « Sur la tête ! »: the café's foods with the garden's
 // body and gestures. Milo or the mouse says what they have and where (« J’ai une pomme sur
@@ -43,6 +44,8 @@ const game: CardGame<PicnicId> = {
     lead: picnicPayoffTimes.lead,
     hold: picnicPayoffTimes.hold,
   },
+  // Who speaks, and to whom, above the cards (PicnicSpeaker.tsx).
+  says: scene => <PicnicSpeaker {...scene} />,
   // Found, the card glows; it was moving already.
   Figure: ({ found, className = '', ...props }) => (
     <PicnicFigure className={`${className} ${found ? 'garden-proud' : ''}`} {...props} />

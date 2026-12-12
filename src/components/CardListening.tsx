@@ -54,6 +54,9 @@ export type CardGame<Item extends string> = {
   // Once she has found it, shown in place of the cards while the cheer plays (the one told
   // doing it); `lead`, in seconds, before the cheer, and `hold` after it.
   payoff?: { show: (who: Mover, item: Item) => ReactNode; lead: number; hold: number };
+  // In place of the written line: a picture of who says it and to whom, with the line in
+  // it (garden chapter 4). It keeps one height, so that the cards never move.
+  says?: (scene: CardScene) => ReactNode;
   Figure: CardFigure<Item>;
   label: (who: Mover, item: Item) => string;
   // What the journal keeps, under this chapter's own fields.
@@ -73,6 +76,20 @@ export type CardGame<Item extends string> = {
     examplesSeen: (payload: Engagement) => Item[] | undefined;
   };
   bravo: { figure: ReactNode; title: string; replay: string };
+};
+
+// What the picture of who speaks is given (`says` above).
+export type CardScene = {
+  turnId: string;
+  // The one the cards show, and whether the line is the other one's order to them.
+  who: Mover;
+  order: boolean;
+  // Counts each time the line starts, the first time and on every replay.
+  cue: number;
+  // She has found it: the payoff is shown.
+  found: boolean;
+  // The line, and touching it plays it again, as the written line does.
+  replay: { line: string; disabled: boolean; onClick: () => void };
 };
 
 export function CardListening<Item extends string>({
@@ -122,6 +139,7 @@ export function CardListening<Item extends string>({
   );
   const [player] = useState(() => new Audio());
   const [ready, setReady] = useState(false);
+  const [cue, setCue] = useState(0);
   const [picked, setPicked] = useState<{ item: Item; correct: boolean }>();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const assisted = useRef(false);
@@ -132,6 +150,7 @@ export function CardListening<Item extends string>({
 
   function playPrompt() {
     setReady(false);
+    setCue(n => n + 1);
     const { audio, text } = askOf(turn);
     const failed = () => {
       assisted.current = true;
@@ -292,18 +311,29 @@ export function CardListening<Item extends string>({
           <span className="round garden-header-spacer" aria-hidden="true" />
         )}
       </header>
-      {/* What they say, in writing; touching it makes them say it again. */}
-      <button
-        className="garden-says"
-        aria-label={`Réécouter : ${line}`}
-        disabled={!!picked}
-        onClick={playPrompt}
-      >
-        <span className="garden-says-sound">
-          <Icon name="sound" />
-        </span>
-        <span lang="fr">{line}</span>
-      </button>
+      {game.says ? (
+        game.says({
+          turnId: turn.id,
+          who: turn.who,
+          order: !!turn.order,
+          cue,
+          found: !!picked?.correct,
+          replay: { line, disabled: !!picked, onClick: playPrompt },
+        })
+      ) : (
+        // What they say, in writing; touching it makes them say it again.
+        <button
+          className="garden-says"
+          aria-label={`Réécouter : ${line}`}
+          disabled={!!picked}
+          onClick={playPrompt}
+        >
+          <span className="garden-says-sound">
+            <Icon name="sound" />
+          </span>
+          <span lang="fr">{line}</span>
+        </button>
+      )}
       {picked?.correct && game.payoff ? (
         <div className="garden-payoff">{game.payoff.show(turn.who, turn.target)}</div>
       ) : (

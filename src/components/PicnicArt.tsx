@@ -235,6 +235,24 @@ const mouseRest = {
   hand: { chain: 'mouse body hand:armN', x: 0, y: -4, turn: 0 },
   foot: { chain: 'mouse footA', x: 60, y: 138, turn: 0 },
 };
+// Her two small hands, kept at the ends of her arms by `useFollow`.
+const mouseHands = (
+  <g fill="#f2c1c1" stroke="#a49db7" strokeWidth="1.6">
+    <circle data-follow="mouse body hand:armF" r="5" />
+    <circle data-follow="mouse body hand:armN" r="5.5" />
+  </g>
+);
+// The mouse's hands alone, for a figure that holds nothing (PicnicSpeaker.tsx).
+export function MouseHands() {
+  const hook = useRef<SVGGElement>(null);
+  useFollow(hook, []);
+  return (
+    <>
+      <g ref={hook} data-x="hook" />
+      {mouseHands}
+    </>
+  );
+}
 // Her near foot stuck out in front of her.
 const mouseFootOut = 'translate(-26 -9) rotate(4 72 143)';
 function PicnicMouse({ picnic, act, payoff = false, arrow = false, ...props }: FigureProps<MouseAct>) {
@@ -293,10 +311,7 @@ function PicnicMouse({ picnic, act, payoff = false, arrow = false, ...props }: F
           />
         </g>
       )}
-      <g fill="#f2c1c1" stroke="#a49db7" strokeWidth="1.6">
-        <circle data-follow="mouse body hand:armF" r="5" />
-        <circle data-follow="mouse body hand:armN" r="5.5" />
-      </g>
+      {mouseHands}
       {arrow && lifted && <Arrow end={arrowEnds.mouse[verb]} up={verb === 'raise'} />}
     </MouseFigure>
   );
