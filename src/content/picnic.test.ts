@@ -227,15 +227,15 @@ describe('« Sur la tête ! »', () => {
     expect(picnicChoices(picnicById('drink-water')!, seeded(4))).toContain('drink-milk');
   });
 
-  it('is the garden’s fourth chapter, with its listening game only for now', () => {
+  it('is the garden’s fourth chapter, with its two games and its story', () => {
     expect(chapters[chapter]).toMatchObject({
       theme: 'garden',
       title: 'Le pique-nique',
       available: true,
       listening: { title: 'Sur la tête !', stageTitles: picnicTitles },
     });
-    expect(chapters[chapter].speaking).toBeUndefined();
-    expect(chapters[chapter].story).toBeUndefined();
+    expect(chapters[chapter].speaking?.title).toBe('Le pique-nique');
+    expect(chapters[chapter].story?.title).toBe('Où est le fromage ?');
     expect(activityKey(chapter, 'find', 'understanding')).toBe('pique-nique:understanding:find');
     expect(activityState([], chapter, 'find', 'understanding')).toBe('ready');
     expect(activityState([], chapter, 'give', 'understanding')).toBe('locked');

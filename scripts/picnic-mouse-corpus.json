@@ -54,5 +54,9 @@
   "mouse-picnic-order-drink-milk": "Bois le lait !",
   "mouse-picnic-me-drink-milk": "Je bois le lait !",
   "mouse-picnic-order-drink-water": "Bois l’eau !",
-  "mouse-picnic-me-drink-water": "Je bois l’eau !"
+  "mouse-picnic-me-drink-water": "Je bois l’eau !",
+  "mouse-picnic-not-head": "Ma tête ? Non.",
+  "mouse-picnic-not-nose": "Mon nez ? Non.",
+  "mouse-picnic-not-hand": "Ma main ? Non.",
+  "mouse-picnic-not-foot": "Mon pied ? Non."
 }

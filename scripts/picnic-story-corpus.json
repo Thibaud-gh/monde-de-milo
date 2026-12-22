@@ -1,0 +1,15 @@
+{
+  "narrator": {
+    "narrator-picnic-opens": "Dans le jardin, c’est le pique-nique !",
+    "narrator-ladybird-has-cheese": "Oh ! La coccinelle a le fromage !"
+  },
+  "milo": {
+    "picnic-story-have": "J’ai du pain, du fromage et une pomme !",
+    "picnic-story-where": "J’ai faim ! Où est le fromage ?",
+    "picnic-story-share": "Je partage."
+  },
+  "mouse": {
+    "mouse-picnic-story-apple-walks": "Oh ! La pomme marche !",
+    "mouse-picnic-story-miam": "Miam, miam !"
+  }
+}

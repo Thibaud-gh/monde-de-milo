@@ -93,7 +93,11 @@ export function Chapter({
                       still
                     />
                   ) : chapter.id === 'pique-nique' ? (
-                    <PicnicFigure who="milo" item="on-apple-head" still />
+                    <PicnicFigure
+                      who="milo"
+                      item={game.kind === 'speaking' ? 'eat-bread' : 'on-apple-head'}
+                      still
+                    />
                   ) : chapter.theme === 'garden' ? (
                     <MoveFigure who="milo" move={game.kind === 'speaking' ? 'dance' : 'jump'} still />
                   ) : (

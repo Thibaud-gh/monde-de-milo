@@ -144,14 +144,18 @@ export const chapters: ChapterContent[] = [
     subtitle: 'Une pomme sur la tête !',
     available: true,
     picture: 'picnic',
-    // Its game with an adult and its story are still to come.
-    summary: '1 jeu',
-    welcome: 'Un jeu',
+    summary: '2 jeux · 1 histoire',
+    welcome: 'Deux jeux et une histoire',
     listening: {
       title: 'Sur la tête !',
       description: 'Milo et la souris jouent avec le pique-nique : une pomme sur la tête, lève le pain…',
       stageTitles: picnicTitles,
     },
+    speaking: {
+      title: 'Le pique-nique',
+      description: 'Milo et la souris ont faim ! Donne-leur à manger, et dis ce qu’ils font.',
+    },
+    story: { title: 'Où est le fromage ?', teaser: 'Qui a pris le fromage ?' },
   },
 ];
 

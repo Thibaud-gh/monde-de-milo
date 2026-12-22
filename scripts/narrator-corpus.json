@@ -108,5 +108,17 @@
   "narrator-jacques-touch-hand": "Jacques a dit : touche ta main !",
   "narrator-jacques-touch-eyes": "Jacques a dit : touche tes yeux !",
   "narrator-jacques-touch-mouth": "Jacques a dit : touche ta bouche !",
-  "narrator-jacques-touch-tongue": "Jacques a dit : touche ta langue !"
+  "narrator-jacques-touch-tongue": "Jacques a dit : touche ta langue !",
+  "narrator-where-apple": "Où est la pomme ?",
+  "narrator-where-banana": "Où est la banane ?",
+  "narrator-where-bread": "Où est le pain ?",
+  "narrator-where-cheese": "Où est le fromage ?",
+  "narrator-where-milk": "Où est le lait ?",
+  "narrator-where-water": "Où est l’eau ?",
+  "narrator-what-mouse": "Que fait la souris ?",
+  "narrator-milo-eat": "Milo mange.",
+  "narrator-milo-drink": "Milo boit.",
+  "narrator-mouse-eat": "La souris mange.",
+  "narrator-mouse-drink": "La souris boit.",
+  "narrator-mouse-starter": "La souris…"
 }

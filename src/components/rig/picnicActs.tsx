@@ -104,7 +104,7 @@ function drinkTop(turn: number, full: number) {
   const emptyTop = 44 - 2 * tipped;
   return emptyTop + (fullTop - emptyTop) * full;
 }
-const drinkTransform = (turn: number, full: number) =>
+export const drinkTransform = (turn: number, full: number) =>
   `translate(0 ${glassMiddle}) rotate(${Math.round(-turn * 10) / 10}) translate(0 ${Math.round(drinkTop(turn, full) * 10) / 10})`;
 
 // ---------- Small moves ----------
@@ -140,7 +140,7 @@ function balancing(tl: Timeline, rig: { s: object }, extra: Extra, sway: State, 
   tl.add(loop, at);
 }
 // A small hop of joy: down, up, a squash on landing, settled.
-function hop(tl: Timeline, s: object, at: number, height = 12) {
+export function hop(tl: Timeline, s: object, at: number, height = 12) {
   tl.to(s, { y: 3, sy: 0.96, sx: 1.03, duration: 0.1, ease: 'power2.out' }, at)
     .to(s, { y: -height, sy: 1.05, sx: 0.97, duration: 0.17, ease: 'power2.out' }, at + 0.1)
     .to(s, { y: 0, sy: 0.95, sx: 1.04, duration: 0.14, ease: 'power2.in' }, at + 0.27)
@@ -167,7 +167,7 @@ const crumbPlaces = [
   { x: 176, y: 204 },
   { x: 158, y: 214 },
 ];
-function crumbsFall(tl: Timeline, extra: Extra, at: number, from = { x: 161, y: 168 }) {
+export function crumbsFall(tl: Timeline, extra: Extra, at: number, from = { x: 161, y: 168 }) {
   crumbPlaces.forEach((crumb, index) => {
     const el = extra(`crumb${index + 1}`);
     if (!el) return;
@@ -180,7 +180,7 @@ function crumbsFall(tl: Timeline, extra: Extra, at: number, from = { x: 161, y: 
   });
 }
 // Chewing: the mouth opens a little and shuts, the head bobs.
-function chew(tl: Timeline, s: object, at: number, count: number) {
+export function chew(tl: Timeline, s: object, at: number, count: number) {
   const beat = 0.19;
   for (let i = 0; i < count; i++) {
     const t = at + i * beat * 2;
@@ -317,11 +317,11 @@ const miloHigh: MiloPose = {
 };
 
 // Eating and drinking, as in needActs.tsx.
-const miloFoodAtMouth: MiloPose = { armRX: 246, armRY: 184, armRB: -12, holdR: -4 };
-const miloFoodHeld: MiloPose = { armRX: 276, armRY: 222, armRB: -18, holdR: 8 };
+export const miloFoodAtMouth: MiloPose = { armRX: 246, armRY: 184, armRB: -12, holdR: -4 };
+export const miloFoodHeld: MiloPose = { armRX: 276, armRY: 222, armRB: -18, holdR: 8 };
 const miloGlassAtMouth: MiloPose = { armRX: 234, armRY: 137, armRB: -22, holdR: -100, heldR: 1, palmR: 0 };
-const miloGlassDown: MiloPose = { armRX: 262, armRY: 222, armRB: -16, holdR: -8, heldR: 1, palmR: 0 };
-const miloBite = miloFood.size * 0.15;
+export const miloGlassDown: MiloPose = { armRX: 262, armRY: 222, armRB: -16, holdR: -8, heldR: 1, palmR: 0 };
+export const miloBite = miloFood.size * 0.15;
 // How full the glass is: on a card (needActs' drinking pose), and before a payoff.
 export const glassStates = {
   milo: { card: { turn: -100, full: 0.85 }, payoff: { turn: -8, full: 0.85 } },
@@ -365,7 +365,7 @@ const mouseLow: MousePose = { ...mouseStand, armFX: 104, armFY: 136, armFB: 2, h
 const mouseHigh: MousePose = { ...mouseStand, armFX: 118, armFY: 4, armFB: 12, headRot: 8 };
 
 // The food at her snout, nibbled (needActs' mouseNeedActs.eat), and a glass.
-const mouseNibble: MousePose = {
+export const mouseNibble: MousePose = {
   ...mouseStand,
   armNX: 26,
   armNY: 96,
@@ -376,7 +376,7 @@ const mouseNibble: MousePose = {
   held: 1,
   eyes: MOUSE_EYES.happy,
 };
-const mouseFoodLow: MousePose = {
+export const mouseFoodLow: MousePose = {
   ...mouseStand,
   armNX: 32,
   armNY: 116,
@@ -389,7 +389,7 @@ const mouseFoodLow: MousePose = {
 // What she eats, a little bigger than at the café so that it is known at once: above her
 // near hand, in front of her snout, its bitten side towards her (PicnicArt turns it round).
 export const mouseMeal = { ...mouseFood, size: 52, x: -30, y: -44 };
-const mouseBite = mouseMeal.size * 0.15;
+export const mouseBite = mouseMeal.size * 0.15;
 // The glass in her near hand, small; tipped into her mouth, or held up in front of her.
 const glassSize = 0.42;
 // At her mouth: her head a little back, the glass under the tip of her snout, its rim at
@@ -406,7 +406,7 @@ const mouseGlassAtMouth: MousePose = {
   size: glassSize,
   headRot: 10,
 };
-const mouseGlassDown: MousePose = {
+export const mouseGlassDown: MousePose = {
   armNX: 28,
   armNY: 112,
   armNB: -8,
@@ -561,7 +561,7 @@ function cardLift<Pose extends object, Rig extends AnyRig>(kit: Kit<Pose>, up: b
 // ---------- Eating and drinking ----------
 
 // The mouse nibbles: her head dips to the food three times, a bite shows each time.
-function nibble(tl: Timeline, s: object, extra: Extra, n: number, at: number) {
+export function nibble(tl: Timeline, s: object, extra: Extra, n: number, at: number) {
   tl.to(s, { headRot: -7, headY: 2, duration: 0.09, ease: 'sine.inOut', repeat: 5, yoyo: true }, at);
   const mark = extra(`bite${n}`);
   if (mark)
@@ -595,7 +595,7 @@ const mouseEating: MouseAct = {
 
 // A sip: the glass tipped at the mouth, the drink going down from `from` to `to`, gulps;
 // then down, « ah ! », a look at it, and back up. Returns when it is back at the mouth.
-type Sipper = {
+export type Sipper = {
   atMouth: State;
   down: State;
   ah: State;
@@ -605,7 +605,7 @@ type Sipper = {
   gulp: State;
   turn: (s: State) => number;
 };
-const miloSipper: Sipper = {
+export const miloSipper: Sipper = {
   atMouth: miloGlassAtMouth as State,
   down: miloGlassDown as State,
   ah: { mouth: MOUTH.laugh, eyes: EYES.happy },
@@ -615,7 +615,7 @@ const miloSipper: Sipper = {
   gulp: { headY: -3 },
   turn: s => s.holdR,
 };
-const mouseSipper: Sipper = {
+export const mouseSipper: Sipper = {
   atMouth: mouseGlassAtMouth as State,
   down: mouseGlassDown as State,
   ah: { mouth: MOUSE_MOUTH.open, mouthOpen: 0.6, eyes: MOUSE_EYES.happy },

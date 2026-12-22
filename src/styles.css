@@ -6099,3 +6099,187 @@ tbody tr:last-child td {
     transition: none;
   }
 }
+
+/* ---------- « Le pique-nique » (PicnicSpeaking) ----------
+   Milo and the mouse on a blanket in the garden, with what they eat between them. The
+   picture is two wide by one high, or three by two on an upright screen: both hold
+   everything that moves. The garden goes on past the picture to the edges of the screen
+   (its drawing overflows), so there is no frame; the page under it is the sky. Every class
+   here starts with `picnic-live`: `picnic-` alone is the listening game's. */
+.picnic-live {
+  background: #cce5ea;
+}
+.picnic-live-stage {
+  /* The same width, to work out its height. */
+  --w: min(calc(100vw - 32px), calc((100dvh - 330px) * 2), 1100px);
+  position: relative;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: 2 / 1;
+  /* What is left of the screen is shared above and below it. */
+  margin: max(10px, calc((100dvh - 330px - var(--w) / 2) / 2)) auto 0;
+}
+.picnic-live-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.picnic-live > .garden-stars,
+.picnic-live > .cafe-speaking-turn,
+.picnic-live-finale {
+  position: relative;
+  z-index: 1;
+}
+.picnic-live-bubble {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 20px;
+}
+.picnic-live-bubble-milo {
+  top: 5%;
+  left: 42%;
+}
+.picnic-live-bubble-mouse {
+  top: 14%;
+  right: 23%;
+  border-radius: 22px 5px 24px 12px;
+}
+/* A tail towards the one who speaks. */
+.picnic-live-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid #9db2c1;
+  border-width: 0 2px 2px 0;
+}
+.picnic-live-bubble-milo::after {
+  left: 18px;
+  transform: skewX(45deg) scaleX(-1);
+}
+.picnic-live-bubble-mouse::after {
+  right: 24px;
+  transform: skewX(45deg);
+}
+.picnic-live-bubble p {
+  margin: 0;
+  font:
+    clamp(20px, 2.6vw, 30px) Delius,
+    cursive;
+}
+.picnic-live-finale {
+  padding: 8px 16px 0;
+  text-align: center;
+}
+.picnic-live-finale h2 {
+  margin: 4px 0 10px;
+  font:
+    clamp(26px, 3.4vw, 38px) Delius,
+    cursive;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .picnic-live-stage {
+    --w: min(calc(100vw - 24px), calc((100dvh - 330px) * 1.5), 1100px);
+    aspect-ratio: 3 / 2;
+    margin-top: max(10px, calc((100dvh - 250px - var(--w) / 1.5) / 2));
+  }
+  .picnic-live-bubble {
+    padding: 7px 13px;
+  }
+  .picnic-live-bubble-milo {
+    left: 41%;
+  }
+  .picnic-live-bubble-mouse {
+    right: 12%;
+  }
+}
+/* The parent's controls of the picnic: three steps in one place. Their five parts (what is
+   asked, what she may say, the sentences, the note, the hints) share the same rows, each as
+   tall as the tallest of the three. */
+.picnic-live-turn ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.picnic-live-turn li {
+  padding: 5px 2px;
+  font-size: 13px;
+  text-align: center;
+  color: #6c5b4f;
+  background: #f3ece2;
+  border-radius: 999px;
+}
+.picnic-live-turn li[aria-current] {
+  font-weight: 700;
+  color: #fff;
+  background: var(--blue);
+}
+.picnic-live-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
+}
+.picnic-live-step {
+  display: grid;
+  grid-area: 1 / 1 / 6 / 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.picnic-live-step.unseen,
+.picnic-live-step.unseen *,
+.picnic-live-roomy .unseen {
+  visibility: hidden;
+}
+.picnic-live-step > p:first-child {
+  grid-row: 1;
+  margin: 0 0 8px;
+}
+.picnic-live-step > .cafe-parent-expected {
+  grid-row: 2;
+  margin-top: 0;
+}
+.picnic-live-step > .cafe-parent-menu {
+  grid-row: 3;
+  align-content: start;
+}
+.picnic-live-step > .cafe-parent-note {
+  grid-row: 4;
+}
+.picnic-live-step > .cafe-parent-actions {
+  display: grid;
+  grid-row: 5;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  margin: 8px 0;
+}
+.picnic-live-roomy {
+  display: grid;
+}
+.picnic-live-roomy > span {
+  grid-area: 1 / 1;
+}
+.picnic-live-over {
+  grid-area: 1 / 1 / 6 / 2;
+}
+.picnic-live-again {
+  min-height: 72px;
+  padding: 12px 40px;
+  font-size: clamp(24px, 3vw, 32px);
+}
+/* On a phone: the three things side by side, the four parts two by two. */
+@media (max-width: 700px) {
+  .picnic-live-step > .cafe-parent-menu:not(.single) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .picnic-live-step:nth-child(2) > .cafe-parent-menu:not(.single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

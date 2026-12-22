@@ -85,7 +85,18 @@ export function onLine(food: PicnicFood, part: PicnicPart) {
 export function yesLine(part: PicnicPart) {
   return `Oui ! Sur ${picnicParts[part]} !`;
 }
-const the = (food: PicnicFood | PicnicDrink) =>
+// « Ma tête ? Non. »: in the game with the parent, she named another part. Milo's are the
+// ones he says in « Où est la coccinelle ? »; the mouse's are recorded with this chapter.
+const mine: Record<PicnicPart, string> = {
+  head: 'Ma tête',
+  nose: 'Mon nez',
+  hand: 'Ma main',
+  foot: 'Mon pied',
+};
+export function notLine(part: PicnicPart) {
+  return `${mine[part]} ? Non.`;
+}
+export const the = (food: PicnicFood | PicnicDrink) =>
   food in picnicFoods ? picnicFoods[food as PicnicFood].the : picnicDrinks[food as PicnicDrink].the;
 // « Lève la pomme ! », « Bois le lait ! »
 export function picnicOrderLine(verb: PicnicVerb, food: PicnicFood | PicnicDrink) {
@@ -101,6 +112,8 @@ const voice = (who: Mover) => (who === 'milo' ? 'picnic' : 'mouse-picnic');
 export const picnicClips = {
   on: (who: Mover, food: PicnicFood, part: PicnicPart) => `${voice(who)}-on-${food}-${part}`,
   yes: (who: Mover, part: PicnicPart) => `${voice(who)}-yes-${part}`,
+  not: (who: Mover, part: PicnicPart) =>
+    who === 'milo' ? `ladybird-not-${part}` : `mouse-picnic-not-${part}`,
   order: (who: Mover, verb: PicnicVerb, food: PicnicFood | PicnicDrink) =>
     `${voice(who)}-order-${verb}-${food}`,
   me: (who: Mover, verb: PicnicVerb, food: PicnicFood | PicnicDrink) => `${voice(who)}-me-${verb}-${food}`,
@@ -121,6 +134,7 @@ export function picnicTexts(who: Mover): Record<string, string> {
     texts[picnicClips.order(who, picnic.verb, picnic.food)] = picnicOrderLine(picnic.verb, picnic.food);
     texts[picnicClips.me(who, picnic.verb, picnic.food)] = picnicMeLine(picnic.verb, picnic.food);
   }
+  if (who === 'mouse') for (const part of partNames) texts[picnicClips.not(who, part)] = notLine(part);
   return texts;
 }
 addWritten({ ...picnicTexts('milo'), ...picnicTexts('mouse') });

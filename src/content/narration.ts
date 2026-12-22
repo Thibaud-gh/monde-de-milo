@@ -9,6 +9,7 @@ import ladybirdLines from '../../scripts/ladybird-corpus.json';
 import narratorLines from '../../scripts/narrator-corpus.json';
 import picnicLines from '../../scripts/picnic-corpus.json';
 import picnicMouseLines from '../../scripts/picnic-mouse-corpus.json';
+import picnicStoryLines from '../../scripts/picnic-story-corpus.json';
 import touchLines from '../../scripts/touch-corpus.json';
 import touchMouseLines from '../../scripts/touch-mouse-corpus.json';
 import { learner, personal } from './learner';
@@ -35,6 +36,9 @@ const written: Record<string, string> = {
   ...hiccupLines.narrator,
   ...hiccupLines.milo,
   ...hiccupLines.mouse,
+  ...picnicStoryLines.narrator,
+  ...picnicStoryLines.milo,
+  ...picnicStoryLines.mouse,
 };
 // Lines a module writes itself (garden chapter 3's, built from its words), shown until
 // they are in a corpus: a corpus's text wins.

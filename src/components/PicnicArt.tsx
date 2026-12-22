@@ -79,6 +79,16 @@ function Arrow({ end, up }: { end: [number, number, number]; up: boolean }) {
   );
 }
 
+// Where the parts of a puppet named by a chain (see `useFollow`) put what follows them.
+export function chainTransform(part: (name: string) => Element | null | undefined, chain: string[]) {
+  return chain
+    .map(name => {
+      if (!name.startsWith('hand:')) return part(name)?.getAttribute('transform') ?? '';
+      const [x, y] = (part(name.slice(5))?.getAttribute('d') ?? '').split(/[MQ ]/).slice(-2).map(Number);
+      return Number.isFinite(x) && Number.isFinite(y) ? `translate(${x} ${y})` : '';
+    })
+    .join(' ');
+}
 // Keeps every `data-follow` group of the figure on the parts of the puppet it names: a
 // list of parts (`data-p`), whose transforms are laid one over the other, and
 // `hand:<arm>` for the end of an arm (an arm is drawn « M shoulder Q bend hand »). Runs
@@ -95,19 +105,7 @@ function useFollow(hook: React.RefObject<SVGGElement | null>, hide: string[]) {
       chain: el.dataset.follow!.split(' '),
     }));
     const follow = () => {
-      for (const { el, chain } of followers) {
-        const transform = chain
-          .map(name => {
-            if (!name.startsWith('hand:')) return part(name)?.getAttribute('transform') ?? '';
-            const [x, y] = (part(name.slice(5))?.getAttribute('d') ?? '')
-              .split(/[MQ ]/)
-              .slice(-2)
-              .map(Number);
-            return Number.isFinite(x) && Number.isFinite(y) ? `translate(${x} ${y})` : '';
-          })
-          .join(' ');
-        el.setAttribute('transform', transform);
-      }
+      for (const { el, chain } of followers) el.setAttribute('transform', chainTransform(part, chain));
     };
     follow();
     // Added after the puppet's own, so it runs once the puppet has drawn the frame.
@@ -118,7 +116,7 @@ function useFollow(hook: React.RefObject<SVGGElement | null>, hide: string[]) {
 
 // Where a food rests on each part, in the coordinates of the parts it follows: on top of
 // the head, on the nose, on the paw, on the foot stuck out.
-const miloRest = {
+export const miloRest = {
   head: { chain: 'milo head', x: 160, y: 30 },
   nose: { chain: 'milo head muzzle nose', x: 161, y: 128 },
   hand: { chain: 'milo pawR', x: 0, y: -17 },
@@ -126,7 +124,7 @@ const miloRest = {
 };
 // The long foods stand up on his nose, tilted, balanced on one end as a seal balances a
 // ball: lying flat between his eyes they would look like a brow or a moustache.
-const noseTilt: Partial<Record<PicnicFood, number>> = { banana: -58, bread: -62 };
+export const noseTilt: Partial<Record<PicnicFood, number>> = { banana: -58, bread: -62 };
 function TiltedFood({ food, width, x, y }: { food: PicnicFood; width: number; x: number; y: number }) {
   const shape = foodShapes[food];
   const height = (width * (shape.bottom - shape.top)) / (shape.right - shape.left);
@@ -145,7 +143,7 @@ function TiltedFood({ food, width, x, y }: { food: PicnicFood; width: number; x:
 const miloFootOut = 'translate(-42 -30) rotate(-12 105 321)';
 const fur = '#B47D4F';
 const pale = '#E8C7A0';
-function MiloFoot() {
+export function MiloFoot() {
   return (
     <>
       <ellipse cx="105" cy="321" rx="43" ry="24" fill={fur} />
@@ -228,7 +226,7 @@ function PicnicMilo({ picnic, act, payoff = false, arrow = false, ...props }: Fi
 
 // The mouse, with two small hands at the ends of her arms and her near foot drawn again
 // over her, as chapter 3's (TouchArt.tsx), and what the picture needs.
-const mouseRest = {
+export const mouseRest = {
   head: { chain: 'mouse body head', x: 67, y: 27, turn: 0 },
   // Her snout is up (the act turns her head by 9°): the food is turned back upright.
   nose: { chain: 'mouse body head', x: 15, y: 59, turn: -9 },
@@ -236,7 +234,7 @@ const mouseRest = {
   foot: { chain: 'mouse footA', x: 60, y: 138, turn: 0 },
 };
 // Her two small hands, kept at the ends of her arms by `useFollow`.
-const mouseHands = (
+export const mouseHands = (
   <g fill="#f2c1c1" stroke="#a49db7" strokeWidth="1.6">
     <circle data-follow="mouse body hand:armF" r="5" />
     <circle data-follow="mouse body hand:armN" r="5.5" />

@@ -24,6 +24,16 @@ import { describe, speakingMoves, type Move } from '../content/garden';
 import { currentMove, isMovesState, moveRounds, type MovesState } from '../lib/liveMoves';
 import { allParts, type Part } from '../content/body';
 import { answer } from '../content/ladybirdGame';
+import type { PicnicPart } from '../content/picnic';
+import {
+  offerLine,
+  onPartLine,
+  partList,
+  tellLine,
+  tellStart,
+  whatLine,
+  whereLine,
+} from '../content/picnicGame';
 import { currentPart, isLadybirdState, ladybirdRounds, type LadybirdState } from '../lib/liveLadybird';
 import {
   gestureById,
@@ -38,6 +48,15 @@ import {
 } from '../content/touch';
 import { holdDelay, useHold } from '../lib/hold';
 import { isJacquesState, type JacquesState } from '../lib/liveJacques';
+import {
+  currentFood,
+  currentRound,
+  guestAccepts,
+  isPicnicState,
+  leftOnBlanket,
+  picnicRounds,
+  type PicnicState,
+} from '../lib/livePicnic';
 import { FoodArt } from './Art';
 import { MoveFigure } from './GardenArt';
 import { Icon } from './Icon';
@@ -50,7 +69,7 @@ type Heard = {
   need?: Need;
   answer?: ServiceAnswer;
   move?: Move;
-  part?: Part;
+  part?: Part | PicnicPart;
   gesture?: GestureId;
   jacques?: boolean;
   hint?: HintKind;
@@ -59,6 +78,7 @@ type OnAction = (action: CafeAction, heard?: Heard) => void;
 
 // A sentence she may say: the parent taps it when she says it.
 // `group`: a heading shown before the first line of each group (« Jacques a dit »'s orders).
+// `gone`: it can no longer be said (what has been eaten): its button stays, disabled.
 // `held`: what the button sends when it is held instead of tapped, and `heldLook` the class
 // that colours its fill while it is held (« Jacques a dit »: the order the other way).
 type Line = {
@@ -67,6 +87,7 @@ type Line = {
   text: ReactNode;
   picture?: ReactNode;
   accepted?: boolean;
+  gone?: boolean;
   group?: string;
   held?: Heard;
   heldLook?: string;
@@ -183,7 +204,7 @@ function SpeakingTurn({
             key={line.key}
             line={line}
             picking={picking}
-            disabled={disabled}
+            disabled={disabled || !!line.gone}
             onAction={onAction}
             onDone={() => setPicking(false)}
           />,
@@ -591,8 +612,148 @@ function JacquesControls({
   );
 }
 
+// Garden chapter 4: a guest needs something, she offers it, says where it ended up, then
+// what the guest does with it. The three steps are always drawn, one over the other, with
+// only the one being played shown: whichever it is, everything keeps its place under the
+// parent's thumb. So it does when the game is over, and when she plays again.
+const picnicSteps = [
+  { phase: 'offer', name: '1 · Offer' },
+  { phase: 'find', name: '2 · Where?' },
+  { phase: 'tell', name: '3 · Doing what?' },
+] as const;
+// A sentence whose place is always as tall as the longest it can be.
+function Roomy({ longest, children }: { longest: ReactNode; children: ReactNode }) {
+  return (
+    <span className="picnic-live-roomy">
+      <span>{children}</span>
+      <span className="unseen" aria-hidden="true">
+        {longest}
+      </span>
+    </span>
+  );
+}
+function PicnicControls({
+  game,
+  onAction,
+  disabled,
+}: {
+  game: PicnicState;
+  onAction: OnAction;
+  disabled: boolean;
+}) {
+  const over = game.phase === 'finished';
+  const { who, need, part } = currentRound(game);
+  const guest = who === 'milo' ? 'Milo' : 'The mouse';
+  const left = leftOnBlanket(game);
+  // Until she has offered something, the steps to come are drawn (unseen) with one that fits.
+  const food = currentFood(game) ?? left.find(item => guestAccepts(game, item)) ?? game.items[0];
+  const turn = { onAction, disabled };
+  const fr = (text: string) => <span lang="fr">« {text} »</span>;
+  const steps: Record<(typeof picnicSteps)[number]['phase'], ReactNode> = {
+    offer: (
+      <SpeakingTurn
+        {...turn}
+        ask={
+          <Roomy
+            longest={
+              <>
+                The mouse says {fr('J’ai soif.')} and no to {fr('Tu veux du fromage ?')}
+              </>
+            }
+          >
+            {guest} says {fr(serviceScenes[need].text)}
+            {game.refused && <> and no to {fr(offerLine(game.refused))}</>}
+          </Roomy>
+        }
+        says="Tu veux… ?"
+        lines={game.items.map(item => ({
+          key: item,
+          heard: { food: item },
+          picture: <FoodArt food={item} />,
+          text: ending('Tu veux', item, '\u00a0?'),
+          accepted: guestAccepts(game, item),
+          gone: !left.includes(item),
+        }))}
+        note="A tick: the guest will say yes."
+        starter="Tu veux… ?"
+      />
+    ),
+    find: (
+      <SpeakingTurn
+        {...turn}
+        ask={
+          <Roomy
+            longest={
+              <>
+                The narrator asks {fr('Où est le fromage ?')} It is not {fr('Sur la main !')}
+              </>
+            }
+          >
+            The narrator asks {fr(whereLine(food))}
+            {game.said && <> It is not {fr(onPartLine(game.said))}</>}
+          </Roomy>
+        }
+        says="Sur…"
+        lines={partList.map(each => ({
+          key: each,
+          heard: { part: each },
+          text: (
+            <>
+              <small>Sur</small> <strong>{onPartLine(each).replace(/^Sur /, '')}</strong>
+            </>
+          ),
+          accepted: each === part,
+        }))}
+        note="A tick: it is there."
+        whole={{}}
+        starter="Sur…"
+      />
+    ),
+    tell: (
+      <SpeakingTurn
+        {...turn}
+        ask={<>The narrator asks {fr(whatLine(who))}</>}
+        lines={[{ key: 'tell', heard: {}, text: <strong>{tellLine(who, food)}</strong> }]}
+        starter={tellStart(who)}
+      />
+    ),
+  };
+  return (
+    <div className="picnic-live-controls">
+      <div className="picnic-live-turn">
+        <strong>{over ? 'The game is complete' : `Round ${game.round} of ${picnicRounds} · ${guest}`}</strong>
+        <ol>
+          {picnicSteps.map(({ phase, name }) => (
+            <li key={phase} aria-current={phase === game.phase ? 'step' : undefined}>
+              {name}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="picnic-live-steps">
+        {picnicSteps.map(({ phase }) => (
+          <div
+            // Fresh for each round: « Whole sentence » left waiting for a choice does not stay on.
+            key={`${phase}:${game.id}:${game.round}`}
+            className={phase === game.phase ? 'picnic-live-step' : 'picnic-live-step unseen'}
+            aria-hidden={phase === game.phase ? undefined : true}
+          >
+            {steps[phase]}
+          </div>
+        ))}
+        {over && (
+          <p className="picnic-live-over">
+            She can tap <span lang="fr">« Encore ! »</span> on the iPad to play again, with the other three
+            things. There is nothing to do here.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 type ResponseTimes = { screen?: number; sound?: number };
-type LiveGame = CafeState | ServiceState | MovesState | LadybirdState | JacquesState;
+type LiveGame = CafeState | ServiceState | MovesState | LadybirdState | JacquesState | PicnicState;
 function reacting(game: LiveGame) {
   return 'game' in game ? !!game.busy : !!(game.serving || game.praising);
 }
@@ -603,10 +764,11 @@ const liveGames = [
   { title: 'Que fait Milo ?', where: 'Garden chapter 1 · Milo moves, she says what he does' },
   { title: 'Où est la coccinelle ?', where: 'Garden chapter 2 · a ladybird lands on Milo, she says where' },
   { title: 'Jacques a dit', where: 'Garden chapter 3 · she gives Milo and the mouse orders' },
+  { title: 'Le pique-nique', where: 'Garden chapter 4 · she feeds them, says where it is and what they do' },
 ];
 function playing(game: LiveGame) {
   if (!('game' in game)) return liveGames[0];
-  return liveGames[{ service: 1, moves: 2, ladybird: 3, jacques: 4 }[game.game]];
+  return liveGames[{ service: 1, moves: 2, ladybird: 3, jacques: 4, picnic: 5 }[game.game]];
 }
 
 export function LiveCafeControls({ owner }: { owner: string }) {
@@ -627,7 +789,8 @@ export function LiveCafeControls({ owner }: { owner: string }) {
         isServiceState(payload) ||
         isMovesState(payload) ||
         isLadybirdState(payload) ||
-        isJacquesState(payload))
+        isJacquesState(payload) ||
+        isPicnicState(payload))
     ) {
       const previous = activeCafe.current;
       if (previous?.id === payload.id && payload.version < previous.version) return;
@@ -739,7 +902,9 @@ export function LiveCafeControls({ owner }: { owner: string }) {
       </div>
       {status === 'connected' &&
         cafe &&
-        (cafe.phase === 'finished' ? (
+        ('game' in cafe && cafe.game === 'picnic' ? (
+          <PicnicControls game={cafe} onAction={act} disabled={pending || reacting(cafe)} />
+        ) : cafe.phase === 'finished' ? (
           <p>The game is complete.</p>
         ) : (
           <>

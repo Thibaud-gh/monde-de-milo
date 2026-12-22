@@ -11,15 +11,16 @@ These are the best candidates for a game: she has met them in more than one stor
 | Word | Where | Notes |
 |---|---|---|
 | *sur* | *Sur la table ?* (café 1), *sur la tête* (café 2), *Je monte sur Milo !* (garden 1), *Sur mon nez !* (garden 2) | Four stories, and the whole of garden 2's: ready for a game. Garden chapter 3 (*touche ton nez*) could place things *sur la tête*. |
-| *dans* | *dans le panier* (café 1), *Dans le jardin* (gardens 1, 2 and 3) | |
-| *c’est* | *Non, c’est de l’eau !* (café 1), *C’est l’heure du goûter.* (café 2), *C’est mon fromage !* (café 3) | Three stories. |
-| *partager* | *Je partage.* (café 3), *Je partage.* and *La souris partage la pomme.* (garden 1) | Reused on purpose: the same line in the mouse’s voice, then in the third person. |
+| *dans* | *dans le panier* (café 1), *Dans le jardin* (gardens 1, 2, 3 and 4) | |
+| *c’est* | *Non, c’est de l’eau !* (café 1), *C’est l’heure du goûter.* (café 2), *C’est mon fromage !* (café 3), *c’est le pique-nique !* (garden 4) | Four stories. |
+| *partager* | *Je partage.* (café 3), *Je partage.* and *La souris partage la pomme.* (garden 1), *Je partage.* (garden 4) | Reused on purpose: the same line in three stories, by Milo and by the mouse, and once in the third person. |
 | *mon, ma* | *ma pomme* (café 1), *mon fromage* (café 3) | |
-| *Oh !*, *Ah !* | Cafés 1, 2 and 3, gardens 1, 2 and 3 | Exclamations; nothing to teach. |
+| *Oh !*, *Ah !* | Cafés 1, 2 and 3, gardens 1, 2, 3 and 4 | Exclamations; nothing to teach. |
 | *arrive* | *Milo arrive.* (garden 1), *Une coccinelle arrive.*, *La souris arrive.* (garden 2), *la souris arrive* (garden 3) | The narrator's word for someone coming in; it could join the moves. |
-| *a* (from *J’ai*) | *La souris a la pomme !* (garden 1), *La souris a la coccinelle !* (garden 2), *La souris a le hoquet.* (garden 3) | The same sentence, reused on purpose. |
+| *a* (from *J’ai*) | *La souris a la pomme !* (garden 1), *La souris a la coccinelle !* (garden 2), *La souris a le hoquet.* (garden 3), *La coccinelle a le fromage !* (garden 4) | The same sentence, reused on purpose. |
+| *la coccinelle* | *La souris a la coccinelle !* (garden 2), *La coccinelle a le fromage !* (garden 4) | *Où est la coccinelle ?* is garden 2's speaking game: she hears it on every turn, and never has to say it. |
 | *non* (alone) | *Sur la table ? Non, c’est de l’eau !* (café 1), *Mon pied ? Non.* (garden 2) | The same pattern of looking and not finding. The games only teach *Non, merci*. |
-| *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2) | |
+| *et* | *Et dans le panier ?* (café 1), *Et toi* (café 2), *du fromage et une pomme* (garden 4) | In garden 4 it joins two things for the first time. |
 | *Ha ha ha !* | *Ha ha ha ! Sur mon ventre !* (garden 2), *Ha ha ha !* (garden 3) | A sound; nothing to teach. |
 
 ## By story
@@ -109,3 +110,18 @@ The games teach thirteen gestures as orders and as what one does: *touche ta tê
 | *dans le jardin*, *arrive*, *a* | *Dans le jardin, la souris arrive.*, *La souris a le hoquet.* (all three from gardens 1 and 2) |
 
 From the games and heard again here: Milo's orders *Lève les bras !*, *Touche ton nez !*, *Baisse la tête !* and the mouse's *Je lève les bras !*, *Je touche mon nez !*, *Je baisse la tête !*; then the other way round, the mouse's *Touche ton pied !* and *Lève les bras !* and Milo's *Je touche mon pied !* and *Je lève les bras !*; *Milo tombe.* (garden chapter 1, and the narrator's line in garden 2) and *Merci, Milo !*
+
+### Garden 4 · « Où est le fromage ? »
+
+The games bring no new word: the café's foods with the garden's body and orders (*J’ai une pomme sur la tête !*, *Lève le pain !*, *Je mange le fromage !*), and *Où est le pain ?* asked by the narrator.
+
+| Story only | Line |
+|---|---|
+| *le pique-nique* | *Dans le jardin, c’est le pique-nique !* (the one new word, and the chapter's title: the blanket and the plates carry it) |
+| *dans le jardin*, *c’est* | as above |
+| *et* | *J’ai du pain, du fromage et une pomme !* (each thing is put down as it is named) |
+| *la coccinelle*, *a* | *Oh ! La coccinelle a le fromage !* (both from garden 2's story) |
+| *je partage* | *Je partage.* (café 3 and garden 1) |
+| *miam* | *Miam, miam !* (a sound, as in garden 1; nothing to teach) |
+
+From the games and heard again here: *J’ai faim !* and *Où est… ?*, *Je danse !* (the mouse, then Milo), *Milo court.* and *La souris court.*, and two of garden 3's orders with their answers, *Ouvre la bouche !* / *J’ouvre la bouche !* and *Lève les bras !* / *Je lève les bras !*. *La pomme marche !* is made of two words the games teach, never heard together.
