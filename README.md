@@ -235,7 +235,7 @@ Parents sign up in the app; Supabase Auth stores credentials, and the protected 
 - Six foods: apple, banana, bread and water from Chapter 1; milk and cheese from Chapter 2.
 - Three live speaking games across the iPad and the parent dashboard, all parent-observed.
 - Six narrated stories that play from page to page on their own, with a button to stop that, manual page turns and replay, with no quiz. The child’s name appears only in the greeting and farewell, and is spoken only by a build that has the named clips.
-- Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard.
+- Quiet original menu music with a saved mute preference, voice ducking, fades and background pausing. No music during games, stories or the parent dashboard. The dashboard keeps away from the phone's sound altogether, so what the parent is listening to goes on playing.
 - Parent dashboard: learning journal with separate object, action and has/wants ratios, guided attempts, unfinished gestures and story engagement; speaking notes; the Session 2 lesson plan; live café controls; connection and JSON export.
 - Local progress with optional duplicate-safe cloud sync.
 - Locally bundled Delius and Nunito fonts, 295 offline Milo voice MP3s, 117 narrator lines, 151 lines in the mouse’s own voice and three synthesized snack sound effects. All Milo clips use the same approved synthetic Milo reference with VoxCPM2; the narrator and the mouse each have a separate designed reference. Playback never falls back to a system voice. See the audio preparation instructions below.

@@ -212,3 +212,62 @@ describe('voices through Web Audio', () => {
     expect(instances[0].src).toContain('show-apple.mp3');
   });
 });
+describe('the parent dashboard, which plays nothing', () => {
+  let made: { close: ReturnType<typeof vi.fn> }[];
+  let session: { type: string };
+  let tap: (event: unknown) => void;
+  const anywhere = { target: { closest: () => null } };
+  const parentsButton = { target: { closest: (selector: string) => selector === '.parent-link' } };
+  async function openAt(hash: string) {
+    made = [];
+    session = { type: 'auto' };
+    vi.stubGlobal('location', { hash });
+    vi.stubGlobal('navigator', { audioSession: session });
+    vi.stubGlobal('window', { addEventListener: vi.fn() });
+    vi.stubGlobal('document', {
+      hidden: false,
+      addEventListener: (type: string, handler: typeof tap) => {
+        if (type === 'pointerdown') tap = handler;
+      },
+    });
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'suspended';
+        resume = vi.fn(async () => {});
+        close = vi.fn(async () => {});
+        constructor() {
+          made.push(this);
+        }
+      },
+    );
+    return import('./audio');
+  }
+  it('leaves the phone’s own music alone when its address is opened and tapped', async () => {
+    await openAt('#/parent');
+    tap(anywhere);
+    expect(session.type).toBe('auto');
+    expect(made).toHaveLength(0);
+  });
+  it('leaves it alone on the tap that opens it from the home screen', async () => {
+    await openAt('');
+    tap(parentsButton);
+    expect(made).toHaveLength(0);
+    tap(anywhere);
+    expect(made).toHaveLength(1);
+  });
+  it('lets go of the sound when it opens, and takes it again for the games', async () => {
+    const audio = await openAt('');
+    tap(anywhere);
+    expect(session.type).toBe('playback');
+    audio.setDashboardOpen(true);
+    expect(made[0].close).toHaveBeenCalled();
+    expect(session.type).toBe('auto');
+    tap(anywhere);
+    expect(made).toHaveLength(1);
+    audio.setDashboardOpen(false);
+    expect(session.type).toBe('playback');
+    tap(anywhere);
+    expect(made).toHaveLength(2);
+  });
+});

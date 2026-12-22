@@ -27,7 +27,7 @@ import { GardenStory } from './components/GardenStory';
 import { Story } from './components/Story';
 import { Dashboard } from './components/Dashboard';
 import { ParentGate } from './components/ParentGate';
-import { stopAudio } from './lib/audio';
+import { setDashboardOpen, stopAudio } from './lib/audio';
 type Screen = 'home' | 'chapter' | 'story' | 'parent' | ActivityId;
 type GameScreen = ComponentType<{ onHome: () => void }>;
 // The screens of each playable chapter, by chapter id. A new chapter is an entry here
@@ -62,6 +62,7 @@ export default function App() {
   useEffect(() => {
     setMenuMusicActive(!gate && (screen === 'home' || screen === 'chapter'));
   }, [screen, gate]);
+  useEffect(() => setDashboardOpen(screen === 'parent' && !gate), [screen, gate]);
   useEffect(() => {
     const changed = () => {
       if (location.hash.startsWith('#/parent')) {
@@ -73,6 +74,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', changed);
   }, [parentPassed]);
   function go(next: Screen) {
+    // Before the menu music, which would start on the way back to the home screen.
+    setDashboardOpen(next === 'parent');
     setMenuMusicActive(next === 'home' || next === 'chapter');
     stopAudio();
     setScreen(next);

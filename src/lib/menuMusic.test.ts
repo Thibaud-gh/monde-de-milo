@@ -108,6 +108,17 @@ describe('quiet menu music', () => {
     expect(media[0].paused).toBe(false);
     dispose();
   });
+  it('does not start on the tap that opens the parent dashboard', async () => {
+    const music = await import('./menuMusic');
+    const dispose = music.initializeMenuMusic();
+    music.setMenuMusicActive(true);
+    const tap = handlers.pointerdown as (event: unknown) => void;
+    tap({ target: { closest: (selector: string) => selector === '.parent-link' } });
+    expect(media).toHaveLength(0);
+    tap({ target: { closest: () => null } });
+    expect(media).toHaveLength(1);
+    dispose();
+  });
   it('stops for games and cancels an obsolete pause when returning to a menu', async () => {
     const music = await import('./menuMusic');
     const dispose = music.initializeMenuMusic();

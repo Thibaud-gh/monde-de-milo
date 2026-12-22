@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import catalog from '../../public/music/catalog.json';
+import { opensDashboard } from './dashboardTap';
 
 const KEY = 'milo-menu-music';
 const listeners = new Set<() => void>();
@@ -105,7 +106,8 @@ export function useMenuMusicEnabled() {
 }
 export function initializeMenuMusic() {
   visible = !document.hidden;
-  const interact = () => {
+  const interact = (event?: Event) => {
+    if (opensDashboard(event)) return;
     unlocked = true;
     if (desiredGain() && (audio?.paused !== false || context?.state !== 'running')) update();
   };

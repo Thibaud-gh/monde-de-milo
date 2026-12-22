@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { opensDashboard } from './dashboardTap';
 import { setMusicNarrating } from './menuMusic';
 import catalog from '../../public/audio/catalog.json';
 import { personal } from '../content/learner';
@@ -61,13 +62,32 @@ function envelope(buffer: AudioBuffer) {
 // stays as the fallback, until a first tap has unlocked Web Audio or when a clip will
 // not decode.
 let voiceContext: AudioContext | null | undefined;
+// The parent dashboard plays nothing. While it is open the page keeps away from the sound,
+// so that the phone goes on playing whatever the parent is listening to.
+let dashboardOpen = typeof location !== 'undefined' && location.hash.startsWith('#/parent');
 // On the iPad and the iPhone, play voices even in silent mode, as the audio element does.
 // Set before any AudioContext is made: one made earlier can stay silenced by the switch.
-function playEvenInSilentMode() {
+function askForSound(type: 'playback' | 'auto') {
   const session = (navigator as { audioSession?: { type: string } }).audioSession;
-  if (session && session.type !== 'playback') session.type = 'playback';
+  if (session && session.type !== type) session.type = type;
+}
+function playEvenInSilentMode() {
+  if (!dashboardOpen) askForSound('playback');
+}
+export function setDashboardOpen(open: boolean) {
+  if (open === dashboardOpen) return;
+  dashboardOpen = open;
+  if (!open) {
+    playEvenInSilentMode();
+    return;
+  }
+  stopAudio();
+  if (voiceContext) void voiceContext.close().catch(() => {});
+  voiceContext = undefined;
+  askForSound('auto');
 }
 function voice() {
+  if (dashboardOpen) return null;
   if (voiceContext === undefined) {
     playEvenInSilentMode();
     try {
@@ -78,7 +98,8 @@ function voice() {
   }
   return voiceContext;
 }
-function unlockVoice() {
+function unlockVoice(event: Event) {
+  if (dashboardOpen || opensDashboard(event)) return;
   playEvenInSilentMode();
   const context = voice();
   if (context && context.state !== 'running') void context.resume().catch(() => {});
